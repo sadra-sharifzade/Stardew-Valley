@@ -8,7 +8,6 @@ import java.util.regex.Matcher;
 public class ExitMenu implements AppMenu {
     @Override
     public Result check(Scanner scanner) {
-        String command = scanner.nextLine().trim();
-        Matcher matcher;
+        return new Result(true, "");
     }
 }
