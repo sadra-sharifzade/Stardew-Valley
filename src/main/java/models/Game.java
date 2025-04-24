@@ -7,6 +7,9 @@ import models.livingThing.NPC;
 import java.util.ArrayList;
 
 public class Game {
+    private static int idCounter = 1;
+    private int id;
+    private User owner = null;
     private ArrayList<User> players;
     private GameMap gameMap;
     private int turn;//0 up to number of players
@@ -17,7 +20,22 @@ public class Game {
     private ArrayList<NPC> NPCs;
     private Object[] updateByTimeObjects;
     private Object[] updateByDayObjects;
-    private void handleTurns(){};
+    private boolean gameDeletion;
+
+    public boolean isGameDeletion() {return gameDeletion;}
+    public void increaseTurn() {
+        turn = (turn + 1) % players.size();
+    }
+    public void setGameDeletion(boolean gameDeletion) {this.gameDeletion = gameDeletion;}
+
+    public int getId() {return id;}
+
+    public void setId(int id) {this.id = id;}
+
+    public User getOwner() {return owner;}
+
+    public void setOwner(User owner) {this.owner = owner;}
+
     private void thor(){
         if (currentWeather == Weather.STORMY){
 
@@ -32,7 +50,12 @@ public class Game {
         return players.get(turn);
     }
     public ArrayList<User> getPlayers() {return players;}
-
+    public Game(ArrayList<User> players) {
+        this.players = players;
+    }
+    public Game(){
+        return;
+    }
     public GameMap getGameMap() {return gameMap;}
 
     public void setGameMap(GameMap gameMap) {this.gameMap = gameMap;}

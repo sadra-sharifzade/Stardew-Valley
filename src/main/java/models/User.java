@@ -24,6 +24,12 @@ public class User {
     private int gamesPlayed;
     private int currentGameId = 0;
     private Building currentBuilding;
+
+    public boolean isAgreedToDelete() {return isAgreedToDelete;}
+
+    public void setAgreedToDelete(boolean agreedToDelete) {isAgreedToDelete = agreedToDelete;}
+
+    private boolean isAgreedToDelete;
     private int x;
 
     public int getY() {return y;}
