@@ -12,6 +12,8 @@ public class GameMenuController {
     public static Result showTurns(){
         return new Result(true,"Turn of " + game.getCurrentPlayer().getNickName());
     }
+
+    //TODO  Add user game played
     public static Result newGame(String users, Scanner scanner){
         String[] players = users.split("\\s+");
         if(players.length == 0) return new Result(false,"The user flag is empty");
@@ -31,6 +33,8 @@ public class GameMenuController {
         
     }
     public static Result loadGame() {return null;}
+
+    //TODO update max money earned by user
     public static Result exitGame() {return null;}
     public static Result deleteGame(){return null;}
     public static Result nextTurn(){return null;}

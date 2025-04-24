@@ -6,9 +6,7 @@ import models.User;
 import models.enums.Menu;
 
 import java.security.SecureRandom;
-import java.util.ArrayList;
 import java.util.Scanner;
-import java.util.regex.Pattern;
 import java.util.HashMap;
 
 public class RegisterMenuController {
@@ -154,7 +152,7 @@ public class RegisterMenuController {
 
         User newUser = new User(finalUsername, finalPassword, nickname, email, isMale, securityQA);
         App.addUser(newUser);
-        App.setCurrentMenu(Menu.MAIN_MENU);
+        App.setCurrentMenu(Menu.LOGIN_MENU);
 
         return new Result(true, "Registration successful!");
     }
