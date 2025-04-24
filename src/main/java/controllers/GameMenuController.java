@@ -1,9 +1,6 @@
 package controllers;
 
-import models.App;
-import models.Game;
-import models.Result;
-import models.User;
+import models.*;
 
 import java.util.Scanner;
 
@@ -42,8 +39,22 @@ public class GameMenuController {
     public static Result showDate(){return null;}
     public static Result showDateTime(){return null;}
     public static Result showDayOfTheWeek(){return null;}
-    public static Result cheatAdvanceTime(int hour){return null;}
-    public static Result cheatAdvanceDate(int  days){return null;}
+
+    public static Result cheatAdvanceTime(int hours){
+        for (int i = 0; i < hours; i++) {
+            dateAndTime.nextDay();
+            //TODO, Giah
+        }
+
+    }
+
+    public static Result cheatAdvanceDate(int  days){
+        for (int i = 0; i < days; i++) {
+        dateAndTime.nextHour();
+        //TODO, Giah
+        }
+    }
+
     public static Result showSeason(){return null;}
     public static Result cheatThor(int x,int y){return null;}
     public static Result showWeather(){return null;}
@@ -53,9 +64,22 @@ public class GameMenuController {
     public static Result walk(int x,int y){return null;}
     public static Result printMap(int x,int y,int size){return null;}
     public static Result helpReadingMap(){return null;}
-    public static Result showEnergy() {return null;}
-    public static Result cheatSetEnergy(int value) {return null;}
-    public static Result cheatUnlimitedEnergy() {return null;}
+
+    public static Result showEnergy() {
+        return new Result(true,"You have " + game.getCurrentPlayer().getEnergy() + " energy");
+    }
+
+    public static Result cheatSetEnergy(int value) {
+        game.getCurrentPlayer().setEnergy(value);
+        return new Result(true,"You have " + game.getCurrentPlayer().getEnergy() + " energy now!");
+    }
+
+    public static Result cheatUnlimitedEnergy() {
+        game.getCurrentPlayer().setUnlimitedEnergy();
+        game.getCurrentPlayer().setEnergy(200);
+        return new Result(true,"You have unlimited energy now!");
+    }
+
     public static Result showInventory() {return null;}
     public static Result deleteFromInventory(String itemName,int number) {return null;}
     public static Result equipTool(String toolName) {return null;}
