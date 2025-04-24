@@ -3,6 +3,7 @@ package controllers;
 import models.App;
 import models.Result;
 import models.User;
+import models.enums.Menu;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -153,6 +154,7 @@ public class RegisterMenuController {
 
         User newUser = new User(finalUsername, finalPassword, nickname, email, isMale, securityQA);
         App.addUser(newUser);
+        App.setCurrentMenu(Menu.MAIN_MENU);
 
         return new Result(true, "Registration successful!");
     }

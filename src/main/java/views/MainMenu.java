@@ -2,7 +2,6 @@ package views;
 
 import controllers.MainMenuController;
 import models.Result;
-import models.enums.LoginMenuCommands;
 import models.enums.MainMenuCommands;
 import java.util.Scanner;
 import java.util.regex.Matcher;
@@ -14,7 +13,7 @@ public class MainMenu implements AppMenu {
         Matcher matcher;
 
         if ((matcher = MainMenuCommands.LOGOUT.getMatcher(command)) != null) {
-            return MainMenuController.logout(scanner);
+            return MainMenuController.logout();
 
         } else if ((matcher = MainMenuCommands.ENTER_MENU.getMatcher(command)) != null) {
             return AppView.EnterMenu(matcher.group("menu"));
