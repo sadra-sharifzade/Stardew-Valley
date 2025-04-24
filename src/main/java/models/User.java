@@ -43,6 +43,16 @@ public class User {
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
     private boolean isFeinted;
+
+    public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
+        this.username = username;
+        this.password = password;
+        this.nickName = nickName;
+        this.email = email;
+        this.isMale = isMale;
+        this.questions = questions;
+    }
+
     private void checkIfFeinted() {}
 
     public void showTrade(){};
