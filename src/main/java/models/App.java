@@ -23,8 +23,10 @@ public class App {
 
     public static void setCurrentMenu(Menu currentMenu) {App.currentMenu = currentMenu;}
     public static ArrayList<User> getUsers() {return users;}
-    private void importUsers(){};
-    private Game startGame(int id){return null;};
+    private void importUsers(){}
+
+    private Game startGame(int id){return null;}
+
     private static User currentUser;
     public static void addUser(User user) {
         App.users.add(user);

@@ -1,10 +1,7 @@
 package controllers;
 
-import models.App;
-import models.Game;
-import models.Result;
-import models.User;
-import models.buildings.Farm;
+import models.*;
+import models.buildings.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,6 +74,7 @@ public class GameMenuController {
                         default -> null;
                     });
                     playerList.get(i).getFarm().setPosition((i%2)*70,(i/2)*75);
+                    game.getGameMap().addFarm(playerList.get(i).getFarm());
                     break;
                 }
                 System.out.println("Please select a map with \"game map <number of map from 1 to 4>\"");
@@ -85,7 +83,37 @@ public class GameMenuController {
         
     }
     public static void generateMap(){
-        return;
+        var map = game.getGameMap();
+        map.addBuilding(FishShop.getInstance());
+        map.addBuilding(JojoMart.getInstance());
+        map.addBuilding(PierreGeneralStore.getInstance());
+        map.addBuilding(StarDropSaloon.getInstance());
+        map.addBuilding(MarnieRanch.getInstance());
+        map.addBuilding(CarpenterShop.getInstance());
+        map.addBuilding(Blacksmith.getInstance());
+        map.addBuilding(new NPCHome(35,0,8,8));
+        map.addBuilding(new NPCHome(0,35,10,23));
+        map.addBuilding(new NPCHome(43,44,11,10));
+        map.addBuilding(new NPCHome(89,41,11,11));
+        map.addBuilding(new NPCHome(43,90,14,10));
+        map.addArea(new Lake(46,0,7,23));
+        map.addArea(new Quarry(30,96,13,4));
+        map.addArea(new Quarry(57,96,13,4));
+        for (Area area : map.getAreas()){
+            fillArea(map,area);
+        }
+        for (Building building : map.getBuildings()){
+            fillArea(map,building);
+        }
+
+        //TODO generateRandomObjects();
+    }
+    public static void fillArea(GameMap map, Area area){
+        for (int i = 0;i<area.getWidth();i++){
+            for (int j = 0;j<area.getHeight();j++){
+                map.setBuilding(i,j,area);
+            }
+        }
     }
     public static Result loadGame() {
         if (App.getCurrentUser().getCurrentGameId()==0) return new Result(false,"You are not in a game!");

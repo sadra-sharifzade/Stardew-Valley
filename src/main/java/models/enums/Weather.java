@@ -8,8 +8,8 @@ public enum Weather {
     RAINY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL))),
     SNOWY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL))),
     STORMY(new ArrayList<>(List.of(Season.WINTER)));
-    private ArrayList<Season> applicableSeasons;
-    private Weather(ArrayList<Season> applicableSeasons) {
+    private final ArrayList<Season> applicableSeasons;
+    Weather(ArrayList<Season> applicableSeasons) {
         this.applicableSeasons = applicableSeasons;
     }
 

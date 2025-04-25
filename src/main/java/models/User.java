@@ -8,7 +8,6 @@ import models.tools.Inventory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 
 public class User {
     private String username;
@@ -18,35 +17,21 @@ public class User {
     private boolean isMale;
     private int id;
     private int energy;
-    private HashMap<Integer,String> questions;
+    private final HashMap<Integer,String> questions;
     private boolean isLoggedIn;
     private int maxMoney;
     private int gamesPlayed;
     private int currentGameId = 0;
     private Building currentBuilding;
-
-    public boolean isAgreedToDelete() {return isAgreedToDelete;}
-
-    public void setAgreedToDelete(boolean agreedToDelete) {isAgreedToDelete = agreedToDelete;}
-
     private boolean isAgreedToDelete;
     private int x;
-
-    public int getY() {return y;}
-
-    public void setY(int y) {this.y = y;}
-
-    public int getX() {return x;}
-
-    public void setX(int x) {this.x = x;}
-
     private int y;
     private Farm farm;
     private Inventory inventory;
-    private int tavanaiiFarm;
-    private int tavanaiiMine;
-    private int tavanaiiNature;
-    private int tavanaiiFishing;
+    private int farmExperience;
+    private int mineExperience;
+    private int natureExperience;
+    private int fishingExperience;
     private ArrayList<Recipe> craftingRecipes;
     private ArrayList<Recipe> cookingRecipes;
     private HashMap<Animal,Integer> animalFriendships;
@@ -70,7 +55,8 @@ public class User {
         this.isMale = isMale;
         this.questions = questions;
     }
-    public void showTrade(){};
+    public void showTrade(){}
+
     public HashMap<Integer, String> getQuestions() {return questions;}
 
 
@@ -155,21 +141,21 @@ public class User {
 
     public void setInventory(Inventory inventory) {this.inventory = inventory;}
 
-    public int getTavanaiiFarm() {return tavanaiiFarm;}
+    public int getFarmExperience() {return farmExperience;}
 
-    public void setTavanaiiFarm(int tavanaiiFarm) {this.tavanaiiFarm = tavanaiiFarm;}
+    public void setFarmExperience(int farmExperience) {this.farmExperience = farmExperience;}
 
-    public int getTavanaiiMine() {return tavanaiiMine;}
+    public int getMineExperience() {return mineExperience;}
 
-    public void setTavanaiiMine(int tavanaiiMine) {this.tavanaiiMine = tavanaiiMine;}
+    public void setMineExperience(int mineExperience) {this.mineExperience = mineExperience;}
 
-    public int getTavanaiiNature() {return tavanaiiNature;}
+    public int getNatureExperience() {return natureExperience;}
 
-    public void setTavanaiiNature(int tavanaiiNature) {this.tavanaiiNature = tavanaiiNature;}
+    public void setNatureExperience(int natureExperience) {this.natureExperience = natureExperience;}
 
-    public int getTavanaiiFishing() {return tavanaiiFishing;}
+    public int getFishingExperience() {return fishingExperience;}
 
-    public void setTavanaiiFishing(int tavanaiiFishing) {this.tavanaiiFishing = tavanaiiFishing;}
+    public void setFishingExperience(int fishingExperience) {this.fishingExperience = fishingExperience;}
 
     public int getMoney() {return money;}
 
@@ -178,4 +164,18 @@ public class User {
     public boolean isAskedForMarriage() {return isAskedForMarriage;}
 
     public void setAskedForMarriage(boolean askedForMarriage) {isAskedForMarriage = askedForMarriage;}
+
+    public int getY() {return y;}
+
+    public void setY(int y) {this.y = y;}
+
+    public int getX() {return x;}
+
+    public void setX(int x) {this.x = x;}
+
+    public boolean isAgreedToDelete() {return isAgreedToDelete;}
+
+    public void setAgreedToDelete(boolean agreedToDelete) {isAgreedToDelete = agreedToDelete;}
+
+
 }

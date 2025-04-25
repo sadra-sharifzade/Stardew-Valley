@@ -1,11 +1,12 @@
 package models;
 
+import models.buildings.Area;
 import models.buildings.Building;
 
 public class Tile {
-    private Ground ground;
-    private GameObject gameObject;
-    private Building building;
+    private Ground ground = Ground.SOIL;
+    private GameObject gameObject = null;
+    private Area area = null;
 
     public Ground getGround() {return ground;}
 
@@ -15,7 +16,7 @@ public class Tile {
 
     public void setGameObject(GameObject gameObject) {this.gameObject = gameObject;}
 
-    public Building getBuilding() {return building;}
+    public Area getArea() {return area;}
 
-    public void setBuilding(Building building) {this.building = building;}
+    public void setArea(Area area) {this.area = area;}
 }

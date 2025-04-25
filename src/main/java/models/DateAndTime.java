@@ -15,10 +15,13 @@ public class DateAndTime {
         SATURDAY,
         SUNDAY
     }
-    public void nextHour(){};
-    public void nextDay() {};
-    public void nextMonth() {};
-    public void nextSeason() {};
+    public void nextHour(){}
+
+    public void nextDay() {}
+
+    public void nextMonth() {}
+
+    public void nextSeason() {}
 
     public Season getCurrentSeason() {return currentSeason;}
 
