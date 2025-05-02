@@ -19,7 +19,7 @@ public class Game {
     private Object[] updateByDayObjects;
 
 
-    public static Tile getTile() {
+    public static Tile getTile(int direction) {
         //TODO
     }
 
