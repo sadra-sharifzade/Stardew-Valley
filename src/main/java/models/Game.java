@@ -17,6 +17,12 @@ public class Game {
     private ArrayList<NPC> NPCs;
     private Object[] updateByTimeObjects;
     private Object[] updateByDayObjects;
+
+
+    public static Tile getTile() {
+        //TODO
+    }
+
     private void handleTurns(){};
     private void thor(){
         if (currentWeather == Weather.STORMY){
