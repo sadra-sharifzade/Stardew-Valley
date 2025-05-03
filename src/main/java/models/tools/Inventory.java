@@ -28,4 +28,9 @@ public class Inventory {
     public GameObject getGameObject(String toolName) {
         //TODO
     }
+
+    public void addToInventory(GameObject mineral) {
+        //TODO add items to inventory(new or existing item) be careful about copper , iron ...(should save as ore)
+
+    }
 }

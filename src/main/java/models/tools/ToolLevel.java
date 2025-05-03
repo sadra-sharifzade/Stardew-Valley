@@ -7,6 +7,11 @@ public enum ToolLevel {
     GOLD(3),
     IRIDIUM(4);
     private final int level;
+
+    public int getLevel() {
+        return level;
+    }
+
     ToolLevel(int level) {
         this.level = level;
     }

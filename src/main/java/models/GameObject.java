@@ -11,6 +11,26 @@ public abstract class GameObject {
         return name;
     }
 
+    public String getRepresentation() {
+        return representation;
+    }
+
+    public void setRepresentation(String representation) {
+        this.representation = representation;
+    }
+
+    public int getAmount() {
+        return amount;
+    }
+
+    public void setAmount(int amount) {
+        this.amount = amount;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public GameObject(int amount, String representation, String name) {
         this.amount = amount;
         this.representation = representation;

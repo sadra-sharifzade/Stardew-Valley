@@ -14,7 +14,7 @@ public class Hoe extends Tool {
         }
 
         //energy decrease anyway
-        user.increaseEnergy(getEnergy(user));
+        user.increaseEnergy(-getEnergy(user));
 
         //should be simple ground and outside of buildings
         if (tile.getGameObject()!=null || tile.getBuilding()!=null){
