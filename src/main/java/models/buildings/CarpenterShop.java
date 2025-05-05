@@ -5,6 +5,9 @@ import java.util.ArrayList;
 public class CarpenterShop extends Shop{
     ArrayList<Building> buildings;
     private static CarpenterShop instance;
+    private CarpenterShop() {
+        super(78,60,9,10);
+    }
     public static CarpenterShop getInstance(){
         if(instance == null){
             instance = new CarpenterShop();

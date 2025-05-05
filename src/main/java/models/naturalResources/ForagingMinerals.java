@@ -2,5 +2,8 @@ package models.naturalResources;
 
 import models.GameObject;
 
-public abstract class ForagingMinerals extends GameObject {
+public class ForagingMinerals extends GameObject {
+    public ForagingMinerals(int shopPrice, int sellPrice, int energy, String representation, String name) {
+        super(shopPrice, sellPrice, energy, representation, name);
+    }
 }

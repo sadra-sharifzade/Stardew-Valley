@@ -12,19 +12,19 @@ import java.util.HashMap;
 import java.util.function.Predicate;
 
 public enum NPC implements LivingThing,Updatable {
-    CLINT("Clint", "Blacksmith", 100, 200, (Building) Blacksmith.getInstance(),
+    CLINT("Clint", "Blacksmith", 100, 200, Blacksmith.getInstance(),
           generateClintDialogs(), generateClintRequests(), generateClintQuests()),
 
-    HARVEY("Harvey", "Doctor", 150, 180, (Building) FishShop.getInstance(),
+    HARVEY("Harvey", "Doctor", 150, 180, FishShop.getInstance(),
            generateHarveyDialogs(), generateHarveyRequests(), generateHarveyQuests()),
 
-    LEAH("Leah", "Artist", 120, 220, (Building) JojoMart.getInstance(),
+    LEAH("Leah", "Artist", 120, 220, JojoMart.getInstance(),
          generateLeahDialogs(), generateLeahRequests(), generateLeahQuests()),
 
-    ROBIN("Robin", "Carpenter", 180, 150, (Building) CarpenterShop.getInstance(),
+    ROBIN("Robin", "Carpenter", 180, 150, CarpenterShop.getInstance(),
           generateRobinDialogs(), generateRobinRequests(), generateRobinQuests()),
 
-    ELLIOT("Elliot", "Writer", 200, 100, (Building) PierreGeneralStore.getInstance(),
+    ELLIOT("Elliot", "Writer", 200, 100, PierreGeneralStore.getInstance(),
            generateElliotDialogs(), generateElliotRequests(), generateElliotQuests());
 
     private final String name;
