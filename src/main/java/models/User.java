@@ -139,6 +139,11 @@ public class User {
         this.unlimitedEnergy = true;
     }
 
+    public boolean hasEnoughEnergy(int energyNeeded) {
+        if(unlimitedEnergy || energy >= energyNeeded) { return true;}
+        return false;
+    }
+
     public boolean isUnlimitedEnergy() {
         return unlimitedEnergy;
     }

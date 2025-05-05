@@ -35,24 +35,40 @@ public class GameMenuController {
     public static Result exitGame() {return null;}
     public static Result deleteGame(){return null;}
     public static Result nextTurn(){return null;}
-    public static Result showTime(){return null;}
-    public static Result showDate(){return null;}
-    public static Result showDateTime(){return null;}
-    public static Result showDayOfTheWeek(){return null;}
+
+    public static Result showTime(){
+        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00.");
+    }
+
+    public static Result showDate(){
+        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00" +
+                " on " + game.getDateAndTime().getDay() +
+                " of " + game.getDateAndTime().getCurrentSeason());
+    }
+
+    public static Result showDateTime(){
+        return new Result(true,"It's " + game.getDateAndTime().getDay() +
+                " of " + game.getDateAndTime().getCurrentSeason());
+    }
+
+    public static Result showDayOfTheWeek(){
+        return new Result(true,"It's " + game.getDateAndTime().getDayOfWeek());
+    }
 
     public static Result cheatAdvanceTime(int hours){
         for (int i = 0; i < hours; i++) {
-            dateAndTime.nextDay();
+            game.getDateAndTime().nextDay();
             //TODO, Giah
         }
-
+        return new Result(true,hours + "hours passed!");
     }
 
     public static Result cheatAdvanceDate(int  days){
         for (int i = 0; i < days; i++) {
-        dateAndTime.nextHour();
+        game.getDateAndTime().nextHour();
         //TODO, Giah
         }
+        return new Result(true,days + "hours passed!");
     }
 
     public static Result showSeason(){return null;}
