@@ -38,6 +38,7 @@ public class User {
     private int y;
     private Farm farm;
     private Inventory inventory;
+    private GameObject currentItem;
     private int tavanaiiFarm;
     private int tavanaiiMine;
     private int tavanaiiNature;
@@ -68,6 +69,14 @@ public class User {
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
 
+
+    public GameObject getCurrentItem() {
+        return currentItem;
+    }
+
+    public void setCurrentItem(GameObject currentItem) {
+        this.currentItem = currentItem;
+    }
 
     public ArrayList<Recipe> getCraftingRecipes() {return craftingRecipes;}
 
