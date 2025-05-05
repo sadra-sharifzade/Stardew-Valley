@@ -5,6 +5,10 @@ import models.buildings.Building;
 public class Greenhouse extends Building {
     private boolean isFixed;
 
+    public Greenhouse(int x, int y) {
+        super(x, y, 7, 8);
+    }
+
     public boolean isFixed() {return isFixed;}
 
     public void setFixed(boolean fixed) {isFixed = fixed;}

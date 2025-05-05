@@ -1,6 +1,7 @@
 package views;
 
 import controllers.GameMenuController;
+import models.App;
 import models.Result;
 import models.enums.GameMenuCommands;
 import java.util.Scanner;
@@ -9,12 +10,12 @@ import java.util.regex.Matcher;
 public class GameMenu implements AppMenu {
     @Override
     public Result check(Scanner scanner) {
+        if (App.isIsGameStarted()) GameMenuController.handleTurns(scanner);
         String command = scanner.nextLine().trim();
         Matcher matcher;
-
+        if (App.getGame()!=null && App.getGame().getCurrentPlayer().isAgreedToDelete()) return new Result(true,"");
         if ((matcher = GameMenuCommands.ENTER_MENU.getMatcher(command)) != null) {
             return AppView.EnterMenu(matcher.group("menu"));
-
         } else if (GameMenuCommands.EXIT_MENU.getMatcher(command) != null) {
             return AppView.exit();
 
@@ -27,6 +28,8 @@ public class GameMenu implements AppMenu {
         } else if (GameMenuCommands.LOAD_GAME.getMatcher(command) != null) {
             return GameMenuController.loadGame();
 
+        } else if (App.getGame()==null){
+            return new Result(false, "You have not started a game!");
         } else if (GameMenuCommands.EXIT_GAME.getMatcher(command) != null) {
             return GameMenuController.exitGame();
 
@@ -119,7 +122,6 @@ public class GameMenu implements AppMenu {
 
         } else if ((matcher = GameMenuCommands.UPGRADE_TOOL.getMatcher(command)) != null) {
             return GameMenuController.upgradeTool(matcher.group("tool_name"));
-
         } else if ((matcher = GameMenuCommands.USE_TOOL.getMatcher(command)) != null) {
             int direction = Integer.parseInt(matcher.group("direction"));
             return GameMenuController.useTool(direction);
@@ -339,9 +341,9 @@ public class GameMenu implements AppMenu {
 
         } else {
             return AppView.invalidCommand();
-
         }
 
+        return null;
     }
 
 }
