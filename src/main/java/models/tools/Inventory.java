@@ -29,8 +29,9 @@ public class Inventory {
         //TODO
     }
 
-    public void addToInventory(GameObject mineral) {
+    public boolean addToInventory(String itemName , int amount) {
         //TODO add items to inventory(new or existing item) be careful about copper , iron ...(should save as ore)
+        //TODO return false if doesnt have space
 
     }
 }

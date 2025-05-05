@@ -5,8 +5,14 @@ import models.*;
 public class Hoe extends Tool {
     @Override
     public Result use(int direction) {
-        User user = App.getCurrentUser();
-        Tile tile = Game.getTile(direction);
+
+        if (direction <1 || direction > 9 || direction == 5){
+            return new Result(false , "invalid direction!");
+        }
+
+        Game game = App.getGame();
+        User user = game.getCurrentPlayer();
+        Tile tile = user.getTile(direction);
         Ground ground = tile.getGround();
 
         if (user.getEnergy()<getEnergy(user)){
@@ -17,16 +23,14 @@ public class Hoe extends Tool {
         user.increaseEnergy(-getEnergy(user));
 
         //should be simple ground and outside of buildings
-        if (tile.getGameObject()!=null || tile.getBuilding()!=null){
+        if (tile.getGameObject()!=null || !ground.getRepresentation().equals("SO")){
             return new Result(false , "it works on simple ground only!");
         }
 
-        if (ground.getRepresentation().equals("simple ground")){
-            ground.setRepresentation("plowed ground");
-            return new Result(true , "simple ground changed to plowed ground.");
-        }else {
-            return new Result(false , "It works on simple ground !");
-        }
+
+        tile.setGround(Ground.PLOWED_SOIL);
+        return new Result(true , "simple ground changed to plowed ground.");
+
     }
 
 
@@ -52,7 +56,7 @@ public class Hoe extends Tool {
             energyCost = 1;
         }
 
-        if (user.getTavanaiiFarm() == 4){
+        if (user.getFarmExperience() == 4){
             energyCost-=1;
         }
         return energyCost;

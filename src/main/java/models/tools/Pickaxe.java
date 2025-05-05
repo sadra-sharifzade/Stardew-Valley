@@ -1,13 +1,18 @@
 package models.tools;
 
 import models.*;
-import java.util.HashMap;
 
 public class Pickaxe extends Tool {
     @Override
     public Result use(int direction) {
-        User user = App.getCurrentUser();
-        Tile tile = Game.getTile(direction);
+
+        if (direction <1 || direction > 9 || direction == 5){
+            return new Result(false , "invalid direction!");
+        }
+
+        Game game = App.getGame();
+        User user = game.getCurrentPlayer();
+        Tile tile = user.getTile(direction);
         Ground ground = tile.getGround();
 
         // Energy check
@@ -15,46 +20,34 @@ public class Pickaxe extends Tool {
             return new Result(false, "You don't have enough energy!");
         }
 
-        // Building check
-        if (tile.getBuilding() != null) {
-            return new Result(false, "You can't remove buildings with a pickaxe!");
-        }
-
         // Remove plowed ground marks
-        if (ground.getRepresentation().equals("plowed ground")) {
-            ground.setRepresentation("simple ground");
+        if (ground == Ground.PLOWED_SOIL) {
+            tile.setGround(Ground.SOIL);
             user.increaseEnergy(-getEnergy(user));
             return new Result(true, "Removed plowed ground marks.");
         }
 
         GameObject object = tile.getGameObject();
         if (object != null) {
-            String rep = object.getRepresentation();
 
-            // Stone can be broken by any pickaxe
-            if (rep.equals("stone")) {
-                tile.setGameObject(null);
-                user.increaseEnergy(-getEnergy(user));
-                user.getInventory().addToInventory(object);
-                return new Result(true, "Broke the stone.");
-            }
+            String objectName = object.getName();
 
-            // Handle all mineral types
-            switch (rep) {
+            switch (objectName) {
                 // Basic minerals
+                case "stone":
                 case "coal":
                 case "quartz":
                 case "earth crystal":
                 case "frozen tear":
-                    return handleMineralMining(user, tile, object, rep);
+                    return handleMineralMining(user, tile, objectName);
 
                 // Copper-level minerals
-                case "copper rock":
-                    return handleMineralMining(user, tile, object, rep, ToolLevel.BASIC);
+                case "copper":
+                    return handleMineralMining(user, tile, objectName, ToolLevel.BASIC);
 
                 // Iron-level minerals
-                case "iron rock":
-                    return handleMineralMining(user, tile, object, rep, ToolLevel.COPPER);
+                case "iron":
+                    return handleMineralMining(user, tile, objectName, ToolLevel.COPPER);
 
                 // Gold-level minerals
                 case "fire quartz":
@@ -64,19 +57,19 @@ public class Pickaxe extends Tool {
                 case "amethyst":
                 case "topaz":
                 case "jade":
-                case "gold rock":
+                case "gold":
                 case "prismatic shard":
                 case "diamond":
-                    return handleMineralMining(user, tile, object, rep, ToolLevel.IRON);
+                    return handleMineralMining(user, tile, objectName, ToolLevel.IRON);
 
                 // Iridium-level minerals
-                case "iridium rock":
-                    return handleMineralMining(user, tile, object, rep, ToolLevel.GOLD);
+                case "iridium":
+                    return handleMineralMining(user, tile,objectName, ToolLevel.GOLD);
 
                 default:
                     // For other objects
                     tile.setGameObject(null);
-                    user.increaseEnergy(-getFailedEnergy(user));
+                    user.increaseEnergy(-getEnergy(user));
                     return new Result(true, "Removed object from the ground.");
             }
         }
@@ -86,19 +79,30 @@ public class Pickaxe extends Tool {
         return new Result(false, "Nothing to break here!");
     }
 
-    private Result handleMineralMining(User user, Tile tile, GameObject mineral, String itemName) {
+    private Result handleMineralMining(User user, Tile tile, String itemName) {
         tile.setGameObject(null);
-        user.getInventory().addToInventory(mineral);
+        int randomAmount = (int)(Math.random() * 4) + 1;
+        boolean isSuccessful = user.getInventory().addToInventory(itemName , randomAmount);
         user.increaseEnergy(-getEnergy(user));
-        return new Result(true, "Mined " + itemName + " and added to inventory.");
+
+        if (!isSuccessful){
+            return new Result(false , "the inventory is full!");
+        }
+        return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory.");
     }
 
-    private Result handleMineralMining(User user, Tile tile, GameObject mineral, String itemName, ToolLevel requiredLevel) {
+    private Result handleMineralMining(User user, Tile tile, String itemName, ToolLevel requiredLevel) {
         if (this.toolLevel.getLevel() >= requiredLevel.getLevel()) {
             tile.setGameObject(null);
-            user.getInventory().addToInventory(mineral);
+            int randomAmount = (int)(Math.random() * 4) + 1;
+            boolean isSuccessful = user.getInventory().addToInventory(itemName , randomAmount);
             user.increaseEnergy(-getEnergy(user));
-            return new Result(true, "Mined " + itemName + " and added to inventory.");
+
+            if (!isSuccessful){
+                return new Result(false , "the inventory is full!");
+            }
+
+            return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory.");
         }
         user.increaseEnergy(-getFailedEnergy(user));
         return new Result(false, "Your pickaxe isn't strong enough to mine this " + itemName + "!");
@@ -115,7 +119,7 @@ public class Pickaxe extends Tool {
         int energyCost = 5 - toolLevel.getLevel(); // Basic:5, Copper:4, Iron:3, Gold:2, Iridium:1
 
         // Apply mining skill reduction
-        if (user.getTavanaiiMine() == 4) {
+        if (user.getMineExperience() == 4) {
             energyCost = Math.max(energyCost - 1, 0);
         }
 
