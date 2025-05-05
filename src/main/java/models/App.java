@@ -50,4 +50,5 @@ public class App {
 
     public static void setCurrentUser(User currentUser) { App.currentUser = currentUser;
     }
+
 }

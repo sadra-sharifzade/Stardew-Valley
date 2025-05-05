@@ -1,9 +1,6 @@
 package controllers;
 
-import models.App;
-import models.Game;
-import models.Result;
-import models.User;
+import models.*;
 
 import java.util.Scanner;
 
@@ -12,6 +9,8 @@ public class GameMenuController {
     public static Result showTurns(){
         return new Result(true,"Turn of " + game.getCurrentPlayer().getNickName());
     }
+
+    //TODO  Add user game played
     public static Result newGame(String users, Scanner scanner){
         String[] players = users.split("\\s+");
         if(players.length == 0) return new Result(false,"The user flag is empty");
@@ -31,15 +30,47 @@ public class GameMenuController {
         
     }
     public static Result loadGame() {return null;}
+
+    //TODO update max money earned by user
     public static Result exitGame() {return null;}
     public static Result deleteGame(){return null;}
     public static Result nextTurn(){return null;}
-    public static Result showTime(){return null;}
-    public static Result showDate(){return null;}
-    public static Result showDateTime(){return null;}
-    public static Result showDayOfTheWeek(){return null;}
-    public static Result cheatAdvanceTime(int hour){return null;}
-    public static Result cheatAdvanceDate(int  days){return null;}
+
+    public static Result showTime(){
+        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00.");
+    }
+
+    public static Result showDate(){
+        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00" +
+                " on " + game.getDateAndTime().getDay() +
+                " of " + game.getDateAndTime().getCurrentSeason());
+    }
+
+    public static Result showDateTime(){
+        return new Result(true,"It's " + game.getDateAndTime().getDay() +
+                " of " + game.getDateAndTime().getCurrentSeason());
+    }
+
+    public static Result showDayOfTheWeek(){
+        return new Result(true,"It's " + game.getDateAndTime().getDayOfWeek());
+    }
+
+    public static Result cheatAdvanceTime(int hours){
+        for (int i = 0; i < hours; i++) {
+            game.getDateAndTime().nextDay();
+            //TODO, Giah
+        }
+        return new Result(true,hours + "hours passed!");
+    }
+
+    public static Result cheatAdvanceDate(int  days){
+        for (int i = 0; i < days; i++) {
+        game.getDateAndTime().nextHour();
+        //TODO, Giah
+        }
+        return new Result(true,days + "hours passed!");
+    }
+
     public static Result showSeason(){return null;}
     public static Result cheatThor(int x,int y){return null;}
     public static Result showWeather(){return null;}
@@ -49,9 +80,22 @@ public class GameMenuController {
     public static Result walk(int x,int y){return null;}
     public static Result printMap(int x,int y,int size){return null;}
     public static Result helpReadingMap(){return null;}
-    public static Result showEnergy() {return null;}
-    public static Result cheatSetEnergy(int value) {return null;}
-    public static Result cheatUnlimitedEnergy() {return null;}
+
+    public static Result showEnergy() {
+        return new Result(true,"You have " + game.getCurrentPlayer().getEnergy() + " energy");
+    }
+
+    public static Result cheatSetEnergy(int value) {
+        game.getCurrentPlayer().setEnergy(value);
+        return new Result(true,"You have " + game.getCurrentPlayer().getEnergy() + " energy now!");
+    }
+
+    public static Result cheatUnlimitedEnergy() {
+        game.getCurrentPlayer().setUnlimitedEnergy();
+        game.getCurrentPlayer().setEnergy(200);
+        return new Result(true,"You have unlimited energy now!");
+    }
+
     public static Result showInventory() {return null;}
     public static Result deleteFromInventory(String itemName,int number) {return null;}
     public static Result equipTool(String toolName) {return null;}

@@ -2,10 +2,11 @@ package models.tools;
 
 import models.GameObject;
 import models.Result;
+import models.User;
 
 public abstract class Tool extends GameObject {
-    private ToolLevel toolLevel;
+    ToolLevel toolLevel;
     abstract Result use(int direction);
     abstract Result upgrade();
-    abstract Result getEnergy();
+    abstract int getEnergy(User user);
 }

@@ -1,6 +1,7 @@
 package models.tools;
 
 import models.Result;
+import models.User;
 
 public class TrashCan extends Tool {
     @Override
@@ -14,7 +15,7 @@ public class TrashCan extends Tool {
     }
 
     @Override
-    public Result getEnergy() {
+    public int getEnergy(User user) {
         return null;
     }
 }

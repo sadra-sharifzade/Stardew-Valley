@@ -17,7 +17,8 @@ public class User {
     private String email;
     private boolean isMale;
     private int id;
-    private int energy;
+    private int energy = 200;
+    private boolean unlimitedEnergy = false;
     private HashMap<Integer,String> questions;
     private boolean isLoggedIn;
     private int maxMoney;
@@ -37,6 +38,7 @@ public class User {
     private int y;
     private Farm farm;
     private Inventory inventory;
+    private GameObject currentItem;
     private int tavanaiiFarm;
     private int tavanaiiMine;
     private int tavanaiiNature;
@@ -67,6 +69,14 @@ public class User {
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
 
+
+    public GameObject getCurrentItem() {
+        return currentItem;
+    }
+
+    public void setCurrentItem(GameObject currentItem) {
+        this.currentItem = currentItem;
+    }
 
     public ArrayList<Recipe> getCraftingRecipes() {return craftingRecipes;}
 
@@ -122,8 +132,30 @@ public class User {
 
     public int getEnergy() {return energy;}
 
-    public void setEnergy(int energy) {this.energy = energy;}
-    public void increaseEnergy(int amount) {this.energy += amount;}
+    public void setEnergy(int energy) {
+        this.energy = energy;
+    }
+
+    public void increaseEnergy(int amount) {
+        if(unlimitedEnergy) { return;}
+        this.energy += amount;
+        if(this.energy > 200){
+            this.energy = 200;
+        }
+    }
+
+    public void setUnlimitedEnergy() {
+        this.unlimitedEnergy = true;
+    }
+
+    public boolean hasEnoughEnergy(int energyNeeded) {
+        if(unlimitedEnergy || energy >= energyNeeded) { return true;}
+        return false;
+    }
+
+    public boolean isUnlimitedEnergy() {
+        return unlimitedEnergy;
+    }
 
     public boolean isLoggedIn() {return isLoggedIn;}
 
