@@ -7,8 +7,8 @@ import models.livingThing.NPC;
 import java.util.ArrayList;
 
 public class Game {
-    private static final int idCounter = 1;
-    private int id;
+    private static int idCounter = 1;
+    private final int id;
     private User owner = null;
     private ArrayList<User> players;
     private GameMap gameMap;
@@ -30,8 +30,6 @@ public class Game {
 
     public int getId() {return id;}
 
-    public void setId(int id) {this.id = id;}
-
     public User getOwner() {return owner;}
 
     public void setOwner(User owner) {this.owner = owner;}
@@ -47,9 +45,9 @@ public class Game {
     public ArrayList<User> getPlayers() {return players;}
     public Game(ArrayList<User> players) {
         this.players = players;
+        id = idCounter++;
     }
-    public Game(){
-    }
+
     public GameMap getGameMap() {return gameMap;}
 
     public void setGameMap(GameMap gameMap) {this.gameMap = gameMap;}

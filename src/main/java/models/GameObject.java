@@ -1,10 +1,28 @@
 package models;
 
-public abstract class GameObject {
-    abstract boolean isWalkable();
-    abstract boolean isCollectable();
-    int amount;
-    String representation;
-    String name;
+public class GameObject implements Cloneable{
+    protected boolean isWalkable;
+    protected boolean isCollectable;
+    protected boolean isEatable(){
+        return energy != 0;
+    }
+    protected int shopPrice;
+    protected int sellPrice;
+    protected int amount;
+    protected int energy;
+    protected String representation = "";
+    protected String name;
 
+    @Override
+    public GameObject clone() throws CloneNotSupportedException {
+        return (GameObject) super.clone();
+    }
+
+    public GameObject(int shopPrice, int sellPrice, int energy, String representation, String name) {
+        this.shopPrice = shopPrice;
+        this.sellPrice = sellPrice;
+        this.energy = energy;
+        this.representation = representation;
+        this.name = name;
+    }
 }

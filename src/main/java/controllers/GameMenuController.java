@@ -99,11 +99,14 @@ public class GameMenuController {
         map.addArea(new Lake(46,0,7,23));
         map.addArea(new Quarry(30,96,13,4));
         map.addArea(new Quarry(57,96,13,4));
-        for (Area area : map.getAreas()){
-            fillArea(map,area);
-        }
-        for (Building building : map.getBuildings()){
-            fillArea(map,building);
+
+        map.getAreas().forEach(area -> fillArea(map,area));
+        map.getBuildings().forEach(building -> fillArea(map,building));
+        for (Farm farm : map.getFarms()){
+            fillArea(map,farm.getHome());
+            fillArea(map,farm.getGreenhouse());
+            farm.getLakes().forEach(lake -> fillArea(map,lake));
+            farm.getQuarries().forEach(quarry -> fillArea(map,quarry));
         }
 
         //TODO generateRandomObjects();
