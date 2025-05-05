@@ -2,6 +2,8 @@ package controllers;
 
 import models.*;
 import models.buildings.*;
+import models.tools.Inventory;
+import models.tools.Tool;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -205,9 +207,61 @@ public class GameMenuController {
 
     public static Result showInventory() {return null;}
     public static Result deleteFromInventory(String itemName,int number) {return null;}
-    public static Result equipTool(String toolName) {return null;}
-    public static Result showCurrentTool() {return null;}
-    public static Result showAvailableTools() {return null;}
+    public static Result equipTool(String toolName) {
+        User user = App.getCurrentUser();
+        Inventory inventory = user.getInventory();
+
+        Tool selectedTool = (Tool) inventory.getGameObject(toolName);
+
+        if (selectedTool == null) {
+            return new Result(false,"Tool not found in inventory!");
+        }
+
+        user.setCurrentItem(selectedTool);
+
+        return new Result(false ,"Equipped " + toolName);
+    }
+
+
+    public static Result showCurrentTool() {
+        User user = App.getCurrentUser();
+        GameObject current = user.getCurrentItem();
+
+        if (current == null) {
+            return new Result(false, "No item is currently equipped.");
+        }
+
+        if (!(current instanceof Tool)) {
+            return new Result(false, "Current item is not a tool.");
+        }
+
+        Tool tool = (Tool) current;
+        return new Result(true, "Current equipped tool: " + tool.getName());
+    }
+
+
+    public static Result showAvailableTools() {
+        User user = App.getCurrentUser();
+        Inventory inventory = user.getInventory();
+
+        StringBuilder toolList = new StringBuilder("Tools in inventory:\n");
+
+        boolean hasTools = false;
+        for (GameObject obj : inventory.getDaraiy().keySet()) {
+            if (obj instanceof Tool) {
+                toolList.append("- ").append(obj.getName()).append("\n");
+                hasTools = true;
+            }
+        }
+
+        if (!hasTools) {
+            return new Result(false, "No tools found in inventory.");
+        }
+
+        return new Result(true, toolList.toString().trim());
+    }
+
+    //TODO needs GameObject and forging
     public static Result upgradeTool(String toolName) {return null;}
     public static Result useTool(int direction) {return null;}
     public static Result showCraftInfo(String craftName) {return null;}
