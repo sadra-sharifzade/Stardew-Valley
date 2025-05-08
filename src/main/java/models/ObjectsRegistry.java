@@ -2,22 +2,25 @@ package models;
 import com.opencsv.CSVReader;
 import models.enums.Season;
 import models.livingThing.Fish;
-import models.naturalResources.ForagingCrops;
-import models.naturalResources.ForagingMinerals;
-import models.naturalResources.ForagingSeed;
-import models.naturalResources.ForagingTrees;
+import models.naturalResources.*;
+import models.tools.*;
 
+import java.io.FileInputStream;
 import java.io.FileReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class ObjectsRegistry {
     private static final Map<String, GameObject> registry = new HashMap<>();
 
-    public static void loadObjectsFromCSV() {
-        try (CSVReader reader = new CSVReader(new FileReader("allObjects.csv"))) {
+    public static void loadObjects() {
+        try (CSVReader reader = new CSVReader(new InputStreamReader(new FileInputStream("src/main/java/models/allObjects.csv"), StandardCharsets.UTF_8))) {
             String[] nextLine;
-            reader.readNext(); // Skip header
+            reader.readNext();
 
             while ((nextLine = reader.readNext()) != null) {
                 String name = nextLine[0].toLowerCase();
@@ -29,12 +32,13 @@ public class ObjectsRegistry {
 
                 GameObject obj = switch (type) {
                     case "fish" -> new Fish(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6]));
-                    case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, representation, name, Season.valueOf(nextLine[6]));
-                    case "foraging minerals" -> new ForagingMinerals(shopPrice,sellPrice,energy,representation,name);
-                    case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6]));
+                    case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, representation, name, Season.valueOf(nextLine[6].toUpperCase()));
+                    case "foraging minerals" -> new ForagingMinerals(shopPrice,sellPrice,energy,"\u001B[34m"+representation+"\u001B[30m",name);
+                    case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6].trim().toUpperCase()));
                     case "foraging tree" -> new ForagingTrees(shopPrice,sellPrice,energy,representation,name);
                     case "simple" -> new GameObject(shopPrice, sellPrice, energy, representation,name);
                     case "placeable" -> new Placeable(shopPrice, sellPrice, energy, representation,name);
+                    case "tree" -> new Tree(representation,name,Season.valueOf(nextLine[6].toUpperCase()),nextLine[7],Integer.parseInt(nextLine[8]));
                     default -> null;
                 };
 
@@ -43,12 +47,141 @@ public class ObjectsRegistry {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        try (CSVReader reader = new CSVReader(new FileReader("src/main/java/models/allCrops.csv"))) {
+            String[] nextLine;
+            reader.readNext();
+            while ((nextLine = reader.readNext()) != null) {
+                String name = nextLine[0].toLowerCase();
+                String source = nextLine[1].toLowerCase();
+                String stages = nextLine[2].toLowerCase();
+                int totalHarvestTime = Integer.parseInt(nextLine[3]);
+                boolean isOneTime = Boolean.parseBoolean(nextLine[4]);
+                int regrowthTime = Integer.parseInt(nextLine[5]);
+                int sellPrice = Integer.parseInt(nextLine[6]);
+                int energy = Integer.parseInt(nextLine[8]);
+                String season = nextLine[9].toUpperCase();
+                ArrayList<Season> seasons = new ArrayList<>();
+                for (String s: season.split(" & ")) {
+                    seasons.add(Season.valueOf(s.toUpperCase()));
+                }
+                boolean canBecomeGiant = Boolean.parseBoolean(nextLine[10]);
+                ArrayList<Integer> numbers = new ArrayList<>();
+
+                for (String s : stages.split("-")) {
+                    numbers.add(Integer.parseInt(s));
+                }
+
+
+
+                GameObject obj = new Crop(0,sellPrice,energy,"CR",name,new CropData(numbers,totalHarvestTime,isOneTime,regrowthTime,seasons,canBecomeGiant));
+
+                registry.put(name, obj);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        //artisans
+        registry.put("bee house", new Artisan("bee house"));
+        registry.put("cheese press", new Artisan("cheese press"));
+        registry.put("keg", new Artisan("keg"));
+        registry.put("dehydrator", new Artisan("dehydrator"));
+        registry.put("charcoal kiln", new Artisan("charcoal kiln"));
+        registry.put("loom", new Artisan("loom"));
+        registry.put("mayonnaise machine", new Artisan("mayonnaise machine"));
+        registry.put("oil maker", new Artisan("oil maker"));
+        registry.put("preserves jar", new Artisan("preserves jar"));
+        registry.put("fish smoker", new Artisan("fish smoker"));
+        registry.put("furnace", new Artisan("furnace"));
+        //tools
+        registry.put("hoe",new Hoe());
+        registry.put("axe",new Axe());
+        registry.put("bamboo pole",new BambooPole());
+        registry.put("fiberglass rod",new FiberglassRod());
+        registry.put("iridium rod",new IridiumRod());
+        registry.put("milk pail",new MilkPail());
+        registry.put("pickaxe",new Pickaxe());
+        registry.put("seythe",new Seythe());
+        registry.put("shear",new Shear());
+        registry.put("training rod",new TrainingRod());
+        registry.put("trash can",new TrashCan());
+        registry.put("watering can",new WateringCan());
+
+        //empty
+        registry.put("empty",new GameObject(0,0,0,"  ","empty"));
+
+
+
     }
-
-
+    public static Crop getRandomCrop(Season season) {
+        ArrayList<Crop> crops = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof Crop && ((Crop) o).getCropData().getSeasons().contains(season)) {
+                crops.add((Crop) o);
+            }
+        }
+        int random = ThreadLocalRandom.current().nextInt(crops.size());
+        return (Crop) create(crops.get(random));
+    }
+    public static ForagingCrops getRandomForagingCrop(Season season) {
+        ArrayList<ForagingCrops> crops = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof ForagingCrops && ((ForagingCrops) o).getSeason().equals(season)) {
+                crops.add((ForagingCrops) o);
+            }
+        }
+        int random = ThreadLocalRandom.current().nextInt(crops.size());
+        return (ForagingCrops) create(crops.get(random));
+    }
+    public static ForagingMinerals getRandomForagingMineral() {
+        ArrayList<ForagingMinerals> minerals = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof ForagingMinerals) {
+                minerals.add((ForagingMinerals) o);
+            }
+        }
+        int random = ThreadLocalRandom.current().nextInt(minerals.size());
+        return (ForagingMinerals) create(minerals.get(random));
+    }
+    public static ForagingSeed getRandomForagingSeed(Season season) {
+        ArrayList<ForagingSeed> seeds = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof ForagingSeed && ((ForagingSeed) o).getSeason().equals(season)) {
+                seeds.add((ForagingSeed) o);
+            }
+        }
+        int random = ThreadLocalRandom.current().nextInt(seeds.size());
+        return (ForagingSeed) create(seeds.get(random));
+    }
+    public static ForagingTrees getRandomForagingTree(Season season) {
+        ArrayList<ForagingTrees> foragingTrees = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof ForagingTrees && ((ForagingTrees) o).getSeason().equals(season)) {
+                foragingTrees.add((ForagingTrees) o);
+            }
+        }
+        int random = ThreadLocalRandom.current().nextInt(foragingTrees.size());
+        return (ForagingTrees) create(foragingTrees.get(random));
+    }
+    public static Tree getRandomTree(Season season) {
+        ArrayList<Tree> trees = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof Tree && ((Tree) o).getSeason().equals(season)) {
+                trees.add((Tree) o);
+            }
+        }
+        int random = ThreadLocalRandom.current().nextInt(trees.size());
+        return (Tree) create(trees.get(random));
+    }
     public static GameObject create(String name) {
         GameObject template = registry.get(name.toLowerCase());
         if (template == null) throw new IllegalArgumentException("Unknown object: " + name);
+        try {
+            return template.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public static GameObject create(GameObject template) {
         try {
             return template.clone();
         } catch (CloneNotSupportedException e) {

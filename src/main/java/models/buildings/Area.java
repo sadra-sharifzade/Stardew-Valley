@@ -16,9 +16,15 @@ public class Area {
         this.height = height;
     }
 
+    public Ground getDefaultGround() {return defaultGround;}
+
     public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
+    }
+    public void increasePosition(int x, int y) {
+        this.x += x;
+        this.y += y;
     }
 
     public int getX() {return x;}

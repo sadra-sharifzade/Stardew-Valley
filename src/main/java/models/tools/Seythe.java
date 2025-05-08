@@ -4,6 +4,9 @@ import models.Result;
 import models.User;
 
 public class Seythe extends Tool {
+    public Seythe() {
+        super(0,0,0,"S","seythe");
+    }
     @Override
     public Result use(int direction) {
         return null;
@@ -16,6 +19,6 @@ public class Seythe extends Tool {
 
     @Override
     public int getEnergy(User user) {
-        return null;
+        return 0;
     }
 }

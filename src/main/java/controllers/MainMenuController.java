@@ -10,7 +10,7 @@ public class MainMenuController {
         //fek konam taghir mikhad(isLogedIn in User?)
         App.getCurrentUser().setLoggedIn(false);
         App.setCurrentUser(null);
-        App.setCurrentMenu(Menu.REGISTER_MENU);
+        App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
         return new Result(true,"");
 
     }

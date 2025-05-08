@@ -10,16 +10,16 @@ public class Game {
     private static int idCounter = 1;
     private final int id;
     private User owner = null;
-    private ArrayList<User> players;
-    private GameMap gameMap;
+    private ArrayList<User> players = new ArrayList<>();
+    private GameMap gameMap = new GameMap();
     private int turn;//0 up to number of players
-    private DateAndTime dateAndTime;
-    private Weather currentWeather;
+    private DateAndTime dateAndTime = new DateAndTime();
+    private Weather currentWeather = Weather.SUNNY;
     private Weather nextDayWeather;
-    private ArrayList<Animal> animals;
-    private ArrayList<NPC> NPCs;
-    private Object[] updateByTimeObjects;
-    private Object[] updateByDayObjects;
+    private ArrayList<Animal> animals = new ArrayList<>();
+    private ArrayList<NPC> NPCs = new ArrayList<>();
+    private Object[] updateByTimeObjects = new Object[2];
+    private Object[] updateByDayObjects = new Object[2];
     private boolean gameDeletion;
 
     public boolean isGameDeletion() {return gameDeletion;}
@@ -39,7 +39,6 @@ public class Game {
 
         }
     }
-
     public User getCurrentPlayer(){
         return players.get(turn);
     }

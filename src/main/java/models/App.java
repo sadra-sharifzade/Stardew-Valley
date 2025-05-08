@@ -6,17 +6,17 @@ import java.util.ArrayList;
 
 public class App {
     private static final ArrayList<User> users = new ArrayList<>();
-    private static Menu currentMenu;
+    private static Menu currentMenu = Menu.REGISTER_LOGIN_MENU;
 
-    public static Game getGame() {
+    public static Game getCurrentGame() {
         return game;
     }
 
-    public static void setGame(Game game) {
-        App.game = game;
+    public static void setCurrentGame(Game currentGame) {
+        App.game = currentGame;
     }
 
-    private static Game game = new Game();
+    private static Game game;
     private static boolean isGameStarted = false;
 
     public static Menu getCurrentMenu() {return currentMenu;}

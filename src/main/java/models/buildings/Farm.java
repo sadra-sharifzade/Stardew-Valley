@@ -52,9 +52,17 @@ public class Farm {
 
     public List<Lake> getLakes() {return lakes;}
 
+    public int getX() {return x;}
+
+    public int getY() {return y;}
+
     public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
+        this.home.increasePosition(x, y);
+        this.greenhouse.increasePosition(x, y);
+        this.quarries.forEach(q -> q.increasePosition(x, y));
+        this.lakes.forEach(l -> l.increasePosition(x, y));
     }
 
 }

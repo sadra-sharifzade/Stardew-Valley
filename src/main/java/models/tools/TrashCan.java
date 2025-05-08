@@ -4,6 +4,9 @@ import models.Result;
 import models.User;
 
 public class TrashCan extends Tool {
+    public TrashCan() {
+        super(0,0,0,"T","trash can");
+    }
     @Override
     public Result use(int direction) {
         return null;
@@ -16,6 +19,6 @@ public class TrashCan extends Tool {
 
     @Override
     public int getEnergy(User user) {
-        return null;
+        return 0;
     }
 }

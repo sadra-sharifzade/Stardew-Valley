@@ -13,22 +13,22 @@ public class GameMenu implements AppMenu {
         if (App.isIsGameStarted()) GameMenuController.handleTurns(scanner);
         String command = scanner.nextLine().trim();
         Matcher matcher;
-        if (App.getGame()!=null && App.getGame().getCurrentPlayer().isAgreedToDelete()) return new Result(true,"");
+        if (App.getCurrentGame()!=null && App.getCurrentGame().getCurrentPlayer().isAgreedToDelete()) return new Result(true, "");
         if ((matcher = GameMenuCommands.ENTER_MENU.getMatcher(command)) != null) {
-            return AppView.EnterMenu(matcher.group("menu"));
+            return AppView.EnterMenu(matcher.group("menuName"));
         } else if (GameMenuCommands.EXIT_MENU.getMatcher(command) != null) {
             return AppView.exit();
 
         } else if (GameMenuCommands.SHOW_CURRENT_MENU.getMatcher(command) != null) {
             return AppView.showCurrentMenu();
 
-        } else if (GameMenuCommands.NEW_GAME.getMatcher(command) != null) {
-            return GameMenuController.newGame(null, scanner);
+        } else if ((matcher = GameMenuCommands.NEW_GAME.getMatcher(command)) != null) {
+            return GameMenuController.newGame(matcher.group(1), scanner);
 
         } else if (GameMenuCommands.LOAD_GAME.getMatcher(command) != null) {
             return GameMenuController.loadGame();
 
-        } else if (App.getGame()==null){
+        } else if (App.getCurrentGame()==null){
             return new Result(false, "You have not started a game!");
         } else if (GameMenuCommands.EXIT_GAME.getMatcher(command) != null) {
             return GameMenuController.exitGame();
@@ -79,6 +79,9 @@ public class GameMenu implements AppMenu {
         } else if (GameMenuCommands.BUILD_GREENHOUSE.getMatcher(command) != null) {
             return GameMenuController.buildGreenhouse();
 
+        } else if ((matcher = GameMenuCommands.SHOW_POSITION.getMatcher(command)) != null) {
+            return GameMenuController.showPosition();
+
         } else if ((matcher = GameMenuCommands.WALK.getMatcher(command)) != null) {
             int x = Integer.parseInt(matcher.group("x"));
             int y = Integer.parseInt(matcher.group("y"));
@@ -112,7 +115,7 @@ public class GameMenu implements AppMenu {
             return GameMenuController.deleteFromInventory(item, number);
 
         } else if ((matcher = GameMenuCommands.EQUIP_TOOL.getMatcher(command)) != null) {
-            return GameMenuController.equipTool(matcher.group("tool_name"));
+            return GameMenuController.equipTool(matcher.group("toolName"));
 
         } else if (GameMenuCommands.SHOW_CURRENT_TOOL.getMatcher(command) != null) {
             return GameMenuController.showCurrentTool();
@@ -121,13 +124,13 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showAvailableTools();
 
         } else if ((matcher = GameMenuCommands.UPGRADE_TOOL.getMatcher(command)) != null) {
-            return GameMenuController.upgradeTool(matcher.group("tool_name"));
+            return GameMenuController.upgradeTool(matcher.group("toolName"));
         } else if ((matcher = GameMenuCommands.USE_TOOL.getMatcher(command)) != null) {
             int direction = Integer.parseInt(matcher.group("direction"));
             return GameMenuController.useTool(direction);
 
         } else if ((matcher = GameMenuCommands.SHOW_CRAFT_INFO.getMatcher(command)) != null) {
-            return GameMenuController.showCraftInfo(matcher.group("craft_name"));
+            return GameMenuController.showCraftInfo(matcher.group("craftName"));
 
         } else if ((matcher = GameMenuCommands.PLANT.getMatcher(command)) != null) {
             String seed = matcher.group("seed");
@@ -151,15 +154,15 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showCraftingRecipes();
 
         } else if ((matcher = GameMenuCommands.CRAFT_ITEM.getMatcher(command)) != null) {
-            return GameMenuController.craftItem(matcher.group("item_name"));
+            return GameMenuController.craftItem(matcher.group("itemName"));
 
         } else if ((matcher = GameMenuCommands.PLACE_ITEM_ON_GROUND.getMatcher(command)) != null) {
-            String itemName = matcher.group("item_name");
+            String itemName = matcher.group("itemName");
             int direction = Integer.parseInt(matcher.group("direction"));
             return GameMenuController.placeItemOnTheGround(itemName, direction);
 
         } else if ((matcher = GameMenuCommands.CHEAT_ADD_ITEM.getMatcher(command)) != null) {
-            String itemName = matcher.group("item_name");
+            String itemName = matcher.group("itemName");
             int count = Integer.parseInt(matcher.group("count"));
             return GameMenuController.cheatAddItem(itemName, count);
 
@@ -173,13 +176,13 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showCookingRecipes();
 
         } else if ((matcher = GameMenuCommands.PREPARE_FOOD_RECIPE.getMatcher(command)) != null) {
-            return GameMenuController.prepareFoodRecipe(matcher.group("recipe_name"));
+            return GameMenuController.prepareFoodRecipe(matcher.group("recipeName"));
 
         } else if ((matcher = GameMenuCommands.EAT_FOOD.getMatcher(command)) != null) {
-            return GameMenuController.eat(matcher.group("food_name"));
+            return GameMenuController.eat(matcher.group("foodName"));
 
         } else if ((matcher = GameMenuCommands.BUILD_BUILDING.getMatcher(command)) != null) {
-            String buildingName = matcher.group("building_name");
+            String buildingName = matcher.group("buildingName");
             int x = Integer.parseInt(matcher.group("x"));
             int y = Integer.parseInt(matcher.group("y"));
             return GameMenuController.buildBuilding(buildingName, x, y);
@@ -191,7 +194,7 @@ public class GameMenu implements AppMenu {
             return GameMenuController.petAnimal(matcher.group("name"));
 
         } else if ((matcher = GameMenuCommands.CHEAT_SET_ANIMAL_FRIENDSHIP_LEVEL.getMatcher(command)) != null) {
-            String name = matcher.group("animal_name");
+            String name = matcher.group("animalName");
             int amount = Integer.parseInt(matcher.group("amount"));
             return GameMenuController.cheatSetFriendshipAmount(name, amount);
 
@@ -199,13 +202,13 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showAllAnimals();
 
         } else if ((matcher = GameMenuCommands.SHEPHERD_ANIMAL.getMatcher(command)) != null) {
-            String animalName = matcher.group("animal_name");
+            String animalName = matcher.group("animalName");
             int x = Integer.parseInt(matcher.group("x"));
             int y = Integer.parseInt(matcher.group("y"));
             return GameMenuController.shepherdAnimals(animalName, x, y);
 
         } else if ((matcher = GameMenuCommands.FEED_ANIMAL.getMatcher(command)) != null) {
-            return GameMenuController.feedAnimal(matcher.group("animal_name"));
+            return GameMenuController.feedAnimal(matcher.group("animalName"));
 
         } else if (GameMenuCommands.SHOW_REMAINING_ANIMAL_PRODUCTS.getMatcher(command) != null) {
             return GameMenuController.showRemainingAnimalProducts();
@@ -220,7 +223,7 @@ public class GameMenu implements AppMenu {
             return GameMenuController.startFishing(matcher.group("pole"));
 
         } else if ((matcher = GameMenuCommands.USE_ARTISAN.getMatcher(command)) != null) {
-            return GameMenuController.useArtisan(matcher.group("artisan_name"), matcher.group("item_name"));
+            return GameMenuController.useArtisan(matcher.group("artisanName"), matcher.group("itemName"));
 
         } else if (GameMenuCommands.GET_FROM_ARTISAN.getMatcher(command) != null) {
             return GameMenuController.showAllProducts();
@@ -232,7 +235,7 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showAllAvailableProducts();
 
         } else if ((matcher = GameMenuCommands.PURCHASE_PRODUCT.getMatcher(command)) != null) {
-            String productName = matcher.group("product_name");
+            String productName = matcher.group("productName");
             int count = Integer.parseInt(matcher.group("count"));
             return GameMenuController.purchaseProduct(productName, count);
 
@@ -241,7 +244,7 @@ public class GameMenu implements AppMenu {
             return GameMenuController.cheatAddMoney(count);
 
         } else if ((matcher = GameMenuCommands.SELL_PRODUCT.getMatcher(command)) != null) {
-            String productName = matcher.group("product_name");
+            String productName = matcher.group("productName");
             int count = Integer.parseInt(matcher.group("count"));
             return GameMenuController.sellProduct(productName, count);
 
@@ -264,7 +267,7 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showGiftList();
 
         } else if ((matcher = GameMenuCommands.RATE_GIFT.getMatcher(command)) != null) {
-            int giftNumber = Integer.parseInt(matcher.group("gift_number"));
+            int giftNumber = Integer.parseInt(matcher.group("giftNumber"));
             double rate = Integer.parseInt(matcher.group("rate"));
             return GameMenuController.rateGift(giftNumber, rate);
 
@@ -301,9 +304,9 @@ public class GameMenu implements AppMenu {
             if (matcher.group("price") != null) {
                 int price = Integer.parseInt(matcher.group("price"));
                 return GameMenuController.trade(username, type, item, amount, price);
-            } else if (matcher.group("target_item") != null) {
-                String targetItem = matcher.group("target_item");
-                int targetAmount = Integer.parseInt(matcher.group("target_amount"));
+            } else if (matcher.group("targetItem") != null) {
+                String targetItem = matcher.group("targetItem");
+                int targetAmount = Integer.parseInt(matcher.group("targetAmount"));
                 return GameMenuController.trade(username, type, item, amount, targetItem, targetAmount);
             }
 
@@ -321,11 +324,11 @@ public class GameMenu implements AppMenu {
             return GameMenuController.showTradeHistory();
 
         } else if ((matcher = GameMenuCommands.MEET_NPC.getMatcher(command)) != null) {
-            return GameMenuController.meetNPC(matcher.group("npc_name"));
+            return GameMenuController.meetNPC(matcher.group("npcName"));
 
         } else if ((matcher = GameMenuCommands.GIVE_GIFT_TO_NPC.getMatcher(command)) != null) {
             return GameMenuController.giveGiftToNPC(
-                    matcher.group("npc_name"),
+                    matcher.group("npcName"),
                     matcher.group("item")
             );
 

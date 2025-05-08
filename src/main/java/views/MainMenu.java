@@ -16,7 +16,7 @@ public class MainMenu implements AppMenu {
             return MainMenuController.logout();
 
         } else if ((matcher = MainMenuCommands.ENTER_MENU.getMatcher(command)) != null) {
-            return AppView.EnterMenu(matcher.group("menu"));
+            return AppView.EnterMenu(matcher.group("menuName"));
 
         } else if (MainMenuCommands.EXIT_MENU.getMatcher(command) != null) {
             return AppView.exit();

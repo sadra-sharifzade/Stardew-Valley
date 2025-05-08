@@ -23,8 +23,8 @@ public class ProfileMenu implements AppMenu {
 
         } else if ((matcher = ProfileMenuCommands.CHANGE_PASSWORD.getMatcher(command)) != null) {
             return ProfileMenuController.changePassword(
-                    matcher.group("new_password"),
-                    matcher.group("old_password")
+                    matcher.group("newPassword"),
+                    matcher.group("oldPassword")
             );
 
         } else if ((matcher = ProfileMenuCommands.USER_INFO.getMatcher(command)) != null) {

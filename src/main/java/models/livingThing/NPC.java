@@ -51,62 +51,63 @@ public enum NPC implements LivingThing,Updatable {
 
     private static HashMap<DateAndTime, String> generateClintDialogs() {
 
+        return null;
     }
 
     private static HashMap<GameObject, GameObject> generateClintRequests() {
-
+        return null;
     }
 
     private static HashMap<String, Predicate<String>> generateClintQuests() {
-
+        return null;
     }
 
     private static HashMap<DateAndTime, String> generateHarveyDialogs() {
-
+        return null;
     }
 
     private static HashMap<GameObject, GameObject> generateHarveyRequests() {
-
+        return null;
     }
 
     private static HashMap<String, Predicate<String>> generateHarveyQuests() {
-
+        return null;
     }
 
     private static HashMap<DateAndTime, String> generateLeahDialogs() {
-
+        return null;
     }
 
     private static HashMap<GameObject, GameObject> generateLeahRequests() {
-
+        return null;
     }
 
     private static HashMap<String, Predicate<String>> generateLeahQuests() {
-
+        return null;
     }
 
     private static HashMap<DateAndTime, String> generateRobinDialogs() {
-
+        return null;
     }
 
     private static HashMap<GameObject, GameObject> generateRobinRequests() {
-
+        return null;
     }
 
     private static HashMap<String, Predicate<String>> generateRobinQuests() {
-
+        return null;
     }
 
     private static HashMap<DateAndTime, String> generateElliotDialogs() {
-
+        return null;
     }
 
     private static HashMap<GameObject, GameObject> generateElliotRequests() {
-
+        return null;
     }
 
     private static HashMap<String, Predicate<String>> generateElliotQuests() {
-
+        return null;
     }
 
     public String getName() { return name; }

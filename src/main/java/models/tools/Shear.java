@@ -4,6 +4,9 @@ import models.Result;
 import models.User;
 
 public class Shear extends Tool {
+    public Shear() {
+        super(0,0,0,"S","Shear");
+    }
     @Override
     public Result use(int direction) {
         return null;
@@ -16,6 +19,6 @@ public class Shear extends Tool {
 
     @Override
     public int getEnergy(User user) {
-        return null;
+        return 0;
     }
 }

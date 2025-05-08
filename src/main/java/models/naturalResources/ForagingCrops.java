@@ -10,4 +10,6 @@ public class ForagingCrops extends GameObject {
         super(shopPrice, sellPrice, energy, representation, name);
         this.season = season;
     }
+
+    public Season getSeason() {return season;}
 }

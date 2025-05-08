@@ -4,6 +4,9 @@ import models.Result;
 import models.User;
 
 public class MilkPail extends Tool {
+    public MilkPail() {
+        super(0,0,0,"M","milk pail");
+    }
     @Override
     public Result use(int direction) {
         return null;
@@ -16,6 +19,6 @@ public class MilkPail extends Tool {
 
     @Override
     public int getEnergy(User user) {
-        return null;
+        return 0;
     }
 }

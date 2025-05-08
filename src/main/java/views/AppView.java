@@ -9,6 +9,7 @@ public class AppView {
         Scanner scanner = new Scanner(System.in);
         do {
             String message = App.getCurrentMenu().checkCommand(scanner).message();
+            System.out.println(message);
         } while (App.getCurrentMenu() != Menu.EXIT_MENU);
     }
 
@@ -21,13 +22,21 @@ public class AppView {
         return new Result(true, "You are now in " + App.getCurrentMenu().name());
     }
 
-    //BacheHa Please Edit this part, menu is a string!
     public static Result EnterMenu(String menu) {
         if (App.getCurrentMenu() == Menu.MAIN_MENU) {
-            App.setCurrentMenu(menu);
+            switch (menu) {
+                case "game menu": App.setCurrentMenu(Menu.GAME_MENU); break;
+                case "register/login menu": App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU); break;
+                case "profile menu": App.setCurrentMenu(Menu.PROFILE_MENU); break;
+                default: return new Result(false, "Invalid menu!");
+            }
             return new Result(true, "You are now in " + App.getCurrentMenu().name());
         }
-        return new Result(false, "You are not in Main Menu");
+        else if (menu.equals("main menu")) {
+            App.setCurrentMenu(Menu.MAIN_MENU);
+            return new Result(true, "You are now in " + App.getCurrentMenu().name());
+        }
+        return new Result(false, "You should first enter main menu!");
     }
 
     public static Result invalidCommand() {

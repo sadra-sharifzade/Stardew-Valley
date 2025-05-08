@@ -1,7 +1,10 @@
 package models;
 
 public class GameObject implements Cloneable{
-    protected boolean isWalkable;
+    protected boolean walkable = false;
+
+    public boolean isWalkable() {return name=="empty";}
+
     protected boolean isCollectable;
     protected boolean isEatable(){
         return energy != 0;
@@ -16,6 +19,11 @@ public class GameObject implements Cloneable{
     @Override
     public GameObject clone() throws CloneNotSupportedException {
         return (GameObject) super.clone();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return name.equals(String.valueOf(obj));
     }
 
     public GameObject(int shopPrice, int sellPrice, int energy, String representation, String name) {
@@ -46,12 +54,6 @@ public class GameObject implements Cloneable{
     }
 
     public void setName(String name) {
-        this.name = name;
-    }
-
-    public GameObject(int amount, String representation, String name) {
-        this.amount = amount;
-        this.representation = representation;
         this.name = name;
     }
 }

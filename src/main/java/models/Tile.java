@@ -5,7 +5,7 @@ import models.buildings.Building;
 
 public class Tile {
     private Ground ground = Ground.SOIL;
-    private GameObject gameObject = null;
+    private GameObject gameObject = ObjectsRegistry.create("empty");
     private Area area = null;
 
     public Ground getGround() {return ground;}

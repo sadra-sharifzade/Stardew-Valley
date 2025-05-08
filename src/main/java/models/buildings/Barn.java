@@ -8,6 +8,10 @@ public class Barn extends Building {
     private ArrayList<Animal> animals;
     private int capacity;
 
+    public Barn(int x, int y, int width, int height) {
+        super(x, y, width, height);
+    }
+
     public ArrayList<Animal> getAnimals() {return animals;}
 
 

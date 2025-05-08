@@ -10,15 +10,22 @@ import java.util.ArrayList;
 import java.util.Map;
 
 public class GameMap {
-    private ArrayList<Building> buildings;
-    private ArrayList<Farm> farms;
-    private ArrayList<Area> areas;
+    private ArrayList<Building> buildings = new ArrayList<>();
+    private ArrayList<Farm> farms = new ArrayList<>();
+    private ArrayList<Area> areas  = new ArrayList<>();
     private final Tile[][] tiles =new Tile[100][100];
     public Tile getTile(int x, int y) {
         return tiles[y][x];
     }
     public void setTile(int x, int y, Tile tile) {
         tiles[y][x] = tile;
+    }
+    public GameMap() {
+        for (int x = 0; x < 100; x++) {
+            for (int y = 0; y < 100; y++) {
+                tiles[y][x] = new Tile();
+            }
+        }
     }
     public Ground getGround(int x, int y) {
         return tiles[y][x].getGround();
@@ -28,6 +35,9 @@ public class GameMap {
     }
     public GameObject getGameObject(int x, int y) {
         return tiles[y][x].getGameObject();
+    }
+    public void setGameObject(int x, int y, String gameObject) {
+        tiles[y][x].setGameObject(ObjectsRegistry.create(gameObject));
     }
     public void setGameObject(int x, int y, GameObject gameObject) {
         tiles[y][x].setGameObject(gameObject);
@@ -41,6 +51,9 @@ public class GameMap {
     public void addFarm(Farm farm) {
         farms.add(farm);
     }
+
+    public Tile[][] getTiles() {return tiles;}
+
     public void addBuilding(Building building) {
         buildings.add(building);
     }

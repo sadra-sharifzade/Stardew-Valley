@@ -10,4 +10,6 @@ public class ForagingTrees extends GameObject {
     public ForagingTrees(int shopPrice, int sellPrice, int energy, String representation, String name) {
         super(shopPrice, sellPrice, energy, representation, name);
     }
+
+    public Season getSeason() {return season;}
 }

@@ -6,10 +6,11 @@ import models.User;
 import models.enums.Menu;
 
 import java.security.SecureRandom;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.HashMap;
 
-public class RegisterMenuController {
+public class RegisterLoginMenuController {
 
     private static final String[] SECURITY_QUESTIONS = {
             "What was your first pet's name?",
@@ -152,7 +153,6 @@ public class RegisterMenuController {
 
         User newUser = new User(finalUsername, finalPassword, nickname, email, isMale, securityQA);
         App.addUser(newUser);
-        App.setCurrentMenu(Menu.LOGIN_MENU);
 
         return new Result(true, "Registration successful!");
     }
@@ -198,5 +198,56 @@ public class RegisterMenuController {
             }
         }
         return false;
+    }
+    public static Result login(String userName, String password, boolean stayLoggedIn) {
+        User user = App.getUser(userName);
+
+        if (user == null) {
+            return new Result(false, "Username not found.");
+        }
+
+        if (!user.getPassword().equals(password)) {
+            return new Result(false, "Incorrect password.");
+        }
+
+        App.setCurrentMenu(Menu.MAIN_MENU);
+        App.setCurrentUser(user);
+
+        if (stayLoggedIn) {
+            //implement stay logged in
+            //TODO
+            user.setLoggedIn(true);
+        }
+
+        return new Result(true, "Login successful.");
+    }
+
+    public static Result forgetPassword(String username, Scanner scanner) {
+        User user = App.getUser(username);
+
+        if (user == null) {
+            return new Result(false, "Username not found.");
+        }
+
+        System.out.println("Please answer your security questions:");
+
+        for (Map.Entry<Integer, String> entry : user.getQuestions().entrySet()) {
+            System.out.println("Question: " + entry.getValue());
+            String answer = scanner.nextLine();
+
+            if (!String.valueOf(entry.getKey()).equals(answer)) {
+                App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
+                return new Result(false, "Incorrect security answer.");
+            }
+        }
+
+        System.out.println("Security check passed. Please enter a new password:");
+        String newPassword = scanner.nextLine();
+        if (newPassword.equals("random")){
+            newPassword = RegisterLoginMenuController.generateRandomPassword();
+        }
+        user.setPassword(newPassword);
+
+        return new Result(true, "Password successfully changed to : " + newPassword + ".");
     }
 }
