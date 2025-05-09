@@ -3,7 +3,7 @@ package models;
 public class GameObject implements Cloneable{
     protected boolean walkable = false;
 
-    public boolean isWalkable() {return name=="empty";}
+    public boolean isWalkable() {return name == "empty";}
 
     protected boolean isCollectable;
     protected boolean isEatable(){

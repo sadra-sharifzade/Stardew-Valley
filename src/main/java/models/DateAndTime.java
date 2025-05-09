@@ -62,17 +62,5 @@ public class DateAndTime {
     public DayOfWeek getDayOfWeek() {
         return dayOfWeek;
     }
-    public void cheatAdvanceTime(int hours) {
-        for (int i = 0; i < hours; i++) {
-            nextHour();
-            //TODO, Giah
-        }
-    }
 
-    public void cheatAdvanceDate(int days) {
-        for (int i = 0; i < days; i++) {
-            nextDay();
-            //TODO, Giah
-        }
-    }
 }

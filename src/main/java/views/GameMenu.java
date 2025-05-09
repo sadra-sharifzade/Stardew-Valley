@@ -85,7 +85,7 @@ public class GameMenu implements AppMenu {
         } else if ((matcher = GameMenuCommands.WALK.getMatcher(command)) != null) {
             int x = Integer.parseInt(matcher.group("x"));
             int y = Integer.parseInt(matcher.group("y"));
-            return GameMenuController.walk(x, y);
+            return GameMenuController.walk(x, y, scanner);
 
         } else if ((matcher = GameMenuCommands.PRINT_MAP.getMatcher(command)) != null) {
             int x = Integer.parseInt(matcher.group("x"));

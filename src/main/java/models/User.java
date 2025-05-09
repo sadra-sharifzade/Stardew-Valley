@@ -30,7 +30,8 @@ public class User {
     private int x;
     private int y;
     private Farm farm;
-    private Inventory inventory;
+    private Inventory inventory = new Inventory();
+
     private int farmExperience;
     private int mineExperience;
     private int natureExperience;
@@ -48,7 +49,17 @@ public class User {
     private HashMap<User,ArrayList<Trade>> activeTrades;
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
-    private boolean isFeinted;
+
+    private boolean isPassedOut;
+
+    public void setIsPassedOut(boolean passedOut) {
+        isPassedOut = passedOut;
+    }
+
+    public boolean getIsPassedOut() {
+        return isPassedOut;
+    }
+
     private void checkIfFeinted() {}
     public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
         this.username = username;

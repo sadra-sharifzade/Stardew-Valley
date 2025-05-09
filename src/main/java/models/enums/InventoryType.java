@@ -15,4 +15,7 @@ public enum InventoryType {
 
     private final int size;
 
+    public int getSize() {
+        return size;
+    }
 }

@@ -240,13 +240,13 @@ public class GameMenuController {
     }
 
     public static Result showDate(){
-        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00" +
-                " on " + game.getDateAndTime().getDay() +
+        return new Result(true,"It's " + game.getDateAndTime().getDay() +
                 " of " + game.getDateAndTime().getCurrentSeason());
     }
 
     public static Result showDateTime(){
-        return new Result(true,"It's " + game.getDateAndTime().getDay() +
+        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00" +
+                " on " + game.getDateAndTime().getDay() +
                 " of " + game.getDateAndTime().getCurrentSeason());
     }
 
@@ -256,7 +256,7 @@ public class GameMenuController {
 
     public static Result cheatAdvanceTime(int hours){
         for (int i = 0; i < hours; i++) {
-            game.getDateAndTime().nextDay();
+            game.getDateAndTime().nextHour();
             //TODO, Giah
         }
         return new Result(true,hours + "hours passed!");
@@ -264,10 +264,10 @@ public class GameMenuController {
 
     public static Result cheatAdvanceDate(int  days){
         for (int i = 0; i < days; i++) {
-        game.getDateAndTime().nextHour();
+        game.getDateAndTime().nextDay();
         //TODO, Giah
         }
-        return new Result(true,days + "hours passed!");
+        return new Result(true,days + "days passed!");
     }
 
     public static Result showSeason(){return null;}
@@ -276,7 +276,7 @@ public class GameMenuController {
     public static Result forecastWeather(){return null;}
     public static Result cheatSetWeather(){return null;}
     public static Result buildGreenhouse(){return null;}
-    public static Result walk(int x,int y){
+    public static Result walk(int x,int y, Scanner scanner){
         User user = game.getCurrentPlayer();
         int startX = user.getX();
         int startY = user.getY();
@@ -291,14 +291,32 @@ public class GameMenuController {
         int stepsNeeded = path.size() - 1;
 
         if (energy < stepsNeeded / 20) {
-            return new Result(false, "Not enough energy to reach the destination.");
+            System.out.println("Not enough energy to reach the destination.Wanna go?(yes / no)");
+            String answer = scanner.nextLine();
+            if(answer.equals("yes")) {
+                user.setEnergy(0);
+                user.setIsPassedOut(true);
+                return new Result(false, "passed out!");
+            }
+            else if(answer.equals("no")) {
+                return new Result(false, "You will stay here.");
+            }
         }
 
-        user.setX(x);
-        user.setY(y);
-        user.setEnergy(energy - stepsNeeded / 20);
+        System.out.println("You need " + stepsNeeded / 20 +" energy.Wanna go?(yes / no)");
+        String answer = scanner.nextLine();
+        if(answer.equals("yes")) {
+            user.setX(x);
+            user.setY(y);
+            user.setEnergy(energy - stepsNeeded / 20);
 
-        return new Result(true, "Successfully walked to destination.");
+            return new Result(true, "Successfully walked to destination.");
+        }
+        else if(answer.equals("no")) {
+            return new Result(false, "You will stay here.");
+        }
+
+        return new Result(false, "Invalid answer.");
     }
 
     public static List<int[]> findPath(int startX, int startY, int goalX, int goalY) {
@@ -422,12 +440,18 @@ public class GameMenuController {
         return new Result(true,"You have unlimited energy now!");
     }
 
-    public static Result showInventory() {return null;}
+    public static Result showInventory() {
+        HashMap<GameObject, Integer> daraiy = App.getCurrentUser().getInventory().getDaraiy();
+        for (Map.Entry<GameObject, Integer> entry : daraiy.entrySet()) {
+            System.out.println(entry.getKey().getName() + " : " + entry.getValue());
+        }
+        return new Result(true,"You have " + daraiy.size() + " in inventory!");
+    }
+
     public static Result deleteFromInventory(String itemName,int number) {return null;}
     public static Result equipTool(String toolName) {
         User user = App.getCurrentUser();
         Inventory inventory = user.getInventory();
-
         Tool selectedTool = (Tool) inventory.getGameObject(toolName);
 
         if (selectedTool == null) {

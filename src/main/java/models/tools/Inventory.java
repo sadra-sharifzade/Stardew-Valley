@@ -1,13 +1,19 @@
 package models.tools;
 
 import models.GameObject;
+import models.ObjectsRegistry;
 import models.enums.InventoryType;
 
 import java.util.HashMap;
 
 public class Inventory {
     private InventoryType type;
-    private HashMap<GameObject,Integer> daraiy;
+
+    public Inventory() {
+        this.type = InventoryType.NORMAL;
+    }
+
+    private HashMap<GameObject,Integer> daraiy = new HashMap<>();
 
     public InventoryType getType() {
         return type;
@@ -18,20 +24,60 @@ public class Inventory {
     }
 
     public HashMap<GameObject, Integer> getDaraiy() {
-        return daraiy;
-    }
-
-    public void setDaraiy(HashMap<GameObject, Integer> daraiy) {
-        this.daraiy = daraiy;
+          return daraiy;
     }
 
     public GameObject getGameObject(String toolName) {
-        //TODO
+        for (GameObject gameObject : daraiy.keySet()) {
+            if (gameObject.getName().equals(toolName)) {
+                return gameObject;
+            }
+        }
         return null;
     }
 
-    public boolean addToInventory(String gameObject, int quantity) {
-        //TODO add items to inventory(new or existing item) be careful about copper , iron ...(should save as ore)
+    public boolean addToInventory(String gameObjectName, int quantity) {
+        for (GameObject gameObject : daraiy.keySet()) {
+            if (gameObject.getName().equals(gameObjectName)) {
+                int currentQuantity = daraiy.get(gameObject);
+                daraiy.put(gameObject, currentQuantity + quantity);
+                return true;
+            }
+        }
+        if(daraiy.size() < type.getSize()) {
+            daraiy.put(ObjectsRegistry.create(gameObjectName), quantity);
+        }
         return false;
     }
+    // for upgrading and stuff
+    public void removeFromInventory(String gameObjectName, int quantity) {
+        for (GameObject gameObject : daraiy.keySet()) {
+            if (gameObject.getName().equals(gameObjectName)) {
+                int currentQuantity = daraiy.get(gameObject);
+                daraiy.put(gameObject, currentQuantity + quantity);
+                if(daraiy.get(gameObject) == 0) {
+                    daraiy.remove(gameObject);
+                } else if (daraiy.get(gameObject) < 0) {
+                    daraiy.remove(gameObject);
+                    break;
+                }
+                return;
+            }
+        }
+        throw new RuntimeException("use hasItem!");
+    }
+    // for trash
+    public boolean deleteFromInventory(GameObject gameObject) {
+        return false;
+    }
+
+    public boolean hasItem(String gameObjectName, int quantity) {
+        for (GameObject gameObject : daraiy.keySet()) {
+            if (gameObject.getName().equals(gameObjectName)) {
+                return daraiy.get(gameObject) - quantity >= 0;
+            }
+        }
+        return false;
+    }
+
 }
