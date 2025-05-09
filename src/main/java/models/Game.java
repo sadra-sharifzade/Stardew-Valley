@@ -68,4 +68,13 @@ public class Game {
 
     public ArrayList<NPC> getNPCs() {return NPCs;}
 
+    public User getUserByUsername(String username) {
+        for (User player : players){
+            if (player.getUsername().equals(username)){
+                return player;
+            }
+        }
+        return null;
+    }
+
 }

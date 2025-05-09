@@ -5,10 +5,8 @@ import models.buildings.Farm;
 import models.livingThing.Animal;
 import models.livingThing.NPC;
 import models.tools.Inventory;
-
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 
 public class User {
     private String username;
@@ -41,13 +39,15 @@ public class User {
     private HashMap<Animal,Integer> animalFriendships;
 
     private int money;
-    private HashMap<User,Integer> friendshipWithOtherUsers;
-    private HashMap<User,String> talkHistory;
-    private HashMap<User,Gift> receivedGifts;
-    private HashMap<User,Gift> gaveGifts;
+    private boolean hasMessage;
+    private boolean hasGift;
+    private HashMap<User,Integer> friendshipWithOtherUsers = new HashMap<>();
+    private HashMap<User,String> talkHistory= new HashMap<>();
+    private HashMap<User, ArrayList<Gift>> receivedGifts= new HashMap<>();
+    private HashMap<User, ArrayList<Gift>> gaveGifts= new HashMap<>();
     private boolean isAskedForMarriage;
-    private HashMap<User,ArrayList<Trade>> tradesHistory;
-    private HashMap<User,ArrayList<Trade>> activeTrades;
+    private HashMap<User,ArrayList<Trade>> tradesHistory= new HashMap<>();
+    private HashMap<User,ArrayList<Trade>> activeTrades= new HashMap<>();
 
 
     private HashMap<NPC,Integer> npcFriendships;
@@ -73,6 +73,14 @@ public class User {
         this.email = email;
         this.isMale = isMale;
         this.questions = questions;
+        for (User user:App.getCurrentGame().getPlayers()){
+            friendshipWithOtherUsers.put(user,0);
+            talkHistory.put(user,"");
+            receivedGifts.put(user,new ArrayList<>());
+            gaveGifts.put(user,new ArrayList<>());
+            tradesHistory.put(user,new ArrayList<>());
+            activeTrades.put(user,new ArrayList<>());
+        }
     }
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
@@ -104,9 +112,9 @@ public class User {
 
     public HashMap<User, String> getTalkHistory() {return talkHistory;}
 
-    public HashMap<User, Gift> getReceivedGifts() {return receivedGifts;}
+    public HashMap<User, ArrayList<Gift>> getReceivedGifts() {return receivedGifts;}
 
-    public HashMap<User, Gift> getGaveGifts() {return gaveGifts;}
+    public HashMap<User, ArrayList<Gift>> getGaveGifts() {return gaveGifts;}
 
     public HashMap<User, ArrayList<Trade>> getTradesHistory() {return tradesHistory;}
 
@@ -246,5 +254,35 @@ public class User {
     public String getCurrentBuildingName() {
         //TODO
         return "aaaa";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof User && ((User) o).username.equals(this.username);
+    }
+
+    @Override
+    public int hashCode() {
+        return username.hashCode();
+    }
+    public boolean isNearby(User other) {
+        //TODO two users are near?
+        return false;
+    }
+
+    public boolean isHasMessage() {
+        return hasMessage;
+    }
+
+    public void setHasMessage(boolean hasMessage) {
+        this.hasMessage = hasMessage;
+    }
+
+    public boolean isHasGift() {
+        return hasGift;
+    }
+
+    public void setHasGift(boolean hasGift) {
+        this.hasGift = hasGift;
     }
 }

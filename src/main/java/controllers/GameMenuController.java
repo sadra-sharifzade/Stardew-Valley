@@ -13,6 +13,16 @@ public class GameMenuController {
     private static Game game;
     public static void handleTurns(Scanner scanner) {
         System.out.println("Turn of " + game.getCurrentPlayer().getNickName());
+        if (game.getCurrentPlayer().isHasMessage()){
+            System.out.println("you have unread message.");
+            game.getCurrentPlayer().setHasMessage(false);
+        }
+
+        if (game.getCurrentPlayer().isHasGift()){
+            System.out.println("you have new gift please rate.");
+            game.getCurrentPlayer().setHasGift(false);
+        }
+
         if (game.isGameDeletion()){
             if (game.getCurrentPlayer().isAgreedToDelete()){
                 App.setIsGameStarted(false);
@@ -625,7 +635,8 @@ public class GameMenuController {
             }
         }
 
-        return new Result(false, "No matching recipe found with given ingredients.");*/
+//        return new Result(false, "No matching recipe found with given ingredients.");*/
+        return new Result(false, "No matching recipe found with given ingredients.");
     }
 
     public static Result showAllProducts() {return null;}
@@ -633,23 +644,268 @@ public class GameMenuController {
     public static Result purchaseProduct(String productName, int count) {return null;}
     public static Result cheatAddMoney(int money) {return null;}
     public static Result sellProduct(String productName,int count) {return null;}
-    public static Result showAllFriendships() {return null;}
-    public static Result talk(String username,String message) {return null;}
-    public static Result showTalkHistory(String username) {return null;}
-    public static Result sendGift(String username,String itemName,int amount) {return null;}
-    public static Result showGiftList() {return null;}
-    public static Result rateGift(int giftNumber,double rate) {return null;}
-    public static Result showGiftHistory(String username) {return null;}
-    public static Result hug(String username) {return null;}
+
+
+    public static Result showAllFriendships() {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false ,"No user is currently logged in.");
+        }
+
+        Map<User, Integer> friendships = currentUser.getFriendshipWithOtherUsers();
+        if (friendships.isEmpty()) {
+            return new Result(false,"You have no friendships.");
+        }
+
+        StringBuilder sb = new StringBuilder("Your friendships and XP levels:\n");
+        for (Map.Entry<User, Integer> entry : friendships.entrySet()) {
+            User friend = entry.getKey();
+            int level = getLevelByXp(entry.getValue());
+            sb.append("- ").append(friend.getUsername()).append(": ").append(level).append(" XP\n");
+        }
+
+        return new Result(false , sb.toString());
+    }
+
+    public static int getLevelByXp(int xp){
+        if (xp >= 0 && xp < 100) return 0;
+        else if (xp >= 100 && xp < 300) return 1;
+        else if (xp >= 300 && xp < 600) return 2;
+        else if (xp >= 600 && xp < 1000) return 3;
+        else return 4;
+    }
+
+    public static Result talk(String username, String message) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false, "No user is currently logged in.");
+        }
+
+        User otherUser = game.getUserByUsername(username);
+        if (otherUser == null) {
+            return new Result(false,"User not found.");
+        }
+
+        if (!currentUser.isNearby(otherUser)) {
+            return new Result(false, "You are not near each other.");
+        }
+
+        // Update talk history
+        currentUser.getTalkHistory().merge(otherUser, "You: " + message + "\n", String::concat);
+        otherUser.getTalkHistory().merge(currentUser, currentUser.getUsername() + ": " + message + "\n", String::concat);
+
+        // Increase friendship XP
+        currentUser.getFriendshipWithOtherUsers().merge(otherUser, 20, Integer::sum);
+        otherUser.getFriendshipWithOtherUsers().merge(currentUser, 20, Integer::sum);
+
+
+        otherUser.setHasMessage(true);
+        return new Result(true,"Message sent.");
+    }
+
+    public static Result showTalkHistory(String username) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false,"No user is currently logged in.");
+        }
+
+        User otherUser = game.getUserByUsername(username);
+        if (otherUser == null) {
+            return new Result(false , "User not found.");
+        }
+
+        String history = currentUser.getTalkHistory().get(otherUser);
+        if (history == null || history.isEmpty()) {
+            return new Result(false,"No talk history with " + username + ".");
+        }
+
+        return new Result(true,"Talk history with " + username + ":\n" + history);
+    }
+
+    public static Result sendGift(String username, String itemName, int amount) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false,"No user is currently logged in.");
+        }
+
+        // Find the target user
+        User targetUser = game.getUserByUsername(username);
+        if (targetUser == null) {
+            return new Result(false,"User not found.");
+        }
+
+        int currentUserXP = currentUser.getFriendshipWithOtherUsers().getOrDefault(targetUser, 0);
+
+        if (getLevelByXp(currentUserXP) <1){
+            return new Result(false, "you must reach level 1!");
+        }
+
+        if (!currentUser.isNearby(targetUser)) {
+            return new Result(false,"You must be near the user to send a gift.");
+        }
+
+        if (!currentUser.getInventory().hasItem(itemName, amount)) {
+            return new Result(false,"You don't have enough of the item to send.");
+        }
+
+        if (!targetUser.getInventory().addToInventory(itemName , amount)){
+            return new Result(false,"target player's inventory doesn't have space.");
+        }
+
+        Gift gift = new Gift(itemName, amount);
+
+        currentUser.getGaveGifts().computeIfAbsent(targetUser, k -> new ArrayList<>()).add(gift);
+        targetUser.getReceivedGifts().computeIfAbsent(currentUser, k -> new ArrayList<>()).add(gift);
+
+        currentUser.getInventory().removeFromInventory(itemName, amount);
+
+        targetUser.setHasGift(true);
+        return new Result(true,"Gift sent to " + targetUser.getUsername() + "!");
+    }
+
+    public static Result showGiftList() {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false, "No user is currently logged in.");
+        }
+
+        if (currentUser.getReceivedGifts().isEmpty()) {
+            return new Result(false, "You have not received any gifts yet.");
+        }
+
+        StringBuilder giftList = new StringBuilder("Received Gifts:\n");
+        for (Map.Entry<User, ArrayList<Gift>> entry : currentUser.getReceivedGifts().entrySet()) {
+            User giver = entry.getKey();
+            for (Gift gift : entry.getValue()) {
+                giftList.append("ID: ").append(gift.getId()).append(" | From: ").append(giver.getUsername())
+                        .append(" | ").append(gift.getName())
+                        .append(" x").append(gift.getAmount())
+                        .append(" | Rated: ").append(gift.getRate() > 0 ? gift.getRate() : "Not Rated")
+                        .append("\n");
+            }
+        }
+
+        return new Result(true, giftList.toString());
+    }
+
+
+    public static Result rateGift(int giftId, double rate) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false, "No user is currently logged in.");
+        }
+
+        // Validate rating
+        if (rate < 1 || rate > 5) {
+            return new Result(false, "Rating must be between 1 and 5.");
+        }
+
+        for (Map.Entry<User, ArrayList<Gift>> entry : currentUser.getReceivedGifts().entrySet()) {
+            for (Gift gift : entry.getValue()) {
+                if (gift.getId() == giftId) {
+                    gift.setRate(rate);
+
+                    int friendshipChange = (int)((rate - 3) * 30 + 15);
+                    User giver = entry.getKey();
+
+                    currentUser.getFriendshipWithOtherUsers().merge(giver, friendshipChange, Integer::sum);
+                    giver.getFriendshipWithOtherUsers().merge(currentUser, friendshipChange, Integer::sum);
+
+                    return new Result(true, "Gift rated successfully. Friendship adjusted by " + friendshipChange + ".");
+                }
+            }
+        }
+
+        return new Result(false, "Gift with ID " + giftId + " not found.");
+    }
+
+    public static Result showGiftHistory(String username) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false, "No user is currently logged in.");
+        }
+
+        User targetUser = game.getUserByUsername(username);
+        if (targetUser == null) {
+            return new Result(false, "User not found.");
+        }
+
+        if (targetUser.getReceivedGifts().isEmpty() && targetUser.getGaveGifts().isEmpty()) {
+            return new Result(true, targetUser.getUsername() + " has no gift history.");
+        }
+
+        StringBuilder giftHistory = new StringBuilder("Gift History for " + targetUser.getUsername() + ":\n");
+
+        if (!targetUser.getReceivedGifts().isEmpty()) {
+            giftHistory.append("Received Gifts:\n");
+            for (Map.Entry<User, ArrayList<Gift>> entry : targetUser.getReceivedGifts().entrySet()) {
+                User giver = entry.getKey();
+                for (Gift gift : entry.getValue()) {
+                    giftHistory.append(giver.getUsername())
+                            .append(": ").append(gift.getName())
+                            .append(" x").append(gift.getAmount())
+                            .append(" [ID: ").append(gift.getId()).append("]")
+                            .append(" Rated: ").append(gift.getRate() > 0 ? gift.getRate() : "Not Rated")
+                            .append("\n");
+                }
+            }
+        }
+
+        if (!targetUser.getGaveGifts().isEmpty()) {
+            giftHistory.append("Given Gifts:\n");
+            for (Map.Entry<User, ArrayList<Gift>> entry : targetUser.getGaveGifts().entrySet()) {
+                User receiver = entry.getKey();
+                for (Gift gift : entry.getValue()) {
+                    giftHistory.append(receiver.getUsername())
+                            .append(": ").append(gift.getName())
+                            .append(" x").append(gift.getAmount())
+                            .append(" [ID: ").append(gift.getId()).append("]")
+                            .append("\n");
+                }
+            }
+        }
+
+        return new Result(true, giftHistory.toString());
+    }
+
+
+    public static Result hug(String username) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false,"No user is currently logged in.");
+        }
+
+        User targetUser = game.getUserByUsername(username);
+        if (targetUser == null) {
+            return new Result(false,"User not found.");
+        }
+
+        if (!currentUser.isNearby(targetUser)) {
+            return new Result(false,"You must be near the user to hug.");
+        }
+        int currentUserXP = currentUser.getFriendshipWithOtherUsers().getOrDefault(targetUser, 0);
+
+        if (getLevelByXp(currentUserXP) <2){
+            return new Result(false, "you must reach level 2!");
+        }
+
+        currentUser.getFriendshipWithOtherUsers().merge(targetUser, 60, Integer::sum);
+        targetUser.getFriendshipWithOtherUsers().merge(currentUser, 60, Integer::sum);
+
+        return new Result(true,"You hugged " + targetUser.getUsername() + " and friendship increased by 60 XP for both.");
+    }
     public static Result buyFlower(String username) {return null;}
     public static Result askForMarriage(String username, String ringName) {return null;}
     public static Result respondToMarriageRequest(String username, String acceptance) {return null;}
+
     public static Result startTrade() {return null;}
     public static Result trade(String username,String type,String itemName,int amount,int price) {return null;}
     public static Result trade(String username,String type,String itemName,int amount,String targetItemName,int targetItemAmount) {return null;}
     public static Result showTradeList() {return null;}
     public static Result respondToTradeRequest(int id, String acceptance) {return null;}
     public static Result showTradeHistory() {return null;}
+
+
     public static Result meetNPC(String npcName) {return null;}
     public static Result giveGiftToNPC(String npcName,String itemName) {return null;}
     public static Result listNPCFriendshipLevels() {return null;}

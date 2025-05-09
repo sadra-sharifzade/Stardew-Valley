@@ -32,7 +32,7 @@ public abstract class Tool extends GameObject {
         }
 
         user.setMoney(user.getMoney() - cost);
-        user.getInventory().removeItemFromInventory(oreName, 5);
+        user.getInventory().removeFromInventory(oreName, 5);
 
         toolLevel = toolLevel.next();
         user.setUpgradedToolToday(true);
