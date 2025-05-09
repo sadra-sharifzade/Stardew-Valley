@@ -1,5 +1,4 @@
 package models.tools;
-
 import models.*;
 
 public class Scythe extends Tool {
@@ -27,7 +26,28 @@ public class Scythe extends Tool {
         //energy decrease anyway
         user.increaseEnergy(-getEnergy(user));
 
+        GameObject gameObject = tile.getGameObject();
 
+        if (gameObject.getName().equals("empty")){
+            return new Result(false , "nothing here!");
+        }
+
+        if (gameObject.getName().equals("grass")){
+            tile.setGameObject(ObjectsRegistry.create("empty"));
+            return new Result(true , "you cut the grass.");
+        }
+
+        if (gameObject.getName().equals("fiber")){
+            tile.setGameObject(ObjectsRegistry.create("empty"));
+            boolean isSuccessful = user.getInventory().addToInventory("fiber" , 1);
+
+            if (!isSuccessful){
+                return new Result(false , "the inventory is full!");
+            }
+            return new Result(true , "you cut the fiber.");
+        }
+
+        //TODO crop and tree products  @100ra
       return null;
     }
 

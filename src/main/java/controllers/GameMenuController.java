@@ -5,7 +5,6 @@ import models.buildings.*;
 import models.enums.Season;
 import models.tools.Inventory;
 import models.tools.Tool;
-import models.tools.TrashCan;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -549,12 +548,69 @@ public class GameMenuController {
     public static Result collectAnimalProducts(String animalName) {return null;}
     public static Result sellAnimal(String animalName) {return null;}
     public static Result startFishing(String fishingPole) {return null;}
-    public static Result useArtisan(String artisanName, String itemName) {return null;}
+    public static Result useArtisan(String artisanName, String itemNames) {
+        User user = game.getCurrentPlayer();
+        Artisan artisan = null;
+
+        for (int i = 1; i <= 9; i++) {
+            if (i == 5) continue;
+
+            Tile tile = user.getTile(i);
+            if (tile != null && tile.getGameObject() instanceof Artisan) {
+                Artisan found = (Artisan) tile.getGameObject();
+                if (found.getName().equalsIgnoreCase(artisanName)) {
+                    artisan = found;
+                    break;
+                }
+            }
+        }
+
+        if (artisan == null) {
+            return new Result(false, "This artisan doesn't exist in your farm!");
+        }
+
+        Inventory inventory = user.getInventory();
+
+        // Check each artisan recipe
+        for (Artisan.artisanItem item : artisan.getItems()) {
+            boolean containsAllIngredients = true;
+
+            for (String ingredient : item.ingredients.keySet()) {
+                if (!itemNames.contains(ingredient.toLowerCase())) {
+                    containsAllIngredients = false;
+                    break;
+                }
+            }
+
+            if (containsAllIngredients) {
+                // Check if inventory has all required items
+                for (Map.Entry<String, Integer> entry : item.ingredients.entrySet()) {
+                    if (!inventory.hasItem(entry.getKey(), entry.getValue())) {
+                        return new Result(false, "You don't have enough of: " + entry.getKey());
+                    }
+                }
+
+                // Remove ingredients from inventory
+                for (Map.Entry<String, Integer> entry : item.ingredients.entrySet()) {
+                    inventory.removeItemFromInventory(entry.getKey(), entry.getValue());
+                }
+
+                // Add the processing item to the artisan
+                artisan.addItem(item); // You may need to implement addItem()
+                return new Result(true, "Started processing: " + item.outputGameObjectName);
+            }
+        }
+
+        return new Result(false, "No matching recipe found with given ingredients.");
+    }
+
     public static Result showAllProducts() {return null;}
     public static Result showAllAvailableProducts() {return null;}
     public static Result purchaseProduct(String productName, int count) {return null;}
     public static Result cheatAddMoney(int money) {return null;}
     public static Result sellProduct(String productName,int count) {return null;}
+
+
     public static Result showAllFriendships() {return null;}
     public static Result talk(String username,String message) {return null;}
     public static Result showTalkHistory(String username) {return null;}
@@ -572,6 +628,8 @@ public class GameMenuController {
     public static Result showTradeList() {return null;}
     public static Result respondToTradeRequest(int id, String acceptance) {return null;}
     public static Result showTradeHistory() {return null;}
+
+
     public static Result meetNPC(String npcName) {return null;}
     public static Result giveGiftToNPC(String npcName,String itemName) {return null;}
     public static Result listNPCFriendshipLevels() {return null;}
