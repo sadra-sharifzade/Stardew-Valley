@@ -48,8 +48,8 @@ public class User {
     private HashMap<User,ArrayList<Trade>> activeTrades;
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
-    private boolean isFeinted;
-    private void checkIfFeinted() {}
+    private boolean isPassedOut;
+    private void checkIfPassedOut() {}
     public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
         this.username = username;
         this.password = password;

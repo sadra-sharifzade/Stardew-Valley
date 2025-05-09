@@ -25,13 +25,19 @@ public class Inventory {
         this.daraiy = daraiy;
     }
 
-    public GameObject getGameObject(String toolName) {
+    public GameObject getGameObject(String name) {
         //TODO
         return null;
     }
 
     public boolean addToInventory(String gameObject, int quantity) {
         //TODO add items to inventory(new or existing item) be careful about copper , iron ...(should save as ore)
+        return false;
+    }
+    public void removeFromInventory(String gameObject, int quantity) {
+
+    }
+    public boolean hasItem(String gameObject, int quantity) {
         return false;
     }
 }

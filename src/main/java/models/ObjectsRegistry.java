@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ObjectsRegistry {
-    private static final Map<String, GameObject> registry = new HashMap<>();
+    public static final Map<String, GameObject> registry = new HashMap<>();
 
     public static void loadObjects() {
         try (CSVReader reader = new CSVReader(new InputStreamReader(new FileInputStream("src/main/java/models/allObjects.csv"), StandardCharsets.UTF_8))) {
@@ -61,6 +61,7 @@ public class ObjectsRegistry {
                 int energy = Integer.parseInt(nextLine[8]);
                 String season = nextLine[9].toUpperCase();
                 ArrayList<Season> seasons = new ArrayList<>();
+                ((ForagingSeed) registry.get(source)).setPlantName(name);
                 for (String s: season.split(" & ")) {
                     seasons.add(Season.valueOf(s.toUpperCase()));
                 }
@@ -73,7 +74,7 @@ public class ObjectsRegistry {
 
 
 
-                GameObject obj = new Crop(0,sellPrice,energy,"CR",name,new CropData(numbers,totalHarvestTime,isOneTime,regrowthTime,seasons,canBecomeGiant));
+                GameObject obj = new Crop(0,sellPrice,energy,"CR",name,new CropData(source,numbers,totalHarvestTime,isOneTime,regrowthTime,seasons,canBecomeGiant));
 
                 registry.put(name, obj);
             }
@@ -125,7 +126,7 @@ public class ObjectsRegistry {
     public static ForagingCrops getRandomForagingCrop(Season season) {
         ArrayList<ForagingCrops> crops = new ArrayList<>();
         for (GameObject o : registry.values()) {
-            if (o instanceof ForagingCrops && ((ForagingCrops) o).getSeason().equals(season)) {
+            if (o instanceof ForagingCrops && (((ForagingCrops) o).getSeason().equals(season)||((ForagingCrops) o).getSeason().equals(Season.SPECIAL))) {
                 crops.add((ForagingCrops) o);
             }
         }
@@ -145,7 +146,7 @@ public class ObjectsRegistry {
     public static ForagingSeed getRandomForagingSeed(Season season) {
         ArrayList<ForagingSeed> seeds = new ArrayList<>();
         for (GameObject o : registry.values()) {
-            if (o instanceof ForagingSeed && ((ForagingSeed) o).getSeason().equals(season)) {
+            if (o instanceof ForagingSeed && (((ForagingSeed) o).getSeason().equals(season) || ((ForagingSeed) o).getSeason().equals(Season.SPECIAL))) {
                 seeds.add((ForagingSeed) o);
             }
         }
@@ -155,7 +156,7 @@ public class ObjectsRegistry {
     public static ForagingTrees getRandomForagingTree(Season season) {
         ArrayList<ForagingTrees> foragingTrees = new ArrayList<>();
         for (GameObject o : registry.values()) {
-            if (o instanceof ForagingTrees && ((ForagingTrees) o).getSeason().equals(season)) {
+            if (o instanceof ForagingTrees && (((ForagingTrees) o).getSeason().equals(season) || ((ForagingTrees) o).getSeason().equals(Season.SPECIAL))) {
                 foragingTrees.add((ForagingTrees) o);
             }
         }
@@ -165,7 +166,7 @@ public class ObjectsRegistry {
     public static Tree getRandomTree(Season season) {
         ArrayList<Tree> trees = new ArrayList<>();
         for (GameObject o : registry.values()) {
-            if (o instanceof Tree && ((Tree) o).getSeason().equals(season)) {
+            if (o instanceof Tree && (((Tree) o).getSeason().equals(season) || ((Tree) o).getSeason().equals(Season.SPECIAL))) {
                 trees.add((Tree) o);
             }
         }
@@ -188,4 +189,5 @@ public class ObjectsRegistry {
             throw new RuntimeException(e);
         }
     }
+
 }

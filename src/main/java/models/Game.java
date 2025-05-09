@@ -18,8 +18,8 @@ public class Game {
     private Weather nextDayWeather;
     private ArrayList<Animal> animals = new ArrayList<>();
     private ArrayList<NPC> NPCs = new ArrayList<>();
-    private Object[] updateByTimeObjects = new Object[2];
-    private Object[] updateByDayObjects = new Object[2];
+    private ArrayList<Updatable> updateByTimeObjects = new ArrayList<>();
+    private ArrayList<Updatable> updateByDayObjects = new ArrayList<>();
     private boolean gameDeletion;
 
     public boolean isGameDeletion() {return gameDeletion;}
@@ -67,5 +67,8 @@ public class Game {
     public ArrayList<Animal> getAnimals() {return animals;}
 
     public ArrayList<NPC> getNPCs() {return NPCs;}
+
+    public void addToUpdateByTimeObjects(Updatable updatable) {updateByTimeObjects.add(updatable);}
+    public void addToUpdateByDayObjects(Updatable updatable) {updateByDayObjects.add(updatable);}
 
 }
