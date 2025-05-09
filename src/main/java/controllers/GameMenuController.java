@@ -449,9 +449,11 @@ public class GameMenuController {
     }
 
     public static Result deleteFromInventory(String itemName,int number) {return null;}
+
     public static Result equipTool(String toolName) {
-        User user = App.getCurrentUser();
+        User user = game.getCurrentPlayer();
         Inventory inventory = user.getInventory();
+
         Tool selectedTool = (Tool) inventory.getGameObject(toolName);
 
         if (selectedTool == null) {
@@ -465,7 +467,7 @@ public class GameMenuController {
 
 
     public static Result showCurrentTool() {
-        User user = App.getCurrentUser();
+        User user = game.getCurrentPlayer();
         GameObject current = user.getCurrentItem();
 
         if (current == null) {
@@ -482,7 +484,7 @@ public class GameMenuController {
 
 
     public static Result showAvailableTools() {
-        User user = App.getCurrentUser();
+        User user = game.getCurrentPlayer();
         Inventory inventory = user.getInventory();
 
         StringBuilder toolList = new StringBuilder("Tools in inventory:\n");
@@ -503,8 +505,48 @@ public class GameMenuController {
     }
 
     //TODO needs GameObject and forging
-    public static Result upgradeTool(String toolName) {return null;}
-    public static Result useTool(int direction) {return null;}
+    public static Result upgradeTool(String toolName) {
+        if (toolName.equals("scythe") || toolName.equals("milk pail") || toolName.equals("shear") || toolName.contains("rod")) {
+            return new Result(false, "This tool is not upgradable!");
+        }
+
+        User user = game.getCurrentPlayer();
+        GameObject gameObject = user.getInventory().getGameObject(toolName);
+
+        if (gameObject == null) {
+            return new Result(false, "You don't have this tool!");
+        }
+
+        if (!user.getCurrentBuildingName().equals("Blacksmith")) {
+            return new Result(false, "You must be in the Blacksmith to upgrade tools!");
+        }
+
+        if (user.hasUpgradedToolToday()) {
+            return new Result(false, "You have already upgraded a tool today!");
+        }
+
+        if (!(gameObject instanceof Tool)) {
+            return new Result(false, "This object is not a tool!");
+        }
+
+        return ((Tool) gameObject).upgrade(user);
+    }
+
+    public static Result useTool(int direction) {
+        User user = game.getCurrentPlayer();
+        GameObject gameObject = user.getCurrentItem();
+
+        if (gameObject == null) {
+            return new Result(false, "nothing in your hand!");
+        }
+        if (gameObject instanceof Tool){
+            Tool tool = (Tool) gameObject;
+            return tool.use(direction);
+        }
+
+        return new Result(false , "there is no tool in your hand!");
+    }
+
     public static Result showCraftInfo(String craftName) {return null;}
     public static Result plant(String seedName,int direction) {return null;}
     public static Result showPlantInfo(int x, int y) {return null;}
@@ -530,7 +572,62 @@ public class GameMenuController {
     public static Result collectAnimalProducts(String animalName) {return null;}
     public static Result sellAnimal(String animalName) {return null;}
     public static Result startFishing(String fishingPole) {return null;}
-    public static Result useArtisan(String artisanName, String itemName) {return null;}
+    public static Result useArtisan(String artisanName, String itemNames) {
+        /*User user = game.getCurrentPlayer();
+        Artisan artisan = null;
+
+        for (int i = 1; i <= 9; i++) {
+            if (i == 5) continue;
+
+            Tile tile = user.getTile(i);
+            if (tile != null && tile.getGameObject() instanceof Artisan) {
+                Artisan found = (Artisan) tile.getGameObject();
+                if (found.getName().equalsIgnoreCase(artisanName)) {
+                    artisan = found;
+                    break;
+                }
+            }
+        }
+
+        if (artisan == null) {
+            return new Result(false, "This artisan doesn't exist in your farm!");
+        }
+
+        Inventory inventory = user.getInventory();
+
+        // Check each artisan recipe
+        for (Artisan.artisanItem item : artisan.getItems()) {
+            boolean containsAllIngredients = true;
+
+            for (String ingredient : item.ingredients.keySet()) {
+                if (!itemNames.contains(ingredient.toLowerCase())) {
+                    containsAllIngredients = false;
+                    break;
+                }
+            }
+
+            if (containsAllIngredients) {
+                // Check if inventory has all required items
+                for (Map.Entry<String, Integer> entry : item.ingredients.entrySet()) {
+                    if (!inventory.hasItem(entry.getKey(), entry.getValue())) {
+                        return new Result(false, "You don't have enough of: " + entry.getKey());
+                    }
+                }
+
+                // Remove ingredients from inventory
+                for (Map.Entry<String, Integer> entry : item.ingredients.entrySet()) {
+                    inventory.removeItemFromInventory(entry.getKey(), entry.getValue());
+                }
+
+                // Add the processing item to the artisan
+                artisan.addItem(item); // You may need to implement addItem()
+                return new Result(true, "Started processing: " + item.outputGameObjectName);
+            }
+        }
+
+        return new Result(false, "No matching recipe found with given ingredients.");*/
+    }
+
     public static Result showAllProducts() {return null;}
     public static Result showAllAvailableProducts() {return null;}
     public static Result purchaseProduct(String productName, int count) {return null;}

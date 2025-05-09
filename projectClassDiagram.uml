@@ -30,7 +30,7 @@
     <node x="1300.9978718638013" y="1366.0">models.DateAndTime</node>
     <node x="389.6086469534034" y="4360.5">views.MainMenu</node>
     <node x="3741.2393593189954" y="4348.0">models.buildings.Blacksmith</node>
-    <node x="11.5" y="696.5">models.tools.Seythe</node>
+    <node x="11.5" y="696.5">models.tools.Scythe</node>
     <node x="6920.36715949821" y="636.0">models.GameMap</node>
     <node x="2039.875" y="4360.5">models.naturalResources.ForagingSeedItem</node>
     <node x="6512.77531362007" y="1516.0">models.buildings.Quarry</node>
@@ -113,7 +113,7 @@
       <point x="3146.2421594982097" y="2194.0" />
       <point x="0.0" y="31.5" />
     </edge>
-    <edge source="models.tools.Seythe" target="models.tools.Tool" relationship="GENERALIZATION">
+    <edge source="models.tools.Scythe" target="models.tools.Tool" relationship="GENERALIZATION">
       <point x="0.0" y="-55.5" />
       <point x="94.0" y="578.0" />
       <point x="834.0" y="578.0" />

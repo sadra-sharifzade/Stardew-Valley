@@ -6,11 +6,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Artisan extends GameObject implements Updatable {
+
     private ArrayList<artisanItem> items = new ArrayList<artisanItem>();
-    class artisanItem{
+    public class artisanItem{
         private final int processingTime; //in hours
         int remainingTime;
-        Map<String, Integer> ingredients = new HashMap<>();
+        public Map<String, Integer> ingredients = new HashMap<>();
         String outputGameObjectName;
 
         public artisanItem(int processingTime, Map<String, Integer> ingredients,
@@ -21,7 +22,15 @@ public class Artisan extends GameObject implements Updatable {
             this.outputGameObjectName = outputGameObjectName;
         }
     }
-    String xx= "F";
+
+    public ArrayList<artisanItem> getItems() {
+        return items;
+    }
+
+    public void setItems(ArrayList<artisanItem> items) {
+        this.items = items;
+    }
+
     public Artisan(String name) {
         super(0, 0, 0, "AR", name);
         switch (name) {
@@ -64,6 +73,8 @@ public class Artisan extends GameObject implements Updatable {
             case "furnace" -> items.add(new artisanItem(4, Map.of("ore", 5, "coal", 1), "bar"));
             default -> throw new RuntimeException("Unknown artisan item: " + name);
         }
+
+
 
 
 

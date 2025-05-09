@@ -1,24 +1,92 @@
 package models.tools;
 
-import models.Result;
-import models.User;
+import models.*;
+import models.naturalResources.Crop;
+import models.naturalResources.Tree;
 
 public class WateringCan extends Tool {
+    int amountOfUsed;
+
     public WateringCan() {
         super(0,0,0,"W","watering can");
-    }
-    @Override
-    public Result use(int direction) {
-        return null;
+        this.amountOfUsed = 0 ;
     }
 
     @Override
-    public Result upgrade() {
-        return null;
+    public Result use(int direction) {
+        if (direction < 1 || direction > 9 || direction == 5) {
+            return new Result(false, "Invalid direction!");
+        }
+
+        Game game = App.getCurrentGame();
+        User user = game.getCurrentPlayer();
+        Tile tile = user.getTile(direction);
+
+        if (user.getEnergy() < getEnergy(user)) {
+            return new Result(false, "You don't have enough energy!");
+        }
+
+        switch (toolLevel) {
+            case  ToolLevel.BASIC :
+                if (amountOfUsed >= 40) return new Result(false , "no water !");
+                break;
+            case ToolLevel.COPPER:
+                if (amountOfUsed >= 55) return new Result(false , "no water !");
+                break;
+            case ToolLevel.IRON:
+                if (amountOfUsed >= 70) return new Result(false , "no water !");
+                break;
+            case ToolLevel.GOLD:
+                if (amountOfUsed >= 85) return new Result(false , "no water !");
+                break;
+            case ToolLevel.IRIDIUM:
+                if (amountOfUsed >= 100) return new Result(false , "no water !");
+
+                break;
+            default:
+                break;
+        }
+
+        GameObject object = tile.getGameObject();
+
+        if (object instanceof Tree){
+            Tree tree = (Tree) object;
+            tree.setWatered(true);
+            this.amountOfUsed ++;
+        } else if (object instanceof Crop) {
+            Crop crop = (Crop) object;
+            crop.setWatered(true);
+            this.amountOfUsed++;
+        }
+
+        if (tile.getGround() == Ground.WATER){
+            this.amountOfUsed = 0;
+        }
+        user.increaseEnergy(-getEnergy(user));
+
+        return new Result(true , "the " + object.getName() + "watered. ");
+
     }
 
     @Override
     public int getEnergy(User user) {
-        return 0;
+        int energyCost=0;
+        if (toolLevel == ToolLevel.BASIC){
+            energyCost=5;
+        } else if (toolLevel == ToolLevel.COPPER) {
+            energyCost = 4;
+        }
+        else if (toolLevel == ToolLevel.IRON) {
+            energyCost = 3;
+        }else if (toolLevel == ToolLevel.GOLD) {
+            energyCost = 2;
+        }else if (toolLevel == ToolLevel.IRIDIUM) {
+            energyCost = 1;
+        }
+
+        if (user.getFarmExperience() == 4){
+            energyCost-=1;
+        }
+        return energyCost;
     }
 }

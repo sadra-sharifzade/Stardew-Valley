@@ -10,6 +10,7 @@ public class Tree extends GameObject{
     private final int numberOfStages=4;
     private String fruit;
     private int regrowthTime;
+    private boolean isWatered;
 
     public Tree( String representation, String name, Season season,
                 String fruit,
@@ -18,6 +19,14 @@ public class Tree extends GameObject{
         this.season = season;
         this.fruit = fruit;
         this.regrowthTime = regrowthTime;
+    }
+
+    public boolean isWatered() {
+        return isWatered;
+    }
+
+    public void setWatered(boolean watered) {
+        isWatered = watered;
     }
 
     public Season getSeason() {return season;}

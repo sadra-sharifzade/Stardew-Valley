@@ -18,6 +18,10 @@ public class Hoe extends Tool {
         Tile tile = user.getTile(direction);
         Ground ground = tile.getGround();
 
+        if (tile == null) {
+            return new Result(false , "out of map!");
+        }
+
         if (user.getEnergy()<getEnergy(user)){
             return new Result(false, "you don't have enough energy !");
         }
@@ -26,7 +30,7 @@ public class Hoe extends Tool {
         user.increaseEnergy(-getEnergy(user));
 
         //should be simple ground and outside of buildings
-        if (tile.getGameObject()!=null || !ground.getRepresentation().equals("SO")){
+        if (tile.getGameObject().getName().equals("empty") || !ground.getRepresentation().equals("SO")){
             return new Result(false , "it works on simple ground only!");
         }
 
@@ -34,13 +38,6 @@ public class Hoe extends Tool {
         tile.setGround(Ground.PLOWED_SOIL);
         return new Result(true , "simple ground changed to plowed ground.");
 
-    }
-
-
-    @Override
-    public Result upgrade() {
-        //TODO needs ahangary and inventory
-        return null;
     }
 
     @Override

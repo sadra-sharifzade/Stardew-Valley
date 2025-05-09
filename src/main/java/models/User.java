@@ -39,6 +39,7 @@ public class User {
     private ArrayList<Recipe> craftingRecipes;
     private ArrayList<Recipe> cookingRecipes;
     private HashMap<Animal,Integer> animalFriendships;
+
     private int money;
     private HashMap<User,Integer> friendshipWithOtherUsers;
     private HashMap<User,String> talkHistory;
@@ -47,6 +48,8 @@ public class User {
     private boolean isAskedForMarriage;
     private HashMap<User,ArrayList<Trade>> tradesHistory;
     private HashMap<User,ArrayList<Trade>> activeTrades;
+
+
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
 
@@ -61,6 +64,8 @@ public class User {
     }
 
     private void checkIfFeinted() {}
+    private boolean upgradedToolToday = false;
+
     public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
         this.username = username;
         this.password = password;
@@ -230,5 +235,16 @@ public class User {
 
     public void setAgreedToDelete(boolean agreedToDelete) {isAgreedToDelete = agreedToDelete;}
 
+    public boolean hasUpgradedToolToday() {
+        return upgradedToolToday;
+    }
 
+    public void setUpgradedToolToday(boolean upgraded) {
+        this.upgradedToolToday = upgraded;
+    }
+
+    public String getCurrentBuildingName() {
+        //TODO
+        return "aaaa";
+    }
 }

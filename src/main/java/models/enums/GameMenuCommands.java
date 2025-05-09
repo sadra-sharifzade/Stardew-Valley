@@ -63,7 +63,7 @@ public enum GameMenuCommands implements Command {
     COLLECT_ANIMAL_PRODUCTS("^\\s*collect\\s+produce\\s+-n\\s+(?<name>\\S+)\\s*$"),
     SELL_ANIMAL("^\\s*sell\\s+animal\\s+-n\\s+(?<name>\\S+)\\s*$"),
     START_FISHING("^\\s*fishing\\s+-p\\s+(?<pole>\\S+)\\s*$"),
-    USE_ARTISAN("^\\s*artisan\\s+use\\s+(?<artisanName>\\S+)\\s+(?<itemName>\\S+)\\s*$"),
+    USE_ARTISAN("^\\s*artisan\\s+use\\s+(?<artisanName>\\S+)\\s+(?<itemName>.+)\\s*$"),
     GET_FROM_ARTISAN("^\\s*artisan\\s+get\\s+(?<artisanName>\\S+)\\s*$"),
     SHOW_ALL_PRODUCTS("^\\s*show\\s+all\\s+products\\s*$"),
     SHOW_ALL_AVAILABLE_PRODUCTS("^\\s*show\\s+all\\s+available\\s+products\\s*$"),

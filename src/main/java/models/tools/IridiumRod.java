@@ -9,17 +9,12 @@ public class IridiumRod extends Tool{
     }
 
     @Override
-    Result use(int direction) {
+    public Result use(int direction) {
         return null;
     }
 
     @Override
-    Result upgrade() {
-        return null;
-    }
-
-    @Override
-    int getEnergy(User user) {
+    public int getEnergy(User user) {
         return 0;
     }
 }
