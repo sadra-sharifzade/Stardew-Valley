@@ -31,9 +31,13 @@ public class Pickaxe extends Tool {
         }
 
         GameObject object = tile.getGameObject();
-        if (object != null) {
+        if (!object.getName().equals("empty")) {
 
             String objectName = object.getName();
+
+            if (objectName.equals("copper") || objectName.equals("iron") || objectName.equals("gold") || objectName.equals("iridium")){
+                objectName = objectName + " ore";
+            }
 
             switch (objectName) {
                 // Basic minerals
@@ -45,11 +49,11 @@ public class Pickaxe extends Tool {
                     return handleMineralMining(user, tile, objectName);
 
                 // Copper-level minerals
-                case "copper":
+                case "copper ore":
                     return handleMineralMining(user, tile, objectName, ToolLevel.BASIC);
 
                 // Iron-level minerals
-                case "iron":
+                case "iron ore":
                     return handleMineralMining(user, tile, objectName, ToolLevel.COPPER);
 
                 // Gold-level minerals
@@ -60,18 +64,18 @@ public class Pickaxe extends Tool {
                 case "amethyst":
                 case "topaz":
                 case "jade":
-                case "gold":
+                case "gold ore":
                 case "prismatic shard":
                 case "diamond":
                     return handleMineralMining(user, tile, objectName, ToolLevel.IRON);
 
                 // Iridium-level minerals
-                case "iridium":
+                case "iridium ore":
                     return handleMineralMining(user, tile,objectName, ToolLevel.GOLD);
 
                 default:
                     // For other objects
-                    tile.setGameObject(null);
+                    tile.setGameObject(ObjectsRegistry.create("empty"));
                     user.increaseEnergy(-getEnergy(user));
                     return new Result(true, "Removed object from the ground.");
             }
@@ -83,7 +87,7 @@ public class Pickaxe extends Tool {
     }
 
     private Result handleMineralMining(User user, Tile tile, String itemName) {
-        tile.setGameObject(null);
+        tile.setGameObject(ObjectsRegistry.create("empty"));
         int randomAmount = (int)(Math.random() * 4) + 1;
         boolean isSuccessful = user.getInventory().addToInventory(itemName , randomAmount);
         user.increaseEnergy(-getEnergy(user));
@@ -96,7 +100,7 @@ public class Pickaxe extends Tool {
 
     private Result handleMineralMining(User user, Tile tile, String itemName, ToolLevel requiredLevel) {
         if (this.toolLevel.getLevel() >= requiredLevel.getLevel()) {
-            tile.setGameObject(null);
+            tile.setGameObject(ObjectsRegistry.create("empty"));
             int randomAmount = (int)(Math.random() * 4) + 1;
             boolean isSuccessful = user.getInventory().addToInventory(itemName , randomAmount);
             user.increaseEnergy(-getEnergy(user));
@@ -109,12 +113,6 @@ public class Pickaxe extends Tool {
         }
         user.increaseEnergy(-getFailedEnergy(user));
         return new Result(false, "Your pickaxe isn't strong enough to mine this " + itemName + "!");
-    }
-
-    @Override
-    public Result upgrade() {
-        // TODO: Implement upgrade logic
-        return null;
     }
 
     @Override

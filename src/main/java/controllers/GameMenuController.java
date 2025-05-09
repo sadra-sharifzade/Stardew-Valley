@@ -5,6 +5,7 @@ import models.buildings.*;
 import models.enums.Season;
 import models.tools.Inventory;
 import models.tools.Tool;
+import models.tools.TrashCan;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -423,9 +424,11 @@ public class GameMenuController {
     }
 
     public static Result showInventory() {return null;}
+
     public static Result deleteFromInventory(String itemName,int number) {return null;}
+
     public static Result equipTool(String toolName) {
-        User user = App.getCurrentUser();
+        User user = game.getCurrentPlayer();
         Inventory inventory = user.getInventory();
 
         Tool selectedTool = (Tool) inventory.getGameObject(toolName);
@@ -441,7 +444,7 @@ public class GameMenuController {
 
 
     public static Result showCurrentTool() {
-        User user = App.getCurrentUser();
+        User user = game.getCurrentPlayer();
         GameObject current = user.getCurrentItem();
 
         if (current == null) {
@@ -458,7 +461,7 @@ public class GameMenuController {
 
 
     public static Result showAvailableTools() {
-        User user = App.getCurrentUser();
+        User user = game.getCurrentPlayer();
         Inventory inventory = user.getInventory();
 
         StringBuilder toolList = new StringBuilder("Tools in inventory:\n");
@@ -479,8 +482,48 @@ public class GameMenuController {
     }
 
     //TODO needs GameObject and forging
-    public static Result upgradeTool(String toolName) {return null;}
-    public static Result useTool(int direction) {return null;}
+    public static Result upgradeTool(String toolName) {
+        if (toolName.equals("scythe") || toolName.equals("milk pail") || toolName.equals("shear") || toolName.contains("rod")) {
+            return new Result(false, "This tool is not upgradable!");
+        }
+
+        User user = game.getCurrentPlayer();
+        GameObject gameObject = user.getInventory().getGameObject(toolName);
+
+        if (gameObject == null) {
+            return new Result(false, "You don't have this tool!");
+        }
+
+        if (!user.getCurrentBuildingName().equals("Blacksmith")) {
+            return new Result(false, "You must be in the Blacksmith to upgrade tools!");
+        }
+
+        if (user.hasUpgradedToolToday()) {
+            return new Result(false, "You have already upgraded a tool today!");
+        }
+
+        if (!(gameObject instanceof Tool)) {
+            return new Result(false, "This object is not a tool!");
+        }
+
+        return ((Tool) gameObject).upgrade(user);
+    }
+
+    public static Result useTool(int direction) {
+        User user = game.getCurrentPlayer();
+        GameObject gameObject = user.getCurrentItem();
+
+        if (gameObject == null) {
+            return new Result(false, "nothing in your hand!");
+        }
+        if (gameObject instanceof Tool){
+            Tool tool = (Tool) gameObject;
+            return tool.use(direction);
+        }
+
+        return new Result(false , "there is no tool in your hand!");
+    }
+
     public static Result showCraftInfo(String craftName) {return null;}
     public static Result plant(String seedName,int direction) {return null;}
     public static Result showPlantInfo(int x, int y) {return null;}

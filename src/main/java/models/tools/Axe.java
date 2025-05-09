@@ -28,7 +28,7 @@ public class Axe extends Tool {
 
         if (object instanceof Tree) {
             //give wood and one random foraging seed
-            tile.setGameObject(null);
+            tile.setGameObject(ObjectsRegistry.create("empty"));
             user.increaseEnergy(-getEnergy(user));
 
             int woodAmount = (int)(Math.random() * 4) + 1; // 1–4 wood
@@ -45,7 +45,12 @@ public class Axe extends Tool {
         }
 
         if (object.getName().equals("wood")) {
+            tile.setGameObject(ObjectsRegistry.create("empty"));
             boolean woodAdded = user.getInventory().addToInventory("wood", 1);
+            if (!woodAdded){
+                return new Result(false, "Inventory is full!");
+            }
+            tile.setGameObject(ObjectsRegistry.create("empty"));
             user.increaseEnergy(-getEnergy(user));
             return new Result(true, "Chopped the wood and got 1 wood.");
         }
@@ -62,12 +67,6 @@ public class Axe extends Tool {
 
         int index = (int)(Math.random() * FORAGING_SEEDS.size());
         return FORAGING_SEEDS.get(index);
-    }
-
-    @Override
-    public Result upgrade() {
-        // TODO: Implement upgrade logic
-        return null;
     }
 
     @Override

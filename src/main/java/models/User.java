@@ -50,6 +50,8 @@ public class User {
     private ArrayList<String> activeQuests;
     private boolean isFeinted;
     private void checkIfFeinted() {}
+    private boolean upgradedToolToday = false;
+
     public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
         this.username = username;
         this.password = password;
@@ -219,5 +221,16 @@ public class User {
 
     public void setAgreedToDelete(boolean agreedToDelete) {isAgreedToDelete = agreedToDelete;}
 
+    public boolean hasUpgradedToolToday() {
+        return upgradedToolToday;
+    }
 
+    public void setUpgradedToolToday(boolean upgraded) {
+        this.upgradedToolToday = upgraded;
+    }
+
+    public String getCurrentBuildingName() {
+        //TODO
+        return "aaaa";
+    }
 }

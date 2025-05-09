@@ -34,4 +34,13 @@ public class Inventory {
         //TODO add items to inventory(new or existing item) be careful about copper , iron ...(should save as ore)
         return false;
     }
+
+    public boolean hasItem(String oreName, int i) {
+        //TODO
+        return false;
+    }
+
+    public void removeItemFromInventory(String oreName, int i) {
+        //TODO
+    }
 }

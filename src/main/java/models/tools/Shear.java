@@ -13,11 +13,6 @@ public class Shear extends Tool {
     }
 
     @Override
-    public Result upgrade() {
-        return null;
-    }
-
-    @Override
     public int getEnergy(User user) {
         return 0;
     }

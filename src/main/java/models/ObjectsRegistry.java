@@ -100,7 +100,7 @@ public class ObjectsRegistry {
         registry.put("iridium rod",new IridiumRod());
         registry.put("milk pail",new MilkPail());
         registry.put("pickaxe",new Pickaxe());
-        registry.put("seythe",new Seythe());
+        registry.put("scythe",new Scythe());
         registry.put("shear",new Shear());
         registry.put("training rod",new TrainingRod());
         registry.put("trash can",new TrashCan());
