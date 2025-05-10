@@ -112,11 +112,11 @@ tomato seeds,foraging seed,50,25,0,to,Summer,,
 tulip bulb,foraging seed,20,10,0,tu,Spring,,
 wheat seeds,foraging seed,10,5,0,wh,Summer,,
 yam seeds,foraging seed,60,30,0,ya,Fall,,
-acorns,foraging tree,0,0,0,,Special,,
-mahogany seeds,foraging tree,0,0,0,,Special,,
-maple seeds,foraging tree,0,0,0,,Special,,
-mushroom tree seeds,foraging tree,0,0,0,,Special,,
-pine cones,foraging tree,0,0,0,,Special,,
+acorns,foraging tree,0,0,0,,Special,oak tree,
+mahogany seeds,foraging tree,0,0,0,,Special,mahogany tree,
+maple seeds,foraging tree,0,0,0,,Special,maple tree,
+mushroom tree seeds,foraging tree,0,0,0,,Special,mushroom tree,
+pine cones,foraging tree,0,0,0,,Special,pine tree,
 bomb,placeable,0,50,0,bo,,,
 cherry bomb,placeable,0,50,0,cb,,,
 deluxe scarecrow,placeable,0,0,0,de,,,
@@ -127,19 +127,19 @@ quality sprinkler,placeable,0,0,0,Qu,,,
 scarecrow,placeable,0,0,0,sc,,,
 sprinkler,placeable,0,0,0,sp,,,
 apple,simple,0,100,38,,,,
-apple sapling,simple,4000,2000,0,,,,
+apple sapling,tree seed,4000,2000,0,,,,
 apricot,simple,0,59,38,,,,
-apricot sapling,simple,2000,1000,0,,,,
+apricot sapling,tree seed,2000,1000,0,,,,
 baked fish,simple,0,100,75,,,,
 banana,simple,0,150,75,,,,
-banana sapling,simple,0,0,0,,,,
+banana sapling,tree seed,0,0,0,,,,
 basic retaining soil,simple,100,50,0,,,,
 beer,simple,400,200,50,,,,
 bouquet,simple,1000,500,0,,,,
 bread,simple,120,60,50,,,,
 cheese,simple,0,230,100,,,,
 cherry,simple,0,80,38,,,,
-cherry sapling,simple,3400,1700,0,,,,
+cherry sapling,tree seed,3400,1700,0,,,,
 cloth,simple,0,470,0,,,,
 coffee,simple,300,150,75,,,,
 cookie,simple,0,140,90,,,,
@@ -180,7 +180,7 @@ large goat milk,simple,0,345,0,,,,
 large milk,simple,0,190,0,,,,
 maki roll,simple,0,220,100,,,,
 mango,simple,0,130,100,,,,
-mango sapling,simple,0,0,0,,,,
+mango sapling,tree seed,0,0,0,,,,
 maple syrup,simple,0,200,0,,,,
 mayonnaise,simple,0,190,50,,,,
 mead,simple,0,300,100,,,,
@@ -192,16 +192,16 @@ oak resin ,simple,0,150,0,,,,
 oil,simple,200,100,13,,,,
 olmelet,simple,0,125,100,,,,
 orange,simple,0,100,38,,,,
-orange sapling,simple,4000,2000,0,,,,
+orange sapling,tree seed,4000,2000,0,,,,
 pale ale,simple,0,300,50,,,,
 pancakes,simple,0,80,90,,,,
 peach,simple,0,140,38,,,,
-peach sapling,simple,6000,3000,0,,,,
+peach sapling,tree seed,6000,3000,0,,,,
 pickles,simple,0,0,0,,,,
 pine tar,simple,0,100,0,,,,
 pizza,simple,600,300,150,,,,
 pomegranate,simple,0,140,38,,,,
-pomegranate sapling,simple,6000,3000,0,,,,
+pomegranate sapling,tree seed,6000,3000,0,,,,
 pumpkin pie,simple,0,385,225,,,,
 quality retaining soil,simple,150,75,0,,,,
 rabbit leg,simple,0,565,0,,,,
@@ -230,17 +230,17 @@ wheat flour,simple,100,50,0,,,,
 wine,simple,0,0,0,,,,
 wood,simple,10,5,0,wo,,,
 wool,simple,0,340,0,,,,
-apple tree,tree,0,0,0,Ap,Fall,Apple,1
-apricot tree,tree,0,0,0,ap,Spring,Apricot,1
-banana tree,tree,0,0,0,ba,Summer,Banana,1
-cherry tree,tree,0,0,0,ct,Spring,Cherry,1
-mahogany tree,tree,0,0,0,mt,Special,Sap,1
-mango tree,tree,0,0,0,Mt,Summer,Mango,1
-maple tree,tree,0,0,0,ma,Special,Maple Syrup,9
-mushroom tree,tree,0,0,0,mu,Special,Common Mushroom,1
-mystic tree,tree,0,0,0,My,Special,Mystic Syrup,7
-oak tree,tree,0,0,0,oa,Special,Oak Resin ,7
-orange tree,tree,0,0,0,or,Summer,Orange,1
-peach tree,tree,0,0,0,Pe,Summer,Peach,1
-pine tree,tree,0,0,0,pi,Special,Pine Tar,5
-pomegranate tree,tree,0,0,0,pt,Fall,Pomegranate,1
+apple tree,tree,0,0,0,Ap,Fall,apple,1,apple sapling
+apricot tree,tree,0,0,0,ap,Spring,apricot,1,apricot sapling
+banana tree,tree,0,0,0,ba,Summer,banana,1,banana sapling
+cherry tree,tree,0,0,0,ct,Spring,cherry,1,cherry sapling
+mahogany tree,tree,0,0,0,mt,Special,sap,1,mahogany Seeds
+mango tree,tree,0,0,0,Mt,Summer,mango,1,mango sapling
+maple tree,tree,0,0,0,ma,Special,maple syrup,9,maple seeds
+mushroom tree,tree,0,0,0,mu,Special,common mushroom,1,mushroom tree seeds
+mystic tree,tree,0,0,0,My,Special,mystic syrup,7,mystic tree seeds
+oak tree,tree,0,0,0,oa,Special,oak resin ,7,acorns
+orange tree,tree,0,0,0,or,Summer,orange,1,orange sapling
+peach tree,tree,0,0,0,Pe,Summer,peach,1,peach sapling
+pine tree,tree,0,0,0,pi,Special,pine tar,5,pine cones
+pomegranate tree,tree,0,0,0,pt,Fall,pomegranate,1,pomegranate sapling

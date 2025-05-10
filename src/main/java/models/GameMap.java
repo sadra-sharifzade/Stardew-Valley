@@ -15,7 +15,7 @@ public class GameMap {
     private ArrayList<Area> areas  = new ArrayList<>();
     private final Tile[][] tiles =new Tile[100][100];
     public Tile getTile(int x, int y) {
-        return tiles[y][x];
+        return (x>99 || y>99) ?null:tiles[y][x];
     }
     public void setTile(int x, int y, Tile tile) {
         tiles[y][x] = tile;
@@ -23,7 +23,7 @@ public class GameMap {
     public GameMap() {
         for (int x = 0; x < 100; x++) {
             for (int y = 0; y < 100; y++) {
-                tiles[y][x] = new Tile();
+                tiles[y][x] = new Tile(x,y);
             }
         }
     }

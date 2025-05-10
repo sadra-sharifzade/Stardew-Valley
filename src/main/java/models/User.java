@@ -39,7 +39,6 @@ public class User {
     private ArrayList<Recipe> craftingRecipes;
     private ArrayList<Recipe> cookingRecipes;
     private HashMap<Animal,Integer> animalFriendships;
-
     private int money;
     private HashMap<User,Integer> friendshipWithOtherUsers;
     private HashMap<User,String> talkHistory;
@@ -48,8 +47,6 @@ public class User {
     private boolean isAskedForMarriage;
     private HashMap<User,ArrayList<Trade>> tradesHistory;
     private HashMap<User,ArrayList<Trade>> activeTrades;
-
-
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
 

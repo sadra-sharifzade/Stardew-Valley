@@ -1,29 +1,117 @@
 package models.naturalResources;
 
+import models.App;
 import models.GameObject;
-import models.Updatable;
+import models.Ground;
+import models.enums.Season;
 
-public class Crop extends GameObject implements Updatable {
+import java.util.ArrayList;
+import java.util.concurrent.ThreadLocalRandom;
+
+public class Crop extends GameObject implements Plantable {
     CropData cropData;
-    private boolean isWatered;
+    boolean isWatered;
+    boolean isFertilized = false;
+    String fertilizerName = "";
+    short notWateredCount;
+    int remainingRegrowthTime = 0;
+    ArrayList<Integer> stages;
 
     public Crop(int shopPrice, int sellPrice, int energy, String representation, String name, CropData cropData) {
         super(shopPrice, sellPrice, energy, representation, name);
         this.cropData = cropData;
+        this.stages = cropData.getStages();
     }
+    @Override
+    public void increaseRemainingRegrowthTime() {
+        remainingRegrowthTime++;
+    }
+    public String getFertilizerName() {return fertilizerName;}
 
-    public boolean isWatered() {
-        return isWatered;
-    }
+    public void setFertilizerName(String fertilizerName) {this.fertilizerName = fertilizerName;}
 
-    public void setWatered(boolean watered) {
-        isWatered = watered;
-    }
+    public boolean isWatered() {return isWatered;}
+
+    public void setWatered(boolean watered) {isWatered = watered;}
+
+    public boolean isFertilized() {return isFertilized;}
+
+    public void setFertilized(boolean fertilized) {isFertilized = fertilized;}
 
     public CropData getCropData() {return cropData;}
 
+    public ArrayList<Integer> getStages() {return stages;}
+
+    public String getSource() {return cropData.source;}
+
+    public int getTotalHarvestTime() {return cropData.getTotalHarvestTime();}
+
+    public boolean isOneTime() {return cropData.isOneTime();}
+
+    public int getRegrowthTime() {return cropData.getRegrowthTime();}
+
+    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
+
+    public boolean isCanBecomeGiant() {return cropData.isCanBecomeGiant();}
+
+    public void setStages(ArrayList<Integer> stages) {this.cropData.stages = stages;}
+
+    public void setTotalHarvestTime(int totalHarvestTime) {this.cropData.totalHarvestTime = totalHarvestTime;}
+
+    public void setOneTime(boolean oneTime) {this.cropData.setOneTime(oneTime);}
+
+    public void setRegrowthTime(int regrowthTime) {this.cropData.regrowthTime = regrowthTime;}
+
+    public void setSeasons(ArrayList<Season> seasons) {this.cropData.seasons = seasons;}
+
+    public void setCanBecomeGiant(boolean canBecomeGiant) {this.cropData.canBecomeGiant = canBecomeGiant;}
+
+    public int getRemainingTime() {
+        int sum = 0;
+        for (int i : stages) {
+            sum += i;
+        }
+        return getTotalHarvestTime() - sum;
+    }
+
+    public int getCurrentStage() {
+        for (int i = 0; i < stages.size(); i++) {
+            if (stages.get(i) != 0) return i;
+        }
+        return 0;
+    }
+
+    public void growStage() {
+        int t;
+        if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) + 1);
+        /*if (getCurrentStage()==0 && !cropData.isOneTime()) {
+            remainingRegrowthTime=getRegrowthTime();
+            stages=cropData.getStages();
+        }*/ //TODO add to scythe
+    }
+
     @Override
     public void update() {
+        if (isWatered()) {
+            growStage();
+        } else {
+            notWateredCount++;
+            if (notWateredCount == 2) {
+                App.getCurrentGame().getGameMap().setGameObject(x, y, "empty");
+                App.getCurrentGame().getGameMap().setGround(x, y, Ground.SOIL);
+            }
+        }
+        isWatered = false;
+        if (isFertilized) {
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            isWatered = switch (fertilizerName) {
+                case "deluxe retaining soil" -> true;
+                case "basic retaining soil" -> random.nextBoolean() && random.nextBoolean();
+                case "quality retaining soil" -> random.nextBoolean();
+                default -> false;
+            };
+        }
+        if (remainingRegrowthTime != 0) remainingRegrowthTime--;
 
     }
 }
