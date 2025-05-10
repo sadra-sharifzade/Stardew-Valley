@@ -30,18 +30,18 @@ public class DateAndTime {
         this.dayOfWeek = DayOfWeek.MONDAY;
     }
 
-    public void nextHour(){
+    public void nextHour(Game game) {
         hour++;
+        game.updateByHour();
         if(hour == 23){
             hour = 9;
-            nextDay();
+            nextDay(game);
         }
     }
-
-    public void nextDay() {
+    public void nextDay(Game game) {
         day++;
         dayOfWeek = dayOfWeek.next();
-
+        game.updateByDay();
         if (day > 28) {
             day = 1;
             nextSeason();
@@ -62,17 +62,5 @@ public class DateAndTime {
     public DayOfWeek getDayOfWeek() {
         return dayOfWeek;
     }
-    public void cheatAdvanceTime(int hours) {
-        for (int i = 0; i < hours; i++) {
-            nextHour();
-            //TODO, Giah
-        }
-    }
 
-    public void cheatAdvanceDate(int days) {
-        for (int i = 0; i < days; i++) {
-            nextDay();
-            //TODO, Giah
-        }
-    }
 }

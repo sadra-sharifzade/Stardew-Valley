@@ -49,7 +49,16 @@ public class Game {
     }
 
     public GameMap getGameMap() {return gameMap;}
-
+    public void updateByHour(){
+        for (Updatable u : updateByTimeObjects) {
+            u.update();
+        }
+    }
+    public void updateByDay(){
+        for (Updatable u : updateByDayObjects) {
+            u.update();
+        }
+    }
     public void setGameMap(GameMap gameMap) {this.gameMap = gameMap;}
 
     public int getTurn() {return turn;}

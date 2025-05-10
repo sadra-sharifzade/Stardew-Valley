@@ -30,6 +30,10 @@ public class Farm {
     private final List<Quarry> quarries;
     private final List<Lake> lakes;
 
+    public int getWidth() {return width;}
+
+    public int getHeight() {return height;}
+
     private Farm(Home home, Greenhouse greenhouse, List<Quarry> quarries,
                  List<Lake> lakes) {
         x = 0;

@@ -23,7 +23,7 @@ public class GameMap {
     public GameMap() {
         for (int x = 0; x < 100; x++) {
             for (int y = 0; y < 100; y++) {
-                tiles[y][x] = new Tile();
+                tiles[y][x] = new Tile(x,y);
             }
         }
     }

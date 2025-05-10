@@ -1,22 +1,31 @@
 package models.naturalResources;
 
+import models.App;
 import models.GameObject;
-import models.Updatable;
+import models.Ground;
 import models.enums.Season;
 
 import java.util.ArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 
-public class Crop extends GameObject implements Updatable {
+public class Crop extends GameObject implements Plantable {
     CropData cropData;
     boolean isWatered;
     boolean isFertilized = false;
     String fertilizerName = "";
+    short notWateredCount;
+    int remainingRegrowthTime = 0;
+    ArrayList<Integer> stages;
 
     public Crop(int shopPrice, int sellPrice, int energy, String representation, String name, CropData cropData) {
         super(shopPrice, sellPrice, energy, representation, name);
         this.cropData = cropData;
+        this.stages = cropData.getStages();
     }
-
+    @Override
+    public void increaseRemainingRegrowthTime() {
+        remainingRegrowthTime++;
+    }
     public String getFertilizerName() {return fertilizerName;}
 
     public void setFertilizerName(String fertilizerName) {this.fertilizerName = fertilizerName;}
@@ -30,8 +39,10 @@ public class Crop extends GameObject implements Updatable {
     public void setFertilized(boolean fertilized) {isFertilized = fertilized;}
 
     public CropData getCropData() {return cropData;}
-    public ArrayList<Integer> getStages() {return cropData.getStages();}
-    public String getSource(){return cropData.source;}
+
+    public ArrayList<Integer> getStages() {return stages;}
+
+    public String getSource() {return cropData.source;}
 
     public int getTotalHarvestTime() {return cropData.getTotalHarvestTime();}
 
@@ -54,22 +65,53 @@ public class Crop extends GameObject implements Updatable {
     public void setSeasons(ArrayList<Season> seasons) {this.cropData.seasons = seasons;}
 
     public void setCanBecomeGiant(boolean canBecomeGiant) {this.cropData.canBecomeGiant = canBecomeGiant;}
-    public int getRemainingTime(){
+
+    public int getRemainingTime() {
         int sum = 0;
-        for (int i: getStages()) {
+        for (int i : stages) {
             sum += i;
         }
-        return getTotalHarvestTime()-sum;
+        return getTotalHarvestTime() - sum;
     }
-    public int getCurrentStage(){
-        for (int i = 0; i < getStages().size(); i++) {
-            if (getStages().get(i)!=0) return i;
-        }
 
+    public int getCurrentStage() {
+        for (int i = 0; i < stages.size(); i++) {
+            if (stages.get(i) != 0) return i;
+        }
+        return 0;
+    }
+
+    public void growStage() {
+        int t;
+        if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) + 1);
+        /*if (getCurrentStage()==0 && !cropData.isOneTime()) {
+            remainingRegrowthTime=getRegrowthTime();
+            stages=cropData.getStages();
+        }*/ //TODO add to scythe
     }
 
     @Override
     public void update() {
+        if (isWatered()) {
+            growStage();
+        } else {
+            notWateredCount++;
+            if (notWateredCount == 2) {
+                App.getCurrentGame().getGameMap().setGameObject(x, y, "empty");
+                App.getCurrentGame().getGameMap().setGround(x, y, Ground.SOIL);
+            }
+        }
+        isWatered = false;
+        if (isFertilized) {
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            isWatered = switch (fertilizerName) {
+                case "deluxe retaining soil" -> true;
+                case "basic retaining soil" -> random.nextBoolean() && random.nextBoolean();
+                case "quality retaining soil" -> random.nextBoolean();
+                default -> false;
+            };
+        }
+        if (remainingRegrowthTime != 0) remainingRegrowthTime--;
 
     }
 }

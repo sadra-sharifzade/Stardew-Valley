@@ -3,7 +3,7 @@ package models.naturalResources;
 import models.GameObject;
 import models.enums.Season;
 
-public class ForagingSeed extends GameObject {
+public class ForagingSeed extends GameObject implements Seed{
     private Season season;
     private String plantName;
     public ForagingSeed(int shopPrice, int sellPrice, int energy, String representation, String name, Season season) {

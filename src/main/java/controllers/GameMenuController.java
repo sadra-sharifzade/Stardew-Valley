@@ -3,8 +3,7 @@ package controllers;
 import models.*;
 import models.buildings.*;
 import models.enums.Season;
-import models.naturalResources.Crop;
-import models.naturalResources.ForagingSeed;
+import models.naturalResources.*;
 import models.tools.Inventory;
 import models.tools.Tool;
 
@@ -245,7 +244,7 @@ public class GameMenuController {
 
     public static Result nextTurn() {
         game.increaseTurn();
-        if (game.getTurn() == 0) game.getDateAndTime().nextHour();
+        if (game.getTurn() == 0) game.getDateAndTime().nextHour(game);
         return new Result(true, "Your turn skipped!");
     }
 
@@ -271,7 +270,7 @@ public class GameMenuController {
 
     public static Result cheatAdvanceTime(int hours) {
         for (int i = 0; i < hours; i++) {
-            game.getDateAndTime().nextHour();
+            game.getDateAndTime().nextHour(game);
             //TODO, Giah
         }
         return new Result(true, hours + "hours passed!");
@@ -279,7 +278,7 @@ public class GameMenuController {
 
     public static Result cheatAdvanceDate(int days) {
         for (int i = 0; i < days; i++) {
-            game.getDateAndTime().nextDay();
+            game.getDateAndTime().nextDay(game);
             //TODO, Giah
         }
         return new Result(true, days + "hours passed!");
@@ -295,7 +294,29 @@ public class GameMenuController {
 
     public static Result cheatSetWeather() {return null;}
 
-    public static Result buildGreenhouse() {return null;}
+    public static Result buildGreenhouse() {
+        User user = game.getCurrentPlayer();
+        if (user.getMoney() < 1000) return new Result(false, "You don't have enough money!");
+        if (!user.getInventory().hasItem("wood", 500)) return new Result(false, "You don't have enough wood!");
+        user.setMoney(user.getMoney() - 1000);
+        user.getInventory().removeFromInventory("wood", 500);
+        Greenhouse greenhouse = user.getFarm().getGreenhouse();
+        GameMap map = game.getGameMap();
+        for (int i = 0; i < greenhouse.getHeight(); i++) {
+            int t = greenhouse.getWidth();
+            map.setGameObject(greenhouse.getX(), greenhouse.getY() + i, "fence");
+            for (int j = 1; j < greenhouse.getWidth() - 1; j++) {
+                if (i != greenhouse.getHeight() - 1)
+                    map.setGround(greenhouse.getX() + j, greenhouse.getY() + i, Ground.PLOWED_SOIL);
+                else map.setGameObject(greenhouse.getX() + j, greenhouse.getY() + i, "fence");
+            }
+            map.setGameObject(greenhouse.getX() + t, greenhouse.getY() + i, "fence");
+        }
+        for (int i = 0; i < greenhouse.getWidth(); i++)
+            map.setGround(greenhouse.getX() + i, greenhouse.getY(), Ground.WATER);
+
+        return new Result(true, "greenhouse built successfully!");
+    }
 
     public static Result walk(int x, int y) {
         User user = game.getCurrentPlayer();
@@ -532,64 +553,86 @@ public class GameMenuController {
 
     public static Result showCraftInfo(String craftName) {
         GameObject obj = ObjectsRegistry.create(craftName);
-        if (obj != null) {
+        if (obj instanceof Crop) {
             Crop crop = (Crop) obj;
             return new Result(true, "Name: " + crop.getName()
-                    + "Source: " + crop.getSource()
-                    + "Stages: " + crop.getStages().stream().map(Object::toString).collect(Collectors.joining(", "))
-                    + "Total Harvest Time: " + crop.getTotalHarvestTime()
-                    + "One Time: " + crop.isOneTime()
-                    + "Regrowth Time: " + crop.getRegrowthTime()
-                    + "Base Sell Price: " + crop.getSellPrice()
-                    + "Is Edible: " + (crop.getEnergy()>0)
-                    + "Base Energy: " + crop.getEnergy()
-                    + "Season:" + crop.getSeasons()
-                    + "Can Become Giant: " + crop.isCanBecomeGiant());
-        }
-        return new Result(false, "the entered name is not a fruit or crop name");
+                    + "\nSource: " + crop.getSource()
+                    + "\nStages: " + crop.getStages().stream().map(Object::toString).collect(Collectors.joining(", "))
+                    + "\nTotal Harvest Time: " + crop.getTotalHarvestTime()
+                    + "\nOne Time: " + crop.isOneTime()
+                    + "\nRegrowth Time: " + crop.getRegrowthTime()
+                    + "\nBase Sell Price: " + crop.getSellPrice()
+                    + "\nIs Edible: " + (crop.getEnergy() > 0)
+                    + "\nBase Energy: " + crop.getEnergy()
+                    + "\nSeason:" + crop.getSeasons()
+                    + "\nCan Become Giant: " + crop.isCanBecomeGiant());
+        } else if (obj instanceof Tree) {
+            Tree tree = (Tree) obj;
+            GameObject fruit = ObjectsRegistry.create(tree.getFruit());
+            return new Result(true, "Name: " + tree.getName()
+                    + "\nSource: " + tree.getSource()
+                    + "\nStages: 7-7-7-7"
+                    + "\nTotal Harvest Time: 28"
+                    + "\nFruit: " + tree.getFruit()
+                    + "\nFruit Harvest Cycle: " + tree.getRegrowthTime()
+                    + "\nFruit Base Sell Price: " + fruit.getSellPrice()
+                    + "\nIs Fruit Edible? " + (fruit.getEnergy() > 0)
+                    + "\nFruit Energy: " + fruit.getEnergy()
+                    + "\nSeason: " + tree.getSeason());
+        } else if (obj instanceof ForagingCrops) {
+            ForagingCrops foragingCrops = (ForagingCrops) obj;
+            return new Result(true, "Name: " + foragingCrops.getName()
+                              + "\nSeason: " + foragingCrops.getSeason()
+                              + "\nBase Sell Price: " + foragingCrops.getSellPrice()
+                              + "\nEnergy: " + foragingCrops.getEnergy());
+        } else if (obj instanceof ForagingTrees) {
+            ForagingTrees foragingTrees = (ForagingTrees) obj;
+            return new Result(true, "Name: " + foragingTrees.getName()
+                              + "\nSeason: " + foragingTrees.getSeason());
+        }else return new Result(false, "the entered name is not a fruit or crop name");
     }
 
     public static Result plant(String seedName, int direction) {
         User user = game.getCurrentPlayer();
-        if (direction > 9 || direction <1) return new Result(false, "You are out of bounds.");
+        if (direction > 9 || direction < 1) return new Result(false, "You are out of bounds.");
         Tile tile = user.getTile(direction);
         if (tile == null) return new Result(false, "Tile not found.");
         if (!tile.getGameObject().getName().equals("empty")) return new Result(false, "the tile is not empty.");
         if (!tile.getGround().equals(Ground.PLOWED_SOIL)) return new Result(false, "you can only plant in plowed soil");
-        ForagingSeed seed = (ForagingSeed) user.getInventory().getGameObject(seedName);
+        Seed seed = (Seed) user.getInventory().getGameObject(seedName);
         if (seed == null) {
-            return new Result(false, "No "+seedName+" found in inventory.");
+            return new Result(false, "No " + seedName + " found in inventory.");
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        user.getInventory().removeFromInventory(seedName,1);
+        user.getInventory().removeFromInventory(seedName, 1);
         String name = seed.getPlantName();
         if (seedName.equals("mixed seeds")) {
-            String[] spring = {"cauliflower","parsnip","potato","blue jazz","tulip"};
-            String[] summer = {"corn","hot pepper","radish","wheat","poppy","sunflower","summer spangle"};
-            String[] fall = {"artichoke","corn","eggplant","pumpkin","sunflower","fairy rose"};
-            name = switch (game.getDateAndTime().getCurrentSeason()){
+            String[] spring = {"cauliflower", "parsnip", "potato", "blue jazz", "tulip"};
+            String[] summer = {"corn", "hot pepper", "radish", "wheat", "poppy", "sunflower", "summer spangle"};
+            String[] fall = {"artichoke", "corn", "eggplant", "pumpkin", "sunflower", "fairy rose"};
+            name = switch (game.getDateAndTime().getCurrentSeason()) {
                 case Season.SPRING -> spring[random.nextInt(0, spring.length)];
                 case Season.SUMMER -> summer[random.nextInt(0, summer.length)];
                 case Season.FALL -> fall[random.nextInt(0, fall.length)];
                 case Season.WINTER -> "powdermelon";
-                default -> throw new IllegalStateException("Unexpected value: " + game.getDateAndTime().getCurrentSeason());
+                default -> throw new IllegalStateException(
+                        "Unexpected value: " + game.getDateAndTime().getCurrentSeason());
             };
         }
         tile.setGameObject(ObjectsRegistry.create(name));
-        game.addToUpdateByDayObjects((Crop)tile.getGameObject());
-        return new Result(true,"You planted "+ tile.getGameObject().getName());
-
+        game.addToUpdateByDayObjects((Plantable) tile.getGameObject());
+        return new Result(true, "You planted " + tile.getGameObject().getName());
     }
 
     public static Result showPlantInfo(int x, int y) {
         Tile tile = game.getGameMap().getTile(x, y);
         if (tile == null) return new Result(false, "Tile not found.");
-        if (!(tile.getGameObject() instanceof Crop)) return new Result(false, "There is no plant in this tile");
-        Crop crop = (Crop) tile.getGameObject();
+        if (!(tile.getGameObject() instanceof Plantable)) return new Result(false, "There is no plant in this tile");
+        Plantable crop = (Plantable) tile.getGameObject();
         StringBuilder plant = new StringBuilder("Current Plant Data:\n");
         plant.append("Name: " + crop.getName());
         plant.append("\nRemaining time to fully grow: " + crop.getRemainingTime());
-        plant.append("\ncurrent stage number: " + crop.getCurrentStage());
+        plant.append("\ncurrent stage number (0 means fully grown): " + crop.getCurrentStage());
         plant.append("\nis watered? " + crop.isWatered());
         plant.append("\nis fertilized? " + crop.isFertilized());
         return new Result(true, plant.toString());
@@ -597,17 +640,49 @@ public class GameMenuController {
 
     public static Result fertilizePlant(String fertilizerName, int direction) {
         User user = game.getCurrentPlayer();
-        if (direction > 9 || direction <1) return new Result(false, "You are out of bounds.");
+        if (direction > 9 || direction < 1) return new Result(false, "You are out of bounds.");
         Tile tile = user.getTile(direction);
         if (tile == null) return new Result(false, "Tile not found.");
-        if (!(tile.getGameObject() instanceof Crop)) return new Result(false, "There is no plant in this tile");
-        Crop crop = (Crop) tile.getGameObject();
-        crop.setFertilized(true);
-        crop.setFertilizerName(fertilizerName);
+        if (!(tile.getGameObject() instanceof Plantable)) return new Result(false, "There is no plant in this tile");
+        if (!user.getInventory().hasItem(fertilizerName, 1))
+            return new Result(false, "you don't have " + fertilizerName + " in your inventory");
+        user.getInventory().removeFromInventory(fertilizerName, 1);
+        Plantable plant = (Plantable) tile.getGameObject();
+        if (fertilizerName.equals("speed-gro")) plant.growStage();
+        plant.setFertilized(true);
+        plant.setFertilizerName(fertilizerName);
+        return new Result(true, "You fertilized " + tile.getGameObject().getName() + " by " + fertilizerName);
     }
 
     public static Result howMuchWaterInBucket() {return null;}
-
+    public static void crowAttack() {
+        for (User user : game.getPlayers()) {
+            Farm farm = user.getFarm();
+            ArrayList<Map.Entry<Integer,Integer>> cropPositions = new ArrayList<>();
+            int numCrops = 0;
+            for (int i = 1; i < farm.getWidth()-1 ; i++) {
+                for (int j = 1; j < farm.getHeight()-1 ; j++) {
+                    if (!(game.getGameMap().getTile(farm.getX()+i, farm.getY()+j).getArea() instanceof Greenhouse)) {
+                        if (game.getGameMap().getTile(farm.getX()+i, farm.getY()+j).getGameObject() instanceof Plantable) {
+                            numCrops++;
+                            cropPositions.add(new AbstractMap.SimpleEntry<>(farm.getX() + i, farm.getY() + j));
+                        }
+                    }
+                }
+            }
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            for (int i = 0; i < numCrops/16; i++) {
+                if (random.nextBoolean() && random.nextBoolean()) {
+                    int j = random.nextInt(0, cropPositions.size());
+                    Map.Entry<Integer,Integer> cropPosition = cropPositions.get(j);
+                    cropPositions.remove(j);
+                    Plantable crop =(Plantable) game.getGameMap().getGameObject(farm.getX() + cropPosition.getKey(), farm.getY() + cropPosition.getValue());
+                    if (crop.getRegrowthTime()!=0) crop.increaseRemainingRegrowthTime();
+                    else game.getGameMap().setGameObject(farm.getX() + cropPosition.getKey(), farm.getY() + cropPosition.getValue(),"empty");
+                }
+            }
+        }
+    }
     public static Result showCraftingRecipes() {return null;}
 
     public static Result craftItem(String itemName) {return null;}

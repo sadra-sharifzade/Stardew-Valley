@@ -2,7 +2,7 @@ package models;
 
 public class GameObject implements Cloneable{
     protected boolean walkable = false;
-
+    protected int x=0,y=0;
     public boolean isWalkable() {return name=="empty";}
 
     protected boolean isCollectable;
@@ -62,4 +62,12 @@ public class GameObject implements Cloneable{
     public int getSellPrice() {return sellPrice;}
 
     public int getEnergy() {return energy;}
+
+    public int getX() {return x;}
+
+    public void setX(int x) {this.x = x;}
+
+    public int getY() {return y;}
+
+    public void setY(int y) {this.y = y;}
 }

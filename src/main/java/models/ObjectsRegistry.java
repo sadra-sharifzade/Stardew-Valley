@@ -35,10 +35,11 @@ public class ObjectsRegistry {
                     case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, representation, name, Season.valueOf(nextLine[6].toUpperCase()));
                     case "foraging minerals" -> new ForagingMinerals(shopPrice,sellPrice,energy,"\u001B[34m"+representation+"\u001B[30m",name);
                     case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6].trim().toUpperCase()));
-                    case "foraging tree" -> new ForagingTrees(shopPrice,sellPrice,energy,representation,name);
+                    case "foraging tree" -> new ForagingTrees(shopPrice,sellPrice,energy,representation,name,nextLine[7]);
+                    case "tree seed" -> new TreeSeed(shopPrice,sellPrice,energy,representation,name,name.replace("sapling","tree"));
                     case "simple" -> new GameObject(shopPrice, sellPrice, energy, representation,name);
                     case "placeable" -> new Placeable(shopPrice, sellPrice, energy, representation,name);
-                    case "tree" -> new Tree(representation,name,Season.valueOf(nextLine[6].toUpperCase()),nextLine[7],Integer.parseInt(nextLine[8]));
+                    case "tree" -> new Tree(representation,name,Season.valueOf(nextLine[6].toUpperCase()),nextLine[7],Integer.parseInt(nextLine[8]),nextLine[9]);
                     default -> null;
                 };
 
