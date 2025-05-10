@@ -8,6 +8,7 @@ import models.tools.Tool;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 public class GameMenuController {
     private static Game game;
@@ -19,7 +20,7 @@ public class GameMenuController {
         }
 
         if (game.getCurrentPlayer().isHasGift()){
-            System.out.println("you have new gift please rate.");
+            System.out.println("you have new gift please rate it.");
             game.getCurrentPlayer().setHasGift(false);
         }
 
@@ -62,6 +63,16 @@ public class GameMenuController {
         playerList.add(App.getCurrentUser());
         App.setCurrentGame(new Game(playerList));
         game = App.getCurrentGame();
+        for (User user:game.getPlayers()){
+            for (User user1: game.getPlayers()) {
+                user1.getFriendshipWithOtherUsers().put(user, 0);
+                user1.getTalkHistory().put(user, "");
+                user1.getReceivedGifts().put(user, new ArrayList<>());
+                user1.getGaveGifts().put(user, new ArrayList<>());
+                user1.getTradesHistory().put(user, new ArrayList<>());
+                user1.getActiveTrades().put(user, new ArrayList<>());
+            }
+        }
         game.setOwner(App.getCurrentUser());
         selectFarm(scanner);
         generateMap();
@@ -898,12 +909,195 @@ public class GameMenuController {
     public static Result askForMarriage(String username, String ringName) {return null;}
     public static Result respondToMarriageRequest(String username, String acceptance) {return null;}
 
-    public static Result startTrade() {return null;}
-    public static Result trade(String username,String type,String itemName,int amount,int price) {return null;}
-    public static Result trade(String username,String type,String itemName,int amount,String targetItemName,int targetItemAmount) {return null;}
-    public static Result showTradeList() {return null;}
-    public static Result respondToTradeRequest(int id, String acceptance) {return null;}
-    public static Result showTradeHistory() {return null;}
+    public static Result startTrade() {
+        List<User> players = game.getPlayers();
+        User currentPlayer = game.getCurrentPlayer();
+
+        if (players == null || players.size() <= 1) {
+            return new Result(false, "No other players available for trade.");
+        }
+
+        StringBuilder sb = new StringBuilder("Available players for trade:\n");
+
+        for (User user : players) {
+            if (!user.equals(currentPlayer)) {
+                sb.append("- ").append(user.getUsername()).append("\n");
+            }
+        }
+
+        return new Result(true, sb.toString().trim());
+    }
+
+
+    public static Result trade(String username, String type, String itemName, int amount, int price) {
+        User currentUser = game.getCurrentPlayer();
+        User targetUser = game.getUserByUsername(username);
+
+        if (currentUser == null || targetUser == null) return new Result(false, "Invalid user.");
+
+        if (amount <= 0 || price <= 0) return new Result(false, "Invalid amount or price.");
+
+        GameObject item = currentUser.getInventory().getGameObject(itemName);
+        if (item == null || !currentUser.getInventory().hasItem(itemName, amount)) {
+            return new Result(false, "You don't have enough of the item.");
+        }
+
+        boolean isOffer = type.equals("offer");
+
+        Trade trade = new Trade(
+                isOffer,
+                currentUser,
+                targetUser,
+                item,
+                amount,
+                price,
+                null,
+                null
+        );
+
+        currentUser.getTradesHistory().computeIfAbsent(targetUser, k -> new ArrayList<>()).add(trade);
+        targetUser.getActiveTrades().computeIfAbsent(currentUser, k -> new ArrayList<>()).add(trade);
+        targetUser.setHasTrade(true);
+
+        return new Result(true, "Trade sent to " + targetUser.getUsername());
+    }
+
+    public static Result trade(String username, String type, String itemName, int amount, String targetItemName, int targetItemAmount) {
+        User currentUser = game.getCurrentPlayer();
+        User targetUser = game.getUserByUsername(username);
+
+        if (currentUser == null || targetUser == null) return new Result(false, "Invalid user.");
+
+        if (amount <= 0 || targetItemAmount <= 0) return new Result(false, "Invalid item amounts.");
+
+        GameObject item = currentUser.getInventory().getGameObject(itemName);
+        GameObject targetItem = targetUser.getInventory().getGameObject(targetItemName);
+
+        if (item == null || targetItem == null || !currentUser.getInventory().hasItem(itemName, amount)) {
+            return new Result(false, "You don't have the item or amount.");
+        }
+
+        if (item.equals(targetItem)) return new Result(false, "Cannot trade item for itself.");
+
+        boolean isOffer = type.equals("offer");
+
+        Trade trade = new Trade(
+                isOffer,
+                currentUser,
+                targetUser,
+                item,
+                amount,
+                null,
+                targetItem,
+                targetItemAmount
+        );
+
+        currentUser.getTradesHistory().computeIfAbsent(targetUser, k -> new ArrayList<>()).add(trade);
+        targetUser.getActiveTrades().computeIfAbsent(currentUser, k -> new ArrayList<>()).add(trade);
+        targetUser.setHasTrade(true);
+
+        return new Result(true, "Trade sent to " + targetUser.getUsername());
+    }
+    public static Result showTradeList() {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) return new Result(false, "No user is currently logged in.");
+
+        StringBuilder sb = new StringBuilder("Trade Requests:\n");
+        HashMap<User, ArrayList<Trade>> incomingTrades = currentUser.getActiveTrades();
+
+        for (Map.Entry<User, ArrayList<Trade>> entry : incomingTrades.entrySet()) {
+            for (Trade t : entry.getValue()) {
+                if (t.getStatus().equals("pending")) {
+                    sb.append(t.toString()).append("\n");
+                }
+            }
+        }
+
+        return new Result(true, sb.toString());
+    }
+    public static Result respondToTradeRequest(int id, String response) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) return new Result(false, "No user is currently logged in.");
+
+        for (Map.Entry<User, ArrayList<Trade>> entry : currentUser.getActiveTrades().entrySet()) {
+            for (Trade trade : entry.getValue()) {
+                if (trade.getId() == id && trade.getStatus().equals("pending")) {
+                    if (response.equals("accept")) {
+                        boolean success = completeTrade(currentUser, entry.getKey(), trade);
+                        if (success) {
+                            trade.accept();
+                            increaseFriendship(currentUser, entry.getKey());
+                            return new Result(true, "Trade accepted.");
+                        } else {
+                            return new Result(false, "Not enough items/money to complete trade.");
+                        }
+                    } else if (response.equals("reject")) {
+                        trade.reject();
+                        decreaseFriendship(currentUser, entry.getKey());
+                        return new Result(true, "Trade rejected.");
+                    }
+                }
+            }
+        }
+
+        return new Result(false, "Trade ID not found.");
+    }
+
+    private static boolean completeTrade(User receiver, User sender, Trade trade) {
+        if (trade.isMoneyTrade()) {
+            // Item for money
+            if (receiver.getMoney() < trade.getPrice()) return false;
+            if (!sender.getInventory().hasItem(trade.getItem().getName(), trade.getAmount())) return false;
+
+            sender.getInventory().removeFromInventory(trade.getItem().getName(), trade.getAmount());
+            receiver.getInventory().addToInventory(trade.getItem().getName(), trade.getAmount());
+
+            receiver.setMoney(receiver.getMoney() - trade.getPrice());
+            sender.setMoney(sender.getMoney() + trade.getPrice());
+
+            return true;
+        } else if (trade.isItemToItemTrade()) {
+            // Item-for-item
+            if (!receiver.getInventory().hasItem(trade.getTargetItem().getName(), trade.getTargetAmount())) return false;
+            if (!sender.getInventory().hasItem(trade.getItem().getName(), trade.getAmount())) return false;
+
+            sender.getInventory().removeFromInventory(trade.getItem().getName(), trade.getAmount());
+            receiver.getInventory().addToInventory(trade.getItem().getName(), trade.getAmount());
+
+            receiver.getInventory().removeFromInventory(trade.getTargetItem().getName(), trade.getTargetAmount());
+            sender.getInventory().addToInventory(trade.getTargetItem().getName(), trade.getTargetAmount());
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void increaseFriendship(User a, User b) {
+        a.getFriendshipWithOtherUsers().merge(b, 5, Integer::sum);
+        b.getFriendshipWithOtherUsers().merge(a, 5, Integer::sum);
+    }
+
+    private static void decreaseFriendship(User a, User b) {
+        a.getFriendshipWithOtherUsers().merge(b, -3, Integer::sum);
+        b.getFriendshipWithOtherUsers().merge(a, -3, Integer::sum);
+    }
+
+
+    public static Result showTradeHistory() {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) return new Result(false, "No user is currently logged in.");
+
+        StringBuilder sb = new StringBuilder("Your trade history:\n");
+
+        for (Map.Entry<User, ArrayList<Trade>> entry : currentUser.getTradesHistory().entrySet()) {
+            for (Trade trade : entry.getValue()) {
+                sb.append(trade.toString()).append("\n");
+            }
+        }
+
+        return new Result(true, sb.toString());
+    }
 
 
     public static Result meetNPC(String npcName) {return null;}

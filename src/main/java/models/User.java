@@ -41,6 +41,7 @@ public class User {
     private int money;
     private boolean hasMessage;
     private boolean hasGift;
+    private boolean hasTrade;
     private HashMap<User,Integer> friendshipWithOtherUsers = new HashMap<>();
     private HashMap<User,String> talkHistory= new HashMap<>();
     private HashMap<User, ArrayList<Gift>> receivedGifts= new HashMap<>();
@@ -73,14 +74,7 @@ public class User {
         this.email = email;
         this.isMale = isMale;
         this.questions = questions;
-        for (User user:App.getCurrentGame().getPlayers()){
-            friendshipWithOtherUsers.put(user,0);
-            talkHistory.put(user,"");
-            receivedGifts.put(user,new ArrayList<>());
-            gaveGifts.put(user,new ArrayList<>());
-            tradesHistory.put(user,new ArrayList<>());
-            activeTrades.put(user,new ArrayList<>());
-        }
+
     }
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
@@ -284,5 +278,13 @@ public class User {
 
     public void setHasGift(boolean hasGift) {
         this.hasGift = hasGift;
+    }
+
+    public boolean isHasTrade() {
+        return hasTrade;
+    }
+
+    public void setHasTrade(boolean hasTrade) {
+        this.hasTrade = hasTrade;
     }
 }
