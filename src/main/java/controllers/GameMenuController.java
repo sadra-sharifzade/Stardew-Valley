@@ -24,6 +24,11 @@ public class GameMenuController {
             game.getCurrentPlayer().setHasGift(false);
         }
 
+        if (game.getCurrentPlayer().isHasTrade()){
+            System.out.println("you have new trade request please response it.");
+            game.getCurrentPlayer().setHasTrade(false);
+        }
+
         if (game.isGameDeletion()){
             if (game.getCurrentPlayer().isAgreedToDelete()){
                 App.setIsGameStarted(false);
@@ -525,7 +530,6 @@ public class GameMenuController {
         return new Result(true, toolList.toString().trim());
     }
 
-    //TODO needs GameObject and forging
     public static Result upgradeTool(String toolName) {
         if (toolName.equals("scythe") || toolName.equals("milk pail") || toolName.equals("shear") || toolName.contains("rod")) {
             return new Result(false, "This tool is not upgradable!");
