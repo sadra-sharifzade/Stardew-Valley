@@ -5,8 +5,8 @@ import models.buildings.Farm;
 import models.livingThing.Animal;
 import models.livingThing.NPC;
 import models.tools.Inventory;
-import java.util.ArrayList;
-import java.util.HashMap;
+
+import java.util.*;
 
 public class User {
     private String username;
@@ -42,6 +42,8 @@ public class User {
     private boolean hasMessage;
     private boolean hasGift;
     private boolean hasTrade;
+    private boolean hasMarriageRequest;
+    private boolean hasFlower;
     private HashMap<User,Integer> friendshipWithOtherUsers = new HashMap<>();
     private HashMap<User,String> talkHistory= new HashMap<>();
     private HashMap<User, ArrayList<Gift>> receivedGifts= new HashMap<>();
@@ -49,7 +51,10 @@ public class User {
     private boolean isAskedForMarriage;
     private HashMap<User,ArrayList<Trade>> tradesHistory= new HashMap<>();
     private HashMap<User,ArrayList<Trade>> activeTrades= new HashMap<>();
-
+    private User spouse;
+    private Map<User, String> pendingMarriageRequests = new HashMap<>();
+    private long halfEnergyUntil = 0;
+    private Set<User> sentFlowers = new HashSet<>();
 
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
@@ -286,5 +291,48 @@ public class User {
 
     public void setHasTrade(boolean hasTrade) {
         this.hasTrade = hasTrade;
+    }
+
+    public void setSpouse(User spouse) { this.spouse = spouse; }
+    public User getSpouse() { return spouse; }
+
+    public void setPendingMarriageRequest(User sender, String ringName) {
+        pendingMarriageRequests.put(sender, ringName);
+    }
+
+    public String getPendingMarriageRequest(User sender) {
+        return pendingMarriageRequests.get(sender);
+    }
+
+    public void clearMarriageRequest(User sender) {
+        pendingMarriageRequests.remove(sender);
+    }
+
+    public void setHalfEnergyUntil(long timestamp) {
+        this.halfEnergyUntil = timestamp;
+    }
+
+    public boolean isHalfEnergyActive() {
+        return System.currentTimeMillis() < halfEnergyUntil;
+    }
+
+    public boolean isHasMarriageRequest() {
+        return hasMarriageRequest;
+    }
+
+    public void setHasMarriageRequest(boolean hasMarriageRequest) {
+        this.hasMarriageRequest = hasMarriageRequest;
+    }
+
+    public Set<User> getSentFlowers() {
+        return sentFlowers;
+    }
+
+    public boolean isHasFlower() {
+        return hasFlower;
+    }
+
+    public void setHasFlower(boolean hasFlower) {
+        this.hasFlower = hasFlower;
     }
 }

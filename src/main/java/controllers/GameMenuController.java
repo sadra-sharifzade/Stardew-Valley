@@ -29,6 +29,16 @@ public class GameMenuController {
             game.getCurrentPlayer().setHasTrade(false);
         }
 
+        if (game.getCurrentPlayer().isHasMarriageRequest()){
+            System.out.println("you have marriage request.");
+            game.getCurrentPlayer().setHasMarriageRequest(false);
+        }
+
+        if (game.getCurrentPlayer().isHasFlower()){
+            System.out.println("you have new flower.");
+            game.getCurrentPlayer().setHasFlower(false);
+        }
+
         if (game.isGameDeletion()){
             if (game.getCurrentPlayer().isAgreedToDelete()){
                 App.setIsGameStarted(false);
@@ -909,9 +919,143 @@ public class GameMenuController {
 
         return new Result(true,"You hugged " + targetUser.getUsername() + " and friendship increased by 60 XP for both.");
     }
-    public static Result buyFlower(String username) {return null;}
-    public static Result askForMarriage(String username, String ringName) {return null;}
-    public static Result respondToMarriageRequest(String username, String acceptance) {return null;}
+
+
+    public static Result buyFlower(String username) {
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser == null) {
+            return new Result(false, "No user is currently logged in.");
+        }
+
+        User targetUser = game.getUserByUsername(username);
+        if (targetUser == null) {
+            return new Result(false, "User not found.");
+        }
+
+        if (!currentUser.isNearby(targetUser)) {
+            return new Result(false, "You must be near the user to send a flower.");
+        }
+
+        if (!currentUser.getInventory().hasItem("flower", 1)) {
+            return new Result(false, "You don't have a flower to send.");
+        }
+
+        if (!targetUser.getInventory().addToInventory("flower", 1)) {
+            return new Result(false, "Target user's inventory is full.");
+        }
+
+        currentUser.getInventory().removeFromInventory("flower", 1);
+        currentUser.setHasFlower(true);
+
+        currentUser.getSentFlowers().add(targetUser);
+
+        int currentXP = currentUser.getFriendshipWithOtherUsers().getOrDefault(targetUser, 0);
+        int targetXP = targetUser.getFriendshipWithOtherUsers().getOrDefault(currentUser, 0);
+
+        if (getLevelByXp(currentXP) == 2 && getLevelByXp(targetXP) == 2) {
+            if (targetUser.getSentFlowers().contains(currentUser)) {
+                currentUser.getFriendshipWithOtherUsers().put(targetUser, 600);
+                targetUser.getFriendshipWithOtherUsers().put(currentUser, 600);
+                return new Result(true, "You and " + targetUser.getUsername() + " exchanged flowers! Friendship upgraded to level 3.");
+            }
+        }
+
+        return new Result(true, "Flower sent to " + targetUser.getUsername() + ".");
+    }
+
+
+    public static Result askForMarriage(String username, String ringName) {
+        User sender = game.getCurrentPlayer();
+        User receiver = game.getUserByUsername(username);
+
+        if (receiver == null) {
+            return new Result(false, "Target user not found.");
+        }
+
+        if (sender.equals(receiver)) {
+            return new Result(false, "You cannot marry yourself.");
+        }
+
+        int friendshipLevel = getLevelByXp(sender.getFriendshipWithOtherUsers().getOrDefault(receiver, 0));
+        if (friendshipLevel < 3) {
+            return new Result(false, "You must reach friendship level 3 to propose marriage.");
+        }
+
+        if (!sender.isNearby(receiver)) {
+            return new Result(false, "You must be near the user to propose marriage.");
+        }
+
+        if (sender.isMale() == receiver.isMale()) {
+            return new Result(false, "Marriage is only allowed between players of opposite genders.");
+        }
+
+        if (!sender.getInventory().hasItem(ringName, 1)) {
+            return new Result(false, "You do not own the required ring.");
+        }
+
+        if (sender.getSpouse() != null || receiver.getSpouse() != null) {
+            return new Result(false, "One of the users is already married.");
+        }
+
+        receiver.setHasMarriageRequest(true);
+        receiver.setPendingMarriageRequest(sender, ringName);
+
+        return new Result(true, "Marriage request sent to " + receiver.getUsername() + ".");
+    }
+    public static Result respondToMarriageRequest(String username, String acceptance) {
+        User receiver = game.getCurrentPlayer();
+        User sender = game.getUserByUsername(username);
+
+        if (sender == null) {
+            return new Result(false, "Sender user not found.");
+        }
+
+        String ringName = receiver.getPendingMarriageRequest(sender);
+        if (ringName == null) {
+            return new Result(false, "No pending marriage request from this user.");
+        }
+
+        if (acceptance.equalsIgnoreCase("–accept") || acceptance.equalsIgnoreCase("--accept")) {
+            // Remove ring from sender
+            if (!sender.getInventory().hasItem(ringName, 1)) {
+                return new Result(false, "Sender no longer has the ring.");
+            }
+
+            sender.getInventory().removeFromInventory(ringName, 1);
+
+            receiver.getInventory().addToInventory(ringName, 1);
+
+            sender.setSpouse(receiver);
+            receiver.setSpouse(sender);
+
+            sender.getFriendshipWithOtherUsers().put(receiver, 1000);
+            receiver.getFriendshipWithOtherUsers().put(sender, 1000);
+
+            int totalCoins = sender.getMoney() + receiver.getMoney();
+            sender.setMoney(totalCoins);
+            receiver.setMoney(totalCoins);
+
+            // Merge lands (assuming both have List<Land> or similar)
+            //TODO
+
+            // Clean up
+            receiver.clearMarriageRequest(sender);
+
+            return new Result(true, "You are now married to " + sender.getUsername() + "!");
+        } else if (acceptance.equalsIgnoreCase("–reject") || acceptance.equalsIgnoreCase("--reject")) {
+
+            sender.getFriendshipWithOtherUsers().put(receiver, 0);
+            receiver.getFriendshipWithOtherUsers().put(sender, 0);
+
+            //todo half energy for 7 days
+
+            receiver.clearMarriageRequest(sender);
+
+            return new Result(true, "You rejected the marriage request. Friendship level reset.");
+        }
+
+        return new Result(false, "Invalid response. Use –accept or –reject.");
+    }
 
     public static Result startTrade() {
         List<User> players = game.getPlayers();
