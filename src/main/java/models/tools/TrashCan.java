@@ -35,7 +35,7 @@ public class TrashCan extends Tool {
         }
 
         user.setMoney(user.getMoney() - cost);
-        user.getInventory().removeItemFromInventory(oreName, 5);
+        user.getInventory().removeFromInventory(oreName, 5);
         toolLevel = toolLevel.next();
         updateRefundRate();
         user.setUpgradedToolToday(true);

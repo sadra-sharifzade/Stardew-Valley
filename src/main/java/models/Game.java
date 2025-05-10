@@ -77,6 +77,15 @@ public class Game {
 
     public ArrayList<NPC> getNPCs() {return NPCs;}
 
+    public User getUserByUsername(String username) {
+        for (User player : players){
+            if (player.getUsername().equals(username)){
+                return player;
+            }
+        }
+        return null;
+    }
+
     public void addToUpdateByTimeObjects(Updatable updatable) {updateByTimeObjects.add(updatable);}
     public void addToUpdateByDayObjects(Updatable updatable) {updateByDayObjects.add(updatable);}
 
