@@ -105,7 +105,6 @@ public class ObjectsRegistry {
         registry.put("scythe",new Scythe());
         registry.put("shear",new Shear());
         registry.put("training rod",new TrainingRod());
-        registry.put("trash can",new TrashCan());
         registry.put("watering can",new WateringCan());
 
         //empty

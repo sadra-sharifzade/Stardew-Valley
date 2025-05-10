@@ -60,10 +60,6 @@ public class Tree extends GameObject implements Plantable {
 
     public Season getSeason() {return season;}
 
-    public int getGrowTime() {return growTime;}
-
-    public int getNumberOfStages() {return numberOfStages;}
-
     public String getFruit() {return fruit;}
 
     public int getRegrowthTime() {return regrowthTime;}

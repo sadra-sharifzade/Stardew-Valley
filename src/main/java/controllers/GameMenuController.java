@@ -9,6 +9,7 @@ import models.tools.Tool;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 public class GameMenuController {
     private static Game game;
@@ -547,7 +548,33 @@ public class GameMenuController {
         return new Result(true,"You have " + daraiy.size() + " in inventory!");
     }
 
-    public static Result deleteFromInventory(String itemName,int number) {return null;}
+    public static Result deleteFromInventory(String itemName,int number) {
+        User user = game.getCurrentPlayer();
+        if (user == null) {
+            return new Result(false,"no user logged in!");
+        }
+
+        Inventory inventory = user.getInventory();
+        if (inventory == null) {
+            return new Result(false,"no inventory!");
+        }
+
+        GameObject object = inventory.getGameObject(itemName);
+        if (object == null) {
+            return new Result(false,"this object doesn't exist in your inventory!");
+        }
+
+        if (!inventory.hasItem(itemName,number)){
+            return new Result(false , "you don't have this amount of objec!t");
+        }
+
+        int moneyGetBack = (int) (object.getSellPrice() * number * user.getTrashCan().getRefundRate());
+
+        user.setMoney(user.getMoney() + moneyGetBack);
+        inventory.removeFromInventory(itemName, number);
+
+        return new Result(true , "item removed from inventory and get back " +moneyGetBack+" money.");
+    }
 
     public static Result equipTool(String toolName) {
         User user = game.getCurrentPlayer();
@@ -610,6 +637,10 @@ public class GameMenuController {
 
         User user = game.getCurrentPlayer();
         GameObject gameObject = user.getInventory().getGameObject(toolName);
+
+        if (toolName.equals("trash can")){
+            return user.getTrashCan().upgrade(user);
+        }
 
         if (gameObject == null) {
             return new Result(false, "You don't have this tool!");

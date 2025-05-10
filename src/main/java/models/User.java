@@ -4,6 +4,7 @@ import models.buildings.Building;
 import models.buildings.Farm;
 import models.livingThing.Animal;
 import models.livingThing.NPC;
+import models.tools.TrashCan;
 import models.tools.Inventory;
 
 import java.util.*;
@@ -29,6 +30,7 @@ public class User {
     private int y;
     private Farm farm;
     private Inventory inventory = new Inventory();
+    private TrashCan trashCan = new TrashCan();
 
     private int farmExperience;
     private int mineExperience;
@@ -333,5 +335,13 @@ public class User {
 
     public void setHasFlower(boolean hasFlower) {
         this.hasFlower = hasFlower;
+    }
+
+    public TrashCan getTrashCan() {
+        return trashCan;
+    }
+
+    public void setTrashCan(TrashCan trashCan) {
+        this.trashCan = trashCan;
     }
 }
