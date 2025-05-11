@@ -43,8 +43,8 @@ public class GameMenuController {
             game.getCurrentPlayer().setHasFlower(false);
         }
 
-        if (game.isGameDeletion()){
-            if (game.getCurrentPlayer().isAgreedToDelete()){
+        if (game.isGameDeletion()) {
+            if (game.getCurrentPlayer().isAgreedToDelete()) {
                 App.setIsGameStarted(false);
                 App.setCurrentGame(null);
                 game = null;
@@ -294,19 +294,19 @@ public class GameMenuController {
         return new Result(true, "It's " + game.getDateAndTime().getTime() + ":00.");
     }
 
-    public static Result showDate(){
-        return new Result(true,"It's " + game.getDateAndTime().getDay() +
+    public static Result showDate() {
+        return new Result(true, "It's " + game.getDateAndTime().getDay() +
                 " of " + game.getDateAndTime().getCurrentSeason());
     }
 
-    public static Result showDateTime(){
-        return new Result(true,"It's " + game.getDateAndTime().getTime() + ":00" +
+    public static Result showDateTime() {
+        return new Result(true, "It's " + game.getDateAndTime().getTime() + ":00" +
                 " on " + game.getDateAndTime().getDay() +
                 " of " + game.getDateAndTime().getCurrentSeason());
     }
 
-    public static Result showDayOfTheWeek(){
-        return new Result(true,"It's " + game.getDateAndTime().getDayOfWeek());
+    public static Result showDayOfTheWeek() {
+        return new Result(true, "It's " + game.getDateAndTime().getDayOfWeek());
     }
 
     public static Result cheatAdvanceTime(int hours) {
@@ -376,26 +376,24 @@ public class GameMenuController {
         if (energy < stepsNeeded / 20) {
             System.out.println("Not enough energy to reach the destination.Wanna go?(yes / no)");
             String answer = scanner.nextLine();
-            if(answer.equals("yes")) {
+            if (answer.equals("yes")) {
                 user.setEnergy(0);
                 user.setIsPassedOut(true);
                 return new Result(false, "passed out!");
-            }
-            else if(answer.equals("no")) {
+            } else if (answer.equals("no")) {
                 return new Result(false, "You will stay here.");
             }
         }
 
-        System.out.println("You need " + stepsNeeded / 20 +" energy.Wanna go?(yes / no)");
+        System.out.println("You need " + stepsNeeded / 20 + " energy.Wanna go?(yes / no)");
         String answer = scanner.nextLine();
-        if(answer.equals("yes")) {
+        if (answer.equals("yes")) {
             user.setX(x);
             user.setY(y);
-            user.setEnergy(energy - stepsNeeded / 20);
+            user.increaseEnergy(- stepsNeeded / 20);
 
             return new Result(true, "Successfully walked to destination.");
-        }
-        else if(answer.equals("no")) {
+        } else if (answer.equals("no")) {
             return new Result(false, "You will stay here.");
         }
 
@@ -548,11 +546,16 @@ public class GameMenuController {
     }
 
     public static Result showInventory() {
-        HashMap<GameObject, Integer> daraiy = App.getCurrentUser().getInventory().getDaraiy();
+        HashMap<GameObject, Integer> daraiy = game.getCurrentPlayer().getInventory().getDaraiy();
+        StringBuilder inventoryList = new StringBuilder();
         for (Map.Entry<GameObject, Integer> entry : daraiy.entrySet()) {
-            System.out.println(entry.getKey().getName() + " : " + entry.getValue());
+            inventoryList.append(entry.getKey().getName() + " : " + entry.getValue()).append("\n");
         }
-        return new Result(true,"You have " + daraiy.size() + " in inventory!");
+        return new Result(true, inventoryList.toString() + "You have " + daraiy.size() + " in inventory!");
+    }
+
+    public static Result deleteFromInventory(String itemName, int number) {
+        return null;
     }
 
     public static Result deleteFromInventory(String itemName,int number) {return null;}
@@ -788,15 +791,118 @@ public class GameMenuController {
             }
         }
     }
-    public static Result showCraftingRecipes() {return null;}
-    public static Result craftItem(String itemName) {return null;}
-    public static Result placeItemOnTheGround(String itemName, int direction) {return null;}
-    public static Result cheatAddItem(String itemName, int count) {return null;}
-    public static Result putToRefrigerator(String itemName) {return null;}
-    public static Result pickFromRefrigerator(String itemName) {return null;}
-    public static Result showCookingRecipes() {return null;}
-    public static Result prepareFoodRecipe(String recipeName) {return null;}
-    public static Result eat(String foodName) {return null;}
+    public static Result showCraftingRecipes() {
+        StringBuilder recipeList = new StringBuilder();
+        for (Recipe recipe : game.getCurrentPlayer().getGainedCraftingRecipes()) {
+            recipeList.append(recipe.name()).append("\n");
+        }
+        return new Result(true, recipeList.toString().trim());
+    }
+
+    public static Result craftItem(String itemName) {
+        if (game.getCurrentPlayer().getInventory().getDaraiy().size() >= game.getCurrentPlayer().getInventory().getType().getSize()) {
+            return new Result(false, "You have no space in your inventory!");
+        }
+
+        for (Recipe recipe : game.getCurrentPlayer().getGainedCraftingRecipes()) {
+            if (recipe.getResult().equals(itemName)){
+                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
+                    String ingredientName = ingredient.getKey();
+                    int requiredQuantity = ingredient.getValue();
+                    if (!game.getCurrentPlayer().getInventory().hasItem(ingredientName, requiredQuantity)) {
+                        return new Result(false, "You don't have enough " + ingredientName + "!");
+                    }
+                }
+                int energy = game.getCurrentPlayer().getEnergy();
+                if(energy < 2){
+                    return new Result(false, "Not enough energy!");
+                }
+                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
+                    String ingredientName = ingredient.getKey();
+                    int requiredQuantity = ingredient.getValue();
+                    game.getCurrentPlayer().getInventory().removeFromInventory(ingredientName, requiredQuantity);
+                }
+
+                game.getCurrentPlayer().getInventory().addToInventory(recipe.getResult(), 1);
+                game.getCurrentPlayer().increaseEnergy(- 2);
+                return new Result(true, "You successfully crafted " + recipe.getResult() + "!");
+            }
+        }
+
+        return new Result(false, "You don't have the recipe for " + itemName + "!");
+    }
+
+
+    public static Result placeItemOnTheGround(String itemName, int direction) {
+        return null;
+    }
+
+    public static Result cheatAddItem(String itemName, int count) {
+        if (game.getCurrentPlayer().getInventory().addToInventory(itemName, count)) {
+            return new Result(true, "You successfully cheat added " + itemName + "!");
+        }
+        return new Result(false, "You don't enough space in your inventory!");
+    }
+
+    public static Result putToRefrigerator(String itemName) {
+        return null;
+    }
+
+    public static Result pickFromRefrigerator(String itemName) {
+        return null;
+    }
+
+    public static Result showCookingRecipes() {
+        StringBuilder recipeList = new StringBuilder();
+        for (Recipe recipe : game.getCurrentPlayer().getGainedCookingRecipes()) {
+            recipeList.append(recipe.name()).append("\n");
+        }
+        return new Result(true, recipeList.toString().trim());
+    }
+
+    public static Result prepareFoodRecipe(String recipeName) {
+        if (game.getCurrentPlayer().getInventory().getDaraiy().size() >= game.getCurrentPlayer().getInventory().getType().getSize()) {
+            return new Result(false, "You have no space in your inventory!");
+        }
+        for (Recipe recipe : game.getCurrentPlayer().getGainedCookingRecipes()) {
+
+            if (recipe.getResult().equals(recipeName)) {
+                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
+                    String ingredientName = ingredient.getKey();
+                    int requiredQuantity = ingredient.getValue();
+                    if (!game.getCurrentPlayer().getInventory().hasItem(ingredientName, requiredQuantity)) {
+                        return new Result(false, "You don't have enough " + ingredientName + "!");
+                    }
+                }
+                int energy = game.getCurrentPlayer().getEnergy();
+                if(energy < 3){
+                    return new Result(false, "Not enough energy!");
+                }
+                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
+                    String ingredientName = ingredient.getKey();
+                    int requiredQuantity = ingredient.getValue();
+                    game.getCurrentPlayer().getInventory().removeFromInventory(ingredientName, requiredQuantity);
+                }
+                game.getCurrentPlayer().getInventory().addToInventory(recipe.getResult(), 1);
+                game.getCurrentPlayer().increaseEnergy(- 3);
+                return new Result(true, "You successfully prepared " + recipe.getResult() + "!");
+            }
+        }
+        return new Result(true, "You Don't have " + recipeName + "!");
+    }
+
+    public static Result eat(String foodName) {
+        if(game.getCurrentPlayer().getInventory().hasItem(foodName, 1)) {
+            game.getCurrentPlayer().getInventory().removeFromInventory(foodName, 1);
+            int energy = ObjectsRegistry.create(foodName).getEnergy();
+            if(energy == 0) {
+                return new Result(false, "That's not a food!");
+            }
+            game.getCurrentPlayer().increaseEnergy(energy);
+            return new Result(true, "You ate " + foodName + "!");
+        }
+        return new Result(false, "You don't have " + foodName + "!");
+    }
     public static Result buildBuilding(String buildingName,int x, int y) {return null;}
     public static Result buyAnimal(String animalName,String givenName){return null;}
     public static Result petAnimal(String name) {return null;}

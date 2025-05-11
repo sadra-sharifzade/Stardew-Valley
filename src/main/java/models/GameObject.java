@@ -13,6 +13,11 @@ public class GameObject implements Cloneable{
     protected int sellPrice;
     protected int amount;
     protected int energy;
+
+    public int getEnergy() {
+        return energy;
+    }
+
     protected String representation = "";
     protected String name;
 

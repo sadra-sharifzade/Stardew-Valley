@@ -60,6 +60,17 @@ public class User {
     private HashMap<NPC,Boolean> npcGiveGift = new HashMap<>();
     private ArrayList<String> activeQuests = new ArrayList<>();
 
+    private ArrayList<Recipe> gainedCraftingRecipes;
+    private ArrayList<Recipe> gainedCookingRecipes;
+
+    public ArrayList<Recipe> getGainedCraftingRecipes() {
+        return gainedCraftingRecipes;
+    }
+
+    public ArrayList<Recipe> getGainedCookingRecipes() {
+        return gainedCookingRecipes;
+    }
+
     private boolean isPassedOut;
 
     public void setIsPassedOut(boolean passedOut) {
@@ -86,6 +97,11 @@ public class User {
             activeQuests.add(npc.getName().toLowerCase()+" first quest");
             npcGiveGift.put(npc,false);
         }
+        this.gainedCookingRecipes = new ArrayList<>();
+        this.gainedCraftingRecipes = new ArrayList<>();
+        gainedCraftingRecipes.add(Recipe.MAYONNAISE_MACHINE);
+        gainedCraftingRecipes.add(Recipe.SCARECROW);
+        gainedCraftingRecipes.add(Recipe.FURNACE);
     }
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
@@ -122,8 +138,6 @@ public class User {
     public void setCurrentItem(GameObject currentItem) {
         this.currentItem = currentItem;
     }
-
-    public ArrayList<Recipe> getCraftingRecipes() {return craftingRecipes;}
 
     public HashMap<Animal, Integer> getAnimalFriendships() {return animalFriendships;}
 
@@ -336,23 +350,4 @@ public class User {
         return System.currentTimeMillis() < halfEnergyUntil;
     }
 
-    public boolean isHasMarriageRequest() {
-        return hasMarriageRequest;
-    }
-
-    public void setHasMarriageRequest(boolean hasMarriageRequest) {
-        this.hasMarriageRequest = hasMarriageRequest;
-    }
-
-    public Set<User> getSentFlowers() {
-        return sentFlowers;
-    }
-
-    public boolean isHasFlower() {
-        return hasFlower;
-    }
-
-    public void setHasFlower(boolean hasFlower) {
-        this.hasFlower = hasFlower;
-    }
 }
