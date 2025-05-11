@@ -5,6 +5,7 @@ import models.buildings.*;
 import models.enums.Season;
 import models.livingThing.NPC;
 import models.naturalResources.*;
+import models.tools.FishingPole;
 import models.tools.Inventory;
 import models.tools.Tool;
 import models.tools.WateringCan;
@@ -555,7 +556,33 @@ public class GameMenuController {
     }
 
 
-    public static Result deleteFromInventory(String itemName,int number) {return null;}
+    public static Result deleteFromInventory(String itemName,int number) {
+        User user = game.getCurrentPlayer();
+        if (user == null) {
+            return new Result(false,"no user logged in!");
+        }
+
+        Inventory inventory = user.getInventory();
+        if (inventory == null) {
+            return new Result(false,"no inventory!");
+        }
+
+        GameObject object = inventory.getGameObject(itemName);
+        if (object == null) {
+            return new Result(false,"this object doesn't exist in your inventory!");
+        }
+
+        if (!inventory.hasItem(itemName,number)){
+            return new Result(false , "you don't have this amount of objec!t");
+        }
+
+        int moneyGetBack = (int) (object.getSellPrice() * number * user.getTrashCan().getRefundRate());
+
+        user.setMoney(user.getMoney() + moneyGetBack);
+        inventory.removeFromInventory(itemName, number);
+
+        return new Result(true , "item removed from inventory and get back " +moneyGetBack+" money.");
+    }
 
     public static Result equipTool(String toolName) {
         User user = game.getCurrentPlayer();
@@ -618,6 +645,10 @@ public class GameMenuController {
 
         User user = game.getCurrentPlayer();
         GameObject gameObject = user.getInventory().getGameObject(toolName);
+
+        if (toolName.equals("trash can")){
+            return user.getTrashCan().upgrade(user);
+        }
 
         if (gameObject == null) {
             return new Result(false, "You don't have this tool!");
@@ -910,7 +941,41 @@ public class GameMenuController {
     public static Result showRemainingAnimalProducts(){return null;}
     public static Result collectAnimalProducts(String animalName) {return null;}
     public static Result sellAnimal(String animalName) {return null;}
-    public static Result startFishing(String fishingPole) {return null;}
+
+
+    public static Result startFishing(String fishingPole) {
+        User user = game.getCurrentPlayer();
+        Inventory inventory = user.getInventory();
+        GameObject object = inventory.getGameObject(fishingPole);
+
+        if (object == null) {
+            return new Result(false , "no such item!");
+        }
+
+        if (!(object instanceof FishingPole)){
+            return new Result(false , "this item isn't fishing pole!");
+        }
+
+        FishingPole pole = (FishingPole) object;
+
+        user.increaseEnergy(-pole.getEnergy(user));
+
+        boolean found =false;
+        for (int i = 1; i<=9 ;i++){
+            if (i==5) continue;
+            if(user.getTile(i).getGround() == Ground.WATER){
+                found = true;
+            }
+        }
+
+        if (!found){
+            return new Result(false, "you are not near the water!");
+        }
+
+        return pole.use(user);
+    }
+
+
     public static Result useArtisan(String artisanName, String itemNames) {
         User user = game.getCurrentPlayer();
         itemNames = itemNames.toLowerCase();

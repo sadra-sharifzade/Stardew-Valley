@@ -3,25 +3,15 @@ package models.tools;
 import models.Result;
 import models.User;
 
-public class TrashCan extends Tool {
+public class TrashCan{
+    private ToolLevel toolLevel;
     private double refundRate;
 
     public TrashCan() {
-        super(0, 0, 0, "TC", "trash can");
+        this.toolLevel=ToolLevel.BASIC;
         this.refundRate = 0.0;
     }
 
-    @Override
-    public Result use(int direction) {
-        return new Result(false, "TrashCan can't be used directly.");
-    }
-
-    @Override
-    public int getEnergy(User user) {
-        return 0;
-    }
-
-    @Override
     public Result upgrade(User user) {
         if (toolLevel == ToolLevel.IRIDIUM) {
             return new Result(false, "Trash Can is already at max level!");
@@ -53,26 +43,24 @@ public class TrashCan extends Tool {
         }
     }
 
-    @Override
     protected int getUpgradeCost() {
-        switch (toolLevel) {
-            case BASIC: return 1000;
-            case COPPER: return 2500;
-            case IRON: return 5000;
-            case GOLD: return 12500;
-            default: return Integer.MAX_VALUE;
-        }
+        return switch (toolLevel) {
+            case BASIC -> 1000;
+            case COPPER -> 2500;
+            case IRON -> 5000;
+            case GOLD -> 12500;
+            default -> Integer.MAX_VALUE;
+        };
     }
 
-    @Override
     protected String getRequiredOre() {
-        switch (toolLevel) {
-            case BASIC: return "Copper Bar";
-            case COPPER: return "Iron Bar";
-            case IRON: return "Gold Bar";
-            case GOLD: return "Iridium Bar";
-            default: return "";
-        }
+        return switch (toolLevel) {
+            case BASIC -> "Copper Bar";
+            case COPPER -> "Iron Bar";
+            case IRON -> "Gold Bar";
+            case GOLD -> "Iridium Bar";
+            default -> "";
+        };
     }
 
     public double getRefundRate() {

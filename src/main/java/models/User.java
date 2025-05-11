@@ -4,6 +4,7 @@ import models.buildings.Building;
 import models.buildings.Farm;
 import models.livingThing.Animal;
 import models.livingThing.NPC;
+import models.tools.TrashCan;
 import models.tools.Inventory;
 
 import java.util.*;
@@ -29,6 +30,7 @@ public class User {
     private int y;
     private Farm farm;
     private Inventory inventory = new Inventory();
+    private TrashCan trashCan = new TrashCan();
 
     private int farmExperience;
     private int mineExperience;
@@ -37,6 +39,7 @@ public class User {
     private ArrayList<Recipe> craftingRecipes;
     private ArrayList<Recipe> cookingRecipes;
     private HashMap<Animal,Integer> animalFriendships;
+
     private int money;
     private boolean hasMessage;
     private boolean hasGift;
@@ -252,27 +255,10 @@ public class User {
 
     public void setNatureExperience(int natureExperience) {this.natureExperience = natureExperience;}
 
-    public Set<User> getSentFlowers() {
-        return sentFlowers;
-    }
+
 
     public int getFishingExperience() {return fishingExperience;}
 
-    public boolean isHasMarriageRequest() {
-        return hasMarriageRequest;
-    }
-
-    public void setHasMarriageRequest(boolean hasMarriageRequest) {
-        this.hasMarriageRequest = hasMarriageRequest;
-    }
-
-    public boolean isHasFlower() {
-        return hasFlower;
-    }
-
-    public void setHasFlower(boolean hasFlower) {
-        this.hasFlower = hasFlower;
-    }
 
     public void setFishingExperience(int fishingExperience) {this.fishingExperience = fishingExperience;}
 
@@ -370,4 +356,31 @@ public class User {
         return System.currentTimeMillis() < halfEnergyUntil;
     }
 
+    public boolean isHasMarriageRequest() {
+        return hasMarriageRequest;
+    }
+
+    public void setHasMarriageRequest(boolean hasMarriageRequest) {
+        this.hasMarriageRequest = hasMarriageRequest;
+    }
+
+    public Set<User> getSentFlowers() {
+        return sentFlowers;
+    }
+
+    public boolean isHasFlower() {
+        return hasFlower;
+    }
+
+    public void setHasFlower(boolean hasFlower) {
+        this.hasFlower = hasFlower;
+    }
+
+    public TrashCan getTrashCan() {
+        return trashCan;
+    }
+
+    public void setTrashCan(TrashCan trashCan) {
+        this.trashCan = trashCan;
+    }
 }
