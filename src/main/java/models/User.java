@@ -36,8 +36,6 @@ public class User {
     private int mineExperience;
     private int natureExperience;
     private int fishingExperience;
-    private ArrayList<Recipe> craftingRecipes;
-    private ArrayList<Recipe> cookingRecipes;
     private HashMap<Animal,Integer> animalFriendships;
     private int money;
     private HashMap<User,Integer> friendshipWithOtherUsers;
@@ -50,6 +48,17 @@ public class User {
     private HashMap<NPC,Integer> npcFriendships;
     private ArrayList<String> activeQuests;
 
+    private ArrayList<Recipe> gainedCraftingRecipes;
+    private ArrayList<Recipe> gainedCookingRecipes;
+
+    public ArrayList<Recipe> getGainedCraftingRecipes() {
+        return gainedCraftingRecipes;
+    }
+
+    public ArrayList<Recipe> getGainedCookingRecipes() {
+        return gainedCookingRecipes;
+    }
+
     private boolean isPassedOut;
 
     public void setIsPassedOut(boolean passedOut) {
@@ -61,13 +70,19 @@ public class User {
     }
 
     private void checkIfFeinted() {}
-    public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
+    public User(String username, String password, String nickName, String email,
+                boolean isMale, HashMap<Integer, String> questions) {
         this.username = username;
         this.password = password;
         this.nickName = nickName;
         this.email = email;
         this.isMale = isMale;
         this.questions = questions;
+        this.gainedCookingRecipes = new ArrayList<>();
+        this.gainedCraftingRecipes = new ArrayList<>();
+        gainedCraftingRecipes.add(Recipe.MAYONNAISE_MACHINE);
+        gainedCraftingRecipes.add(Recipe.SCARECROW);
+        gainedCraftingRecipes.add(Recipe.FURNACE);
     }
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
@@ -90,8 +105,6 @@ public class User {
     public void setCurrentItem(GameObject currentItem) {
         this.currentItem = currentItem;
     }
-
-    public ArrayList<Recipe> getCraftingRecipes() {return craftingRecipes;}
 
     public HashMap<Animal, Integer> getAnimalFriendships() {return animalFriendships;}
 

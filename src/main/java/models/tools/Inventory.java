@@ -46,6 +46,7 @@ public class Inventory {
         }
         if(daraiy.size() < type.getSize()) {
             daraiy.put(ObjectsRegistry.create(gameObjectName), quantity);
+            return true;
         }
         return false;
     }
@@ -54,7 +55,7 @@ public class Inventory {
         for (GameObject gameObject : daraiy.keySet()) {
             if (gameObject.getName().equals(gameObjectName)) {
                 int currentQuantity = daraiy.get(gameObject);
-                daraiy.put(gameObject, currentQuantity + quantity);
+                daraiy.put(gameObject, currentQuantity - quantity);
                 if(daraiy.get(gameObject) == 0) {
                     daraiy.remove(gameObject);
                 } else if (daraiy.get(gameObject) < 0) {
@@ -66,7 +67,8 @@ public class Inventory {
         }
         throw new RuntimeException("use hasItem!");
     }
-    // for trash
+    //TODO: alireza, for trash;
+    //TODO: hashem, cheat code!
     public boolean deleteFromInventory(GameObject gameObject) {
         return false;
     }
