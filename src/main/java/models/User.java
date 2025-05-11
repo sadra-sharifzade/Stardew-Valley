@@ -252,7 +252,27 @@ public class User {
 
     public void setNatureExperience(int natureExperience) {this.natureExperience = natureExperience;}
 
+    public Set<User> getSentFlowers() {
+        return sentFlowers;
+    }
+
     public int getFishingExperience() {return fishingExperience;}
+
+    public boolean isHasMarriageRequest() {
+        return hasMarriageRequest;
+    }
+
+    public void setHasMarriageRequest(boolean hasMarriageRequest) {
+        this.hasMarriageRequest = hasMarriageRequest;
+    }
+
+    public boolean isHasFlower() {
+        return hasFlower;
+    }
+
+    public void setHasFlower(boolean hasFlower) {
+        this.hasFlower = hasFlower;
+    }
 
     public void setFishingExperience(int fishingExperience) {this.fishingExperience = fishingExperience;}
 

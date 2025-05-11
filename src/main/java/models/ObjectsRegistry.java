@@ -35,7 +35,7 @@ public class ObjectsRegistry {
                 String representation = nextLine[5];
 
                 GameObject obj = switch (type) {
-                    case "fishes" -> new Fish(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6]));
+                    case "fishes" -> new Fish(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6].toUpperCase()));
                     case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, representation, name, Season.valueOf(nextLine[6].toUpperCase()));
                     case "foraging minerals" -> new ForagingMinerals(shopPrice,sellPrice,energy,"\u001B[34m"+representation+"\u001B[30m",name);
                     case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, representation,name,Season.valueOf(nextLine[6].trim().toUpperCase()));

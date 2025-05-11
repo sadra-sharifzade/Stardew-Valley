@@ -66,8 +66,6 @@ public class GameObject implements Cloneable{
 
     public int getSellPrice() {return sellPrice;}
 
-    public int getEnergy() {return energy;}
-
     public int getX() {return x;}
 
     public void setX(int x) {this.x = x;}

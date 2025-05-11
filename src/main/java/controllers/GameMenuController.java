@@ -554,9 +554,6 @@ public class GameMenuController {
         return new Result(true, inventoryList.toString() + "You have " + daraiy.size() + " in inventory!");
     }
 
-    public static Result deleteFromInventory(String itemName, int number) {
-        return null;
-    }
 
     public static Result deleteFromInventory(String itemName,int number) {return null;}
 
