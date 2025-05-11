@@ -47,8 +47,10 @@ public class User {
     private boolean isAskedForMarriage;
     private HashMap<User,ArrayList<Trade>> tradesHistory;
     private HashMap<User,ArrayList<Trade>> activeTrades;
-    private HashMap<NPC,Integer> npcFriendships;
-    private ArrayList<String> activeQuests;
+    private HashMap<NPC,Integer> npcFriendships = new HashMap<>();
+    private HashMap<NPC,Integer> npcFriendshipCoefficient = new HashMap<>();
+    private HashMap<NPC,Boolean> npcGiveGift = new HashMap<>();
+    private ArrayList<String> activeQuests = new ArrayList<>();
 
     private boolean isPassedOut;
 
@@ -70,10 +72,30 @@ public class User {
         this.email = email;
         this.isMale = isMale;
         this.questions = questions;
+        for (NPC npc: NPC.values()){
+            npcFriendships.put(npc,0);
+            npcFriendshipCoefficient.put(npc,1);
+            activeQuests.add(npc.getName().toLowerCase()+" first quest");
+            npcGiveGift.put(npc,false);
+        }
     }
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}
-
+    public void increaseNPCFriendship(NPC npc,int amount){
+        int level = npcFriendships.get(npc)/200;
+        npcFriendships.put(npc,Math.min(799,npcFriendships.get(npc)+amount));
+        int level2 = npcFriendships.get(npc)/200;
+        if (level!=level2){
+            switch (level2){
+                case 1: activeQuests.add(npc.getName().toLowerCase()+" second quest");
+                case 2: npcFriendshipCoefficient.put(npc,2);
+                case 3: npcGiveGift.put(npc,true);
+            }
+        }
+    }
+    public int getNpcCoefficient(NPC npc){
+        return npcFriendshipCoefficient.get(npc);
+    }
     public Tile getTile(int direction){
         /* 1 2 3
            4 5 6

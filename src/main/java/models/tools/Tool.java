@@ -17,6 +17,7 @@ public abstract class Tool extends GameObject {
     }
 
     public abstract Result use(int direction);
+
     public abstract int getEnergy(User user);
 
     public Result upgrade(User user) {
@@ -32,7 +33,7 @@ public abstract class Tool extends GameObject {
         }
 
         user.setMoney(user.getMoney() - cost);
-        user.getInventory().removeItemFromInventory(oreName, 5);
+        user.getInventory().removeFromInventory(oreName, 5);
 
         toolLevel = toolLevel.next();
         user.setUpgradedToolToday(true);
