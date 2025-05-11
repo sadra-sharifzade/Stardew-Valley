@@ -62,6 +62,18 @@ public class GameObject implements Cloneable{
         this.name = name;
     }
 
+    public void setWalkable(boolean walkable) {this.walkable = walkable;}
+
+    public boolean isCollectable() {return isCollectable;}
+
+    public void setCollectable(boolean collectable) {isCollectable = collectable;}
+
+    public void setShopPrice(int shopPrice) {this.shopPrice = shopPrice;}
+
+    public void setSellPrice(int sellPrice) {this.sellPrice = sellPrice;}
+
+    public void setEnergy(int energy) {this.energy = energy;}
+
     public int getShopPrice() {return shopPrice;}
 
     public int getSellPrice() {return sellPrice;}

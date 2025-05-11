@@ -912,12 +912,12 @@ public class GameMenuController {
     public static Result sellAnimal(String animalName) {return null;}
     public static Result startFishing(String fishingPole) {return null;}
     public static Result useArtisan(String artisanName, String itemNames) {
-        /*User user = game.getCurrentPlayer();
+        User user = game.getCurrentPlayer();
+        itemNames = itemNames.toLowerCase();
         Artisan artisan = null;
 
         for (int i = 1; i <= 9; i++) {
             if (i == 5) continue;
-
             Tile tile = user.getTile(i);
             if (tile != null && tile.getGameObject() instanceof Artisan) {
                 Artisan found = (Artisan) tile.getGameObject();
@@ -929,45 +929,98 @@ public class GameMenuController {
         }
 
         if (artisan == null) {
-            return new Result(false, "This artisan doesn't exist in your farm!");
+            return new Result(false, "This artisan isn't around you!");
         }
-
+        if (artisan.getOutputObject()!=null) return new Result(false,"first get the current item in artisan");
         Inventory inventory = user.getInventory();
-
-        // Check each artisan recipe
-        for (Artisan.artisanItem item : artisan.getItems()) {
-            boolean containsAllIngredients = true;
-
-            for (String ingredient : item.ingredients.keySet()) {
-                if (!itemNames.contains(ingredient.toLowerCase())) {
-                    containsAllIngredients = false;
+        if (artisanName.equalsIgnoreCase("fish smoker")) {
+            if (!itemNames.toLowerCase().contains("coal")) return new Result(false,"you need coal for fish smoker");
+            if (!inventory.hasItem("coal",1)) return new Result(false,"you don't have a coal");
+            for (String s:ObjectsRegistry.fishList){
+                if (itemNames.toLowerCase().contains(s)){
+                    if (!inventory.hasItem(s, 1)) return new Result(false,"you don't have a " + s);
+                    inventory.removeFromInventory(s, 1);
+                    inventory.removeFromInventory("coal",1);
+                    GameObject obj = ObjectsRegistry.create("smoked fish");
+                    obj.setSellPrice(ObjectsRegistry.create(s).getSellPrice()*2);
+                    artisan.setOutputObject(obj);
+                }
+            }
+            return new Result(false,"you need fish for fish smoker");
+        }
+        else if (artisanName.equalsIgnoreCase("furnace")) {
+            if (!itemNames.toLowerCase().contains("coal")) return new Result(false,"you need coal for fish smoker");
+            if (!inventory.hasItem("coal",1)) return new Result(false,"you don't have a coal");
+            for (String s:ObjectsRegistry.oresList){
+                if (itemNames.toLowerCase().contains(s)){
+                    if (!inventory.hasItem(s, 1)) return new Result(false,"you don't have a " + s);
+                    inventory.removeFromInventory(s, 1);
+                    inventory.removeFromInventory("coal",1);
+                    GameObject obj = ObjectsRegistry.create(s.split(" ")[0] + " bar");
+                    obj.setSellPrice(ObjectsRegistry.create(s).getSellPrice()*10);
+                }
+            }
+            return new Result(false,"you need fish for fish smoker");
+        } else{
+            for (Artisan.artisanItem item: artisan.getItems()){
+                for (String s: item.ingredients.keySet()){
+                    List<String> stringList = switch (s){
+                        case "vegetable" -> ObjectsRegistry.vegetableList;
+                        case "fruit" -> ObjectsRegistry.fruitList;
+                        case "mushroom" -> ObjectsRegistry.mushroomsList;
+                        default -> null;
+                        };
+                    if(stringList!=null) {
+                        for (String s2:stringList){
+                            if (itemNames.toLowerCase().contains(s2)){
+                                if (!inventory.hasItem(s2, 1)) return new Result(false,"you don't have a " + s);
+                                inventory.removeFromInventory(s2, 1);
+                                GameObject obj = ObjectsRegistry.create(item.outputGameObjectName);
+                                obj.setSellPrice((int)(item.sellACoefficient*ObjectsRegistry.create(s).getSellPrice())+item.sellBCoefficient);
+                                obj.setEnergy((int)(item.energyACoefficient*ObjectsRegistry.create(s).getEnergy())+item.energyBCoefficient);
+                                artisan.setOutputObject(obj);
+                                game.addToUpdateByTimeObjects(artisan);
+                                return new Result(true,"you are creating a " + item.outputGameObjectName );
+                            }
+                        }
+                    } else if (itemNames.toLowerCase().contains(s)){
+                        if (!inventory.hasItem(s, item.ingredients.get(s))) return new Result(false,"you don't have enough " + s);
+                        inventory.removeFromInventory(s, item.ingredients.get(s));
+                        artisan.setOutputObject(ObjectsRegistry.create(item.outputGameObjectName));
+                        game.addToUpdateByTimeObjects(artisan);
+                        return new Result(true,"you are creating a " + item.outputGameObjectName );
+                    }
+                }
+            }
+        }
+        return null;
+    }
+    public static Result getFromArtisan(String artisanName){
+        User user = game.getCurrentPlayer();
+        Artisan artisan = null;
+        for (int i = 1; i <= 9; i++) {
+            if (i == 5) continue;
+            Tile tile = user.getTile(i);
+            if (tile != null && tile.getGameObject() instanceof Artisan) {
+                Artisan found = (Artisan) tile.getGameObject();
+                if (found.getName().equalsIgnoreCase(artisanName)) {
+                    artisan = found;
                     break;
                 }
             }
-
-            if (containsAllIngredients) {
-                // Check if inventory has all required items
-                for (Map.Entry<String, Integer> entry : item.ingredients.entrySet()) {
-                    if (!inventory.hasItem(entry.getKey(), entry.getValue())) {
-                        return new Result(false, "You don't have enough of: " + entry.getKey());
-                    }
-                }
-
-                // Remove ingredients from inventory
-                for (Map.Entry<String, Integer> entry : item.ingredients.entrySet()) {
-                    inventory.removeItemFromInventory(entry.getKey(), entry.getValue());
-                }
-
-                // Add the processing item to the artisan
-                artisan.addItem(item); // You may need to implement addItem()
-                return new Result(true, "Started processing: " + item.outputGameObjectName);
-            }
         }
 
-        return new Result(false, "No matching recipe found with given ingredients.");*/
-        return null;
-    }
+        if (artisan == null) {
+            return new Result(false, "This artisan isn't around you!");
+        }
+        if (artisan.getOutputObject() == null) return new Result(false, "the artisan is empty");
+        if (!artisan.isGettable()) return new Result(false, "the artisan item is not ready");
+        user.getInventory().addToInventory(artisan.getOutputObject(), 1);
+        artisan.setGettable(false);
+        artisan.setOutputObject(null);
+        return new Result(true,"the " + artisan.getOutputObject().getName()+" is in your inventory now");
 
+    }
     public static Result showAllProducts() {return null;}
     public static Result showAllAvailableProducts() {return null;}
     public static Result purchaseProduct(String productName, int count) {return null;}
@@ -1650,7 +1703,7 @@ public class GameMenuController {
             if (!user.getInventory().hasItem(requestName,requestValue)) return new Result(false,"You can't finish this quest");
             if (rewardName.equals("money")) user.setMoney(user.getMoney()+rewardValue);
             else if (rewardName.equals("friend")) user.increaseNPCFriendship(npc,200);
-            else if (rewardName.equals("recipe")) requestValue++;//TODO add salmon dinner recipe
+            else if (rewardName.equals("recipe")) return null;//TODO recipe salmon dinner
             else user.getInventory().addToInventory(rewardName,rewardValue*user.getNpcCoefficient(npc));
             npc.getRequestsAndRewards().remove(questName);
             return new Result(true,"you finished quest \""+questName+"\"");

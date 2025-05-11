@@ -49,6 +49,13 @@ public class Inventory {
         }
         return false;
     }
+    public boolean addToInventory(GameObject gameObject, int quantity) {
+        if(daraiy.size() < type.getSize()) {
+            daraiy.put(gameObject, quantity);
+            return true;
+        }
+        return false;
+    }
     // for upgrading and stuff
     public void removeFromInventory(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {

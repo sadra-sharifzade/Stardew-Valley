@@ -1,6 +1,5 @@
 package models;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,11 +7,17 @@ import java.util.Map;
 public class Artisan extends GameObject implements Updatable {
 
     private ArrayList<artisanItem> items = new ArrayList<artisanItem>();
+    private GameObject outputObject;
+    private boolean isGettable = false;
     public class artisanItem{
-        private final int processingTime; //in hours
+        private int processingTime; //in hours
         int remainingTime;
         public Map<String, Integer> ingredients = new HashMap<>();
-        String outputGameObjectName;
+        public String outputGameObjectName;
+        public double energyACoefficient;
+        public int energyBCoefficient;
+        public double sellACoefficient;
+        public int sellBCoefficient;
 
         public artisanItem(int processingTime, Map<String, Integer> ingredients,
                            String outputGameObjectName) {
@@ -20,6 +25,17 @@ public class Artisan extends GameObject implements Updatable {
             this.remainingTime = processingTime;
             this.ingredients = ingredients;
             this.outputGameObjectName = outputGameObjectName;
+        }
+        public artisanItem(int processingTime, Map<String, Integer> ingredients,
+                           String outputGameObjectName,double energyACoefficient,int energyBCoefficient,double sellACoefficient,int sellBCoefficient) {
+            this.processingTime = processingTime;
+            this.remainingTime = processingTime;
+            this.ingredients = ingredients;
+            this.outputGameObjectName = outputGameObjectName;
+            this.energyACoefficient = energyACoefficient;
+            this.energyBCoefficient = energyBCoefficient;
+            this.sellACoefficient = sellACoefficient;
+            this.sellBCoefficient = sellBCoefficient;
         }
     }
 
@@ -30,6 +46,14 @@ public class Artisan extends GameObject implements Updatable {
     public void setItems(ArrayList<artisanItem> items) {
         this.items = items;
     }
+
+    public GameObject getOutputObject() {return outputObject;}
+
+    public void setOutputObject(GameObject outputObject) {this.outputObject = outputObject;}
+
+    public boolean isGettable() {return isGettable;}
+
+    public void setGettable(boolean gettable) {isGettable = gettable;}
 
     public Artisan(String name) {
         super(0, 0, 0, "AR", name);
@@ -43,15 +67,15 @@ public class Artisan extends GameObject implements Updatable {
                 items.add(new artisanItem(14, Map.of("wheat", 1), "beer"));
                 items.add(new artisanItem(10, Map.of("rice", 1), "vinegar"));
                 items.add(new artisanItem(2, Map.of("coffee bean", 5), "coffee"));
-                items.add(new artisanItem(56, Map.of("vegetable", 1), "juice"));
+                items.add(new artisanItem(56, Map.of("vegetable", 1), "juice",2,0,2.25,0));
                 items.add(new artisanItem(10, Map.of("honey", 1), "mead"));
                 items.add(new artisanItem(42, Map.of("hops", 1), "pale ale"));
-                items.add(new artisanItem(98, Map.of("fruit", 1), "wine"));
+                items.add(new artisanItem(98, Map.of("fruit", 1), "wine",1.75,0,3,0));
             }
             case "dehydrator" -> {
                 //TODO it should be implemented as next morning!
-                items.add(new artisanItem(14, Map.of("mushroom", 5), "dried mushrooms"));
-                items.add(new artisanItem(14, Map.of("fruit", 5), "dried fruit"));
+                items.add(new artisanItem(14, Map.of("mushroom", 5), "dried mushrooms",0,50,7.5,25));
+                items.add(new artisanItem(14, Map.of("fruit", 5), "dried fruit",0,75,7.5,25));
                 items.add(new artisanItem(14, Map.of("grapes", 5), "raisins"));
             }
             case "charcoal kiln" -> items.add(new artisanItem(1, Map.of("wood", 10), "coal"));
@@ -66,8 +90,8 @@ public class Artisan extends GameObject implements Updatable {
                 items.add(new artisanItem(6, Map.of("corn", 1, "sunflower seeds", 1, "sunflower", 1), "oil"));
             }
             case "preserves jar" -> {
-                items.add(new artisanItem(42, Map.of("fruit", 1), "jelly"));
-                items.add(new artisanItem(6, Map.of("vegetable", 1), "pickles"));
+                items.add(new artisanItem(42, Map.of("fruit", 1), "jelly",2,0,2,50));
+                items.add(new artisanItem(6, Map.of("vegetable", 1), "pickles",1.75,0,2,50));
             }
             case "fish smoker" -> items.add(new artisanItem(1, Map.of("fish", 1, "coal", 1), "smoked fish"));
             case "furnace" -> items.add(new artisanItem(4, Map.of("ore", 5, "coal", 1), "bar"));
@@ -82,6 +106,16 @@ public class Artisan extends GameObject implements Updatable {
 
     @Override
     public void update() {
-
+        for (Artisan.artisanItem item : items) {
+            if (item.outputGameObjectName.equals(outputObject.getName())) {
+                item.remainingTime--;
+                if (item.remainingTime <= 0) {
+                    item.remainingTime = item.processingTime;
+                    isGettable = true;
+                    App.getCurrentGame().removeFromUpdateByTimeObjects(this);
+                }
+                break;
+            }
+        }
     }
 }
