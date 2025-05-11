@@ -4,6 +4,7 @@ import models.*;
 import models.buildings.*;
 import models.enums.Season;
 import models.naturalResources.*;
+import models.tools.FishingPole;
 import models.tools.Inventory;
 import models.tools.Tool;
 
@@ -827,7 +828,41 @@ public class GameMenuController {
     public static Result showRemainingAnimalProducts(){return null;}
     public static Result collectAnimalProducts(String animalName) {return null;}
     public static Result sellAnimal(String animalName) {return null;}
-    public static Result startFishing(String fishingPole) {return null;}
+
+
+    public static Result startFishing(String fishingPole) {
+        User user = game.getCurrentPlayer();
+        Inventory inventory = user.getInventory();
+        GameObject object = inventory.getGameObject(fishingPole);
+
+        if (object == null) {
+            return new Result(false , "no such item!");
+        }
+
+        if (!(object instanceof FishingPole)){
+            return new Result(false , "this item isn't fishing pole!");
+        }
+
+        FishingPole pole = (FishingPole) object;
+
+        user.increaseEnergy(-pole.getEnergy(user));
+
+        boolean found =false;
+        for (int i = 1; i<=9 ;i++){
+            if (i==5) continue;
+            if(user.getTile(i).getGround() == Ground.WATER){
+                found = true;
+            }
+        }
+
+        if (!found){
+            return new Result(false, "you are not near the water!");
+        }
+
+        return pole.use(user);
+    }
+
+
     public static Result useArtisan(String artisanName, String itemNames) {
         /*User user = game.getCurrentPlayer();
         Artisan artisan = null;

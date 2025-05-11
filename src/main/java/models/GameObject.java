@@ -70,4 +70,7 @@ public class GameObject implements Cloneable{
     public int getY() {return y;}
 
     public void setY(int y) {this.y = y;}
+
+    public void setSellPrice(int newPrice) {
+    }
 }

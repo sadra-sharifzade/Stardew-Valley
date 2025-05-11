@@ -190,4 +190,7 @@ public class ObjectsRegistry {
         }
     }
 
+    public static Fish getRandomFish(Season season) {
+        return null;
+    }
 }
