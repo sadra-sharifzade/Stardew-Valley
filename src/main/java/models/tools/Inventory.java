@@ -45,6 +45,14 @@ public class Inventory {
         }
         if(daraiy.size() < type.getSize()) {
             daraiy.put(ObjectsRegistry.create(gameObjectName), quantity);
+            return true;
+        }
+        return false;
+    }
+    public boolean addToInventory(GameObject gameObject, int quantity) {
+        if(daraiy.size() < type.getSize()) {
+            daraiy.put(gameObject, quantity);
+            return true;
         }
         return false;
     }

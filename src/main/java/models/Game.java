@@ -88,5 +88,7 @@ public class Game {
 
     public void addToUpdateByTimeObjects(Updatable updatable) {updateByTimeObjects.add(updatable);}
     public void addToUpdateByDayObjects(Updatable updatable) {updateByDayObjects.add(updatable);}
+    public void removeFromUpdateByTimeObjects(Updatable updatable) {updateByTimeObjects.remove(updatable);}
+    public void removeFromUpdateByDayObjects(Updatable updatable) {updateByDayObjects.remove(updatable);}
 
 }

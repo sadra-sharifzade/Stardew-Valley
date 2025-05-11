@@ -225,8 +225,8 @@ public class GameMenu implements AppMenu {
         } else if ((matcher = GameMenuCommands.USE_ARTISAN.getMatcher(command)) != null) {
             return GameMenuController.useArtisan(matcher.group("artisanName"), matcher.group("itemName"));
 
-        } else if (GameMenuCommands.GET_FROM_ARTISAN.getMatcher(command) != null) {
-            return GameMenuController.showAllProducts();
+        } else if ((matcher = GameMenuCommands.GET_FROM_ARTISAN.getMatcher(command)) != null) {
+            return GameMenuController.getFromArtisan(matcher.group("artisanName"));
 
         } else if (GameMenuCommands.SHOW_ALL_PRODUCTS.getMatcher(command) != null) {
             return GameMenuController.showAllProducts();

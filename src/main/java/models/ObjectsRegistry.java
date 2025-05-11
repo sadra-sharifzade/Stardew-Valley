@@ -9,18 +9,16 @@ import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ObjectsRegistry {
     public static final Map<String, GameObject> registry = new HashMap<>();
     public static final List<String> fishList = List.of("angler","blue discus","crimsonfish","dorado","flounder","ghostfish","glacierfish","herring","legend","lionfish","midnight carp","perch","rainbow trout","salmon","sardine","shad","squid","sunfish","tilapia","tuna");
-    public static final List<String> fruitList = List.of("Apricot","Cherry","Banana","Mango","Orange","Peach","Apple","Pomegranate","Oak Resin","Maple Syrup","Pine Tar","Sap","Common Mushroom","Mystic Syrup");
-    public static final List<String> vegetableList = List.of("Blue Jazz","Carrot","Cauliflower","Coffee Bean","Garlic","Green Bean","Kale","Parsnip","Potato","Rhubarb","Strawberry","Tulip","Unmilled Rice","Blueberry","Corn","Hops","Hot Pepper","Melon","Poppy","Radish","Red Cabbage","Starfruit","Summer Spangle","Summer Squash","Sunflower","Tomato","Wheat","Amaranth","Artichoke","Beet","Bok Choy","Broccoli","Cranberries","Eggplant","Fairy Rose","Grape","Pumpkin","Yam","Sweet Gem Berry","Powdermelon","Ancient Fruit");
-    public static final List<String> mushrooms = List.of("common mushroom","purple mushroom","red mushroom");
+    public static final List<String> fruitList = List.of("ancient fruit","apple","apricot","banana","blackberry","blueberry","cactus fruit","cherry","coconut","cranberries","crystal fruit","grape","hot pepper","mango","melon","orange","peach","pineapple","pomegranate","powdermelon","qi fruit","rhubarb","salmonberry","spice berry","starfruit","strawberry","wild plum");
+    public static final List<String> vegetableList = List.of("amaranth","artichoke","beet","bok choy","broccoli","carrot","cauliflower","corn","eggplant","garlic","green bean","hops","kale","parsnip","potato","pumpkin","radish","red cabbage","summer squash","tomato","unmilled rice","wheat","yam");
+    public static final List<String> mushroomsList = List.of("common mushroom","purple mushroom","red mushroom");
+    public static final List<String> oresList = List.of("gold ore","iron ore","copper ore","iridium ore");
     public static void loadObjects() {
         try (CSVReader reader = new CSVReader(new InputStreamReader(new FileInputStream("src/main/java/models/allObjects.csv"), StandardCharsets.UTF_8))) {
             String[] nextLine;
