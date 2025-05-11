@@ -17,6 +17,7 @@ public abstract class Tool extends GameObject {
     }
 
     public abstract Result use(int direction);
+
     public abstract int getEnergy(User user);
 
     public Result upgrade(User user) {

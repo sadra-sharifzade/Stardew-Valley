@@ -89,4 +89,21 @@ public class WateringCan extends Tool {
         }
         return energyCost;
     }
+    public int getHowMuchWater() {
+        switch (toolLevel) {
+            case  ToolLevel.BASIC :
+                return 40-amountOfUsed;
+            case ToolLevel.COPPER:
+                return 55-amountOfUsed;
+            case ToolLevel.IRON:
+                return 70-amountOfUsed;
+            case ToolLevel.GOLD:
+                return 85-amountOfUsed;
+            case ToolLevel.IRIDIUM:
+                return 100-amountOfUsed;
+            default:
+                break;
+        }
+        return 0;
+    }
 }

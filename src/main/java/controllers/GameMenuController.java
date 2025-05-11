@@ -3,15 +3,19 @@ package controllers;
 import models.*;
 import models.buildings.*;
 import models.enums.Season;
+import models.livingThing.NPC;
 import models.naturalResources.*;
 import models.tools.Inventory;
 import models.tools.Tool;
+import models.tools.WateringCan;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 public class GameMenuController {
     private static Game game;
+
     public static void handleTurns(Scanner scanner) {
         System.out.println("Turn of " + game.getCurrentPlayer().getNickName());
         if (game.getCurrentPlayer().isHasMessage()){
@@ -90,6 +94,10 @@ public class GameMenuController {
             }
         }
         game.setOwner(App.getCurrentUser());
+        for (NPC npc : NPC.values()) {
+            game.getNPCs().add(npc);
+            game.addToUpdateByDayObjects(npc);
+        }
         selectFarm(scanner);
         generateMap();
         App.setIsGameStarted(true);
@@ -748,7 +756,10 @@ public class GameMenuController {
         return new Result(true, "You fertilized " + tile.getGameObject().getName() + " by " + fertilizerName);
     }
 
-    public static Result howMuchWaterInBucket(){return null;}
+    public static Result howMuchWaterInBucket(){
+        User user = game.getCurrentPlayer();
+        return new Result(true,"You have " + ((WateringCan)user.getInventory().getGameObject("watering can")).getHowMuchWater());
+    }
     public static void crowAttack() {
         for (User user : game.getPlayers()) {
             Farm farm = user.getFarm();
@@ -850,8 +861,8 @@ public class GameMenuController {
             }
         }
 
-//        return new Result(false, "No matching recipe found with given ingredients.");*/
-        return new Result(false, "No matching recipe found with given ingredients.");
+        return new Result(false, "No matching recipe found with given ingredients.");*/
+        return null;
     }
 
     public static Result showAllProducts() {return null;}
@@ -1438,10 +1449,109 @@ public class GameMenuController {
     }
 
 
-    public static Result meetNPC(String npcName) {return null;}
-    public static Result giveGiftToNPC(String npcName,String itemName) {return null;}
-    public static Result listNPCFriendshipLevels() {return null;}
-    public static Result showQuests() {return null;}
-    public static Result finishQuest(int questIndex) {return null;}
+    public static Result meetNPC(String npcName) {
+        User user = game.getCurrentPlayer();
+        NPC npc = null;
+        try {
+            npc = NPC.valueOf(npcName.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return new Result(false, "NPC '" + npcName + "' is not a valid NPC");
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        if (Math.abs(user.getX()-npc.getX())<2 && Math.abs(user.getY()-npc.getY())<2) {
+            user.increaseNPCFriendship(npc,20);
+            int rand = random.nextInt(0,4);
+            switch (rand) {
+                case 0-> {
+                    if (game.getDateAndTime().getTime()<16) return new Result(true,npc.getDialog(0));
+                    else return new Result(true,npc.getDialog(1));
+                }
+                case 1-> {
+                    if (game.getDateAndTime().getCurrentSeason().equals(Season.SPRING)) return new Result(true,npc.getDialog(2));
+                    else return new Result(true,npc.getDialog(3));
+                }
+                case 2 -> {
+                    //TODO weather
+                }
+                case 3 -> {
+                    if (user.getNpcFriendships().get(npc)/200<2) return  new Result(true,npc.getDialog(6));
+                    else return new Result(true,npc.getDialog(8));
+                }
+            }
+        }
+        return new Result(false,"you are not beside of "+ npcName);
+    }
+    public static Result giveGiftToNPC(String npcName,String itemName) {
+        GameObject obj = ObjectsRegistry.create(itemName);
+        User user = game.getCurrentPlayer();
+        NPC npc = null;
+        try{
+            npc = NPC.valueOf(npcName.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return new Result(false,"NPC '" + npcName + "' is not a valid NPC");
+        }
+        if (obj.getSellPrice()==0) return new Result(false,"you can't gift this item");
+        if (npc.getFavorites().contains(itemName)) user.increaseNPCFriendship(npc,200);
+        else user.increaseNPCFriendship(npc,50);
+        return new Result(true,"you gifted "+npcName);
 
+    }
+    public static Result listNPCFriendshipLevels() {
+        User user = game.getCurrentPlayer();
+        StringBuilder npcs = new StringBuilder("Your npc friendships:");
+        for (NPC npc : NPC.values()) {
+            npcs.append("\n" + npc.name()+": "+user.getNpcFriendships().get(npc));
+        }
+        return new Result(true,npcs.toString());
+    }
+    public static Result showQuests() {
+        User user = game.getCurrentPlayer();
+        StringBuilder quests = new StringBuilder("Your quests:");
+        int i = 0;
+        for (String quest: user.getActiveQuests()){
+            i++;
+            NPC npc = NPC.valueOf(quest.split(" ")[0].toUpperCase());
+            Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>> reward = npc.getRequestsAndRewards().get(quest);
+            if (reward == null) continue;
+            quests.append("\n"+i+"- " + quest + ": " + reward.getKey() + "->" + reward.getValue().getKey() + ", " + reward.getValue().getValue()*user.getNpcCoefficient(npc));
+        }
+        return new Result(true,quests.toString());
+    }
+    public static Result finishQuest(int questIndex) {
+        User user = game.getCurrentPlayer();
+        String questName = user.getActiveQuests().get(questIndex-1);
+        String npcName = questName.split(" ")[0];
+        NPC npc = null;
+        try {
+            npc = NPC.valueOf(npcName.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return new Result(false, "NPC '" + npcName + "' is not a valid NPC");
+        }
+        if (Math.abs(user.getX()-npc.getX())<2 && Math.abs(user.getY()-npc.getY())<2) {
+            Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>> reward = npc.getRequestsAndRewards().get(questName);
+            String requestName = reward.getKey().getKey();
+            int requestValue = reward.getKey().getValue();
+            String rewardName = reward.getValue().getKey();
+            int rewardValue = reward.getValue().getValue();
+            Inventory inventory = user.getInventory();
+            if (requestName.equals("crop")) {
+                for (String s:ObjectsRegistry.vegetableList){
+                    if (inventory.hasItem(s,15)) {
+                        inventory.removeFromInventory(s,15);
+                        user.setMoney(user.getMoney()+750);
+                        return new Result(true,"you finished quest \""+questName+"\"");
+                    }
+                }
+                return new Result(false,"you don't have 15 plants in your inventory");
+            }
+            if (!user.getInventory().hasItem(requestName,requestValue)) return new Result(false,"You can't finish this quest");
+            if (rewardName.equals("money")) user.setMoney(user.getMoney()+rewardValue);
+            else if (rewardName.equals("friend")) user.increaseNPCFriendship(npc,200);
+            else if (rewardName.equals("recipe")) requestValue++;//TODO add salmon dinner recipe
+            else user.getInventory().addToInventory(rewardName,rewardValue*user.getNpcCoefficient(npc));
+            npc.getRequestsAndRewards().remove(questName);
+            return new Result(true,"you finished quest \""+questName+"\"");
+        }
+        return new Result(false,"you are not beside of "+ npcName);
+    }
 }
