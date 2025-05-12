@@ -1,15 +1,24 @@
 package models.buildings;
 
+import models.ObjectsRegistry;
 import models.Recipe;
 
 import java.util.ArrayList;
 
 public class StarDropSaloon extends Shop {
-    ArrayList<Recipe> recipes;
+    private static final int UNLIMITED = Integer.MAX_VALUE;
+
+    //ArrayList<Recipe> recipes;
     private static StarDropSaloon instance;
+
+    public ArrayList<Recipe> getRecipes() {
+        return recipes;
+    }
+
     private StarDropSaloon() {
-        super(22,36,16,12,"stardrop saloon");
-        this.recipes = new ArrayList<>();
+        super(22,36,16,12,12, 24,"stardrop saloon");
+        reset();
+        //this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.OMELET);
         this.recipes.add(Recipe.PUMPKIN_PIE);
         this.recipes.add(Recipe.SPAGHETTI);
@@ -30,4 +39,16 @@ public class StarDropSaloon extends Shop {
         }
         return instance;
     }
+    @Override
+    public void reset() {
+        super.reset();
+
+        products.put("beer", UNLIMITED);
+        products.put("salad", UNLIMITED);
+        products.put("bread", UNLIMITED);
+        products.put("spaghetti", UNLIMITED);
+        products.put("pizza", UNLIMITED);
+        products.put("coffe", UNLIMITED);
+    }
+
 }

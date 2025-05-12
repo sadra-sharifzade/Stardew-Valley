@@ -10,7 +10,7 @@ public class Blacksmith extends Shop {
 
     private static Blacksmith blacksmith;
     private Blacksmith() {
-        super(46,26,10,12, 9, 16);
+        super(46,26,10,12, 9, 16,"blacksmith");
         this.reset();
     }
     public static Blacksmith getInstance(){
