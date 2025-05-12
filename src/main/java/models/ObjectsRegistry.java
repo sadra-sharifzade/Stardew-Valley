@@ -1,5 +1,6 @@
 package models;
 import com.opencsv.CSVReader;
+import models.buildings.ShippingBin;
 import models.enums.Season;
 import models.livingThing.Fish;
 import models.naturalResources.*;
@@ -111,7 +112,8 @@ public class ObjectsRegistry {
 
         //empty
         registry.put("empty",new GameObject(0,0,0,"  ","empty"));
-
+        //shipping bin
+        registry.put("shipping bin",new ShippingBin());
 
 
     }

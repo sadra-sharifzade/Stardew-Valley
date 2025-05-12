@@ -37,8 +37,7 @@ public class User {
     private int fishingExperience;
     private ArrayList<Recipe> craftingRecipes;
     private ArrayList<Recipe> cookingRecipes;
-    private HashMap<Animal,Integer> animalFriendships;
-
+    private HashMap<Animal,Integer> animalFriendships = new HashMap<>();
     private int money;
     private boolean hasMessage;
     private boolean hasGift;
@@ -107,6 +106,12 @@ public class User {
         gainedCookingRecipes.add(Recipe.FRIED_EGG);
         gainedCookingRecipes.add(Recipe.BAKED_FISH);
         gainedCookingRecipes.add(Recipe.SALAD);
+    }
+    public void addAnimal(Animal animal) {
+        animalFriendships.put(animal,0);
+    }
+    public void increaseAnimalFriendship(Animal animal, int amount) {
+        animalFriendships.put(animal,Math.min(animalFriendships.get(animal)+amount,1000));
     }
     public void showTrade(){};
     public HashMap<Integer, String> getQuestions() {return questions;}

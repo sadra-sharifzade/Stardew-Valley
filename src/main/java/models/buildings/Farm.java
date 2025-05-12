@@ -1,5 +1,6 @@
 package models.buildings;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Farm {
@@ -29,6 +30,7 @@ public class Farm {
     private final Greenhouse greenhouse;
     private final List<Quarry> quarries;
     private final List<Lake> lakes;
+    private final List<Building> buildings = new ArrayList<>();
 
     public int getWidth() {return width;}
 
@@ -68,5 +70,9 @@ public class Farm {
         this.quarries.forEach(q -> q.increasePosition(x, y));
         this.lakes.forEach(l -> l.increasePosition(x, y));
     }
+    public void addBuilding(Building building) {
+        buildings.add(building);
+    }
 
+    public List<Building> getBuildings() {return buildings;}
 }

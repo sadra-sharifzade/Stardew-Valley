@@ -6,7 +6,7 @@ public class Greenhouse extends Building {
     private boolean isFixed;
 
     public Greenhouse(int x, int y) {
-        super(x, y, 7, 6);
+        super(x, y, 7, 6,"greenhouse");
     }
 
     public boolean isFixed() {return isFixed;}

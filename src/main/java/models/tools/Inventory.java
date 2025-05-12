@@ -34,7 +34,14 @@ public class Inventory {
         }
         return null;
     }
-
+    public int getQuantity(String object) {
+        for (GameObject gameObject : daraiy.keySet()) {
+            if (gameObject.getName().equals(object)) {
+                return daraiy.get(gameObject);
+            }
+        }
+        return 0;
+    }
     public boolean addToInventory(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {
             if (gameObject.getName().equals(gameObjectName)) {
