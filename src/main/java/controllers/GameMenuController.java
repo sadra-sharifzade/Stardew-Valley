@@ -1060,7 +1060,9 @@ public class GameMenuController {
         }
         return null;
     }
-
+    public static Result getFromArtisan(String artisanName){
+        return null;
+    }
     public static Result showAllProducts() {
         Building building = game.getCurrentPlayer().getCurrentBuilding();
         if(building instanceof Shop shop) {
@@ -1071,7 +1073,7 @@ public class GameMenuController {
             productList.append("Recipe  List:\n");
             for (Recipe recipe : shop.getRecipes()) {
                 productList.append(recipe.getResult()).append(" ")
-                        .append(ObjectsRegistry.create(recipe.getResult()).getShopPrice()).append("\n");
+                        .append(recipe.getShopPrice()).append("\n");
             }
             /*switch (shop) {
                 case StarDropSaloon starDropSaloon -> {
@@ -1110,7 +1112,7 @@ public class GameMenuController {
             productList.append("Recipe  List:\n");
             for (Recipe recipe : shop.getRecipes()) {
                 productList.append(recipe.getResult()).append(" ")
-                        .append(ObjectsRegistry.create(recipe.getResult()).getShopPrice()).append("\n");
+                        .append(recipe.getShopPrice()).append("\n");
             }
             /*switch (shop) {
                 case StarDropSaloon starDropSaloon -> {

@@ -67,7 +67,7 @@ public enum GameMenuCommands implements Command {
     GET_FROM_ARTISAN("^\\s*artisan\\s+get\\s+(?<artisanName>.+)\\s*$"),
     SHOW_ALL_PRODUCTS("^\\s*show\\s+all\\s+products\\s*$"),
     SHOW_ALL_AVAILABLE_PRODUCTS("^\\s*show\\s+all\\s+available\\s+products\\s*$"),
-    PURCHASE_PRODUCT("^\\s*purchase\\s+(?<productName>.+)\\s+-n\\s+(?<count>\\d+)\\s*$"),
+    PURCHASE_PRODUCT("^\\s*purchase\\s+(?<productName>.+?)(?:\\s+-n\\s+(?<count>\\d+))?\\s*$"),
     CHEAT_ADD_MONEY("^\\s*cheat\\s+add\\s+(?<count>\\d+)\\s+dollars\\s*$"),
     SELL_PRODUCT("^\\s*sell\\s+(?<productName>.+)\\s+-n\\s+(?<count>\\d+)\\s*$"),
     SHOW_FRIENDSHIP_LEVELS("^\\s*friendships\\s*$"),

@@ -1,9 +1,6 @@
 package models;
 
-import models.buildings.Blacksmith;
-import models.buildings.Building;
-import models.buildings.Farm;
-import models.buildings.FishShop;
+import models.buildings.*;
 import models.livingThing.Animal;
 import models.livingThing.NPC;
 import models.tools.TrashCan;
@@ -237,7 +234,7 @@ public class User {
     public void setGamesPlayed(int gamesPlayed) {this.gamesPlayed = gamesPlayed;}
 // yooo fuckkkkkkk
     public Building getCurrentBuilding() {
-        return FishShop.getInstance();
+        return PierreGeneralStore.getInstance();
     }
 
     public void setCurrentBuilding(Building currentBuilding) {this.currentBuilding = currentBuilding;}

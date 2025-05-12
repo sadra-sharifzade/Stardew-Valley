@@ -1,6 +1,7 @@
 package models.buildings;
 
 import models.*;
+import models.enums.InventoryType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,13 +32,35 @@ public class Shop extends Building {
     }
 
     public Result purchase(User currentuser, String name, int count) {
+        if(name.equals("large pack")) {
+            if(currentuser.getInventory().getType() == InventoryType.DELUXE) {
+                if (currentuser.getMoney() >= 2000) {
+                    currentuser.getInventory().setType(InventoryType.BIG);
+                    currentuser.setMoney(currentuser.getMoney() - 2000);
+                    return new Result(true, "you have a large pack now!");
+                }
+                return new Result(false, "Not enough money!");
+            }
+            return new Result(false, "already have large pock");
+        }
+        if(name.equals("deluxe pack")) {
+            if(currentuser.getInventory().getType() == InventoryType.DELUXE) {
+                if(currentuser.getMoney() >= 10000) {
+                    currentuser.getInventory().setType(InventoryType.DELUXE);
+                    currentuser.setMoney(currentuser.getMoney() - 10000);
+                    return new Result(true, "you have a deluxe pack now!");
+                }
+                return new Result(false, "Not enough money!");
+            }
+            return new Result(false, "already have deluxe pock");
+        }
         if(currentuser.getInventory().getDaraiy().size() < currentuser.getInventory().getType().getSize()) {
             for(String product : products.keySet()) {
                 if(product.equals(name)) {
                     if(products.get(product) < count) {
                         return new Result(false, "we only have " + products.get(product) + " of " + product);
                     }
-                   if(currentuser.getMoney() > ObjectsRegistry.create(name).getShopPrice() * count) {
+                   if(currentuser.getMoney() >= ObjectsRegistry.create(name).getShopPrice() * count) {
                        currentuser.setMoney(currentuser.getMoney() - ObjectsRegistry.create(name).getShopPrice() * count);
                        currentuser.getInventory().addToInventory(name, count);
                        products.put(product, products.get(product) - count);
@@ -48,8 +71,7 @@ public class Shop extends Building {
             }
             for(Recipe recipe : recipes) {
                 if(recipe.getResult().equals(name)) {
-                    System.out.println(currentuser.getMoney() + " " + ObjectsRegistry.create(name).getShopPrice());
-                    if(currentuser.getMoney() >= ObjectsRegistry.create(name).getShopPrice()) {
+                    if(currentuser.getMoney() >= recipe.getShopPrice()) {
                         currentuser.setMoney(currentuser.getMoney() - ObjectsRegistry.create(name).getShopPrice());
                         if(currentuser.getCurrentBuilding() instanceof StarDropSaloon) {
                             currentuser.getGainedCookingRecipes().add(recipe);

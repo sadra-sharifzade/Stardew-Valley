@@ -236,7 +236,8 @@ public class GameMenu implements AppMenu {
 
         } else if ((matcher = GameMenuCommands.PURCHASE_PRODUCT.getMatcher(command)) != null) {
             String productName = matcher.group("productName");
-            int count = Integer.parseInt(matcher.group("count"));
+            String countStr = matcher.group("count");
+            int count = (countStr == null) ? 1 : Integer.parseInt(countStr);
             return GameMenuController.purchaseProduct(productName, count);
 
         } else if ((matcher = GameMenuCommands.CHEAT_ADD_MONEY.getMatcher(command)) != null) {
