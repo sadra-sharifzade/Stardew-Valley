@@ -968,10 +968,100 @@ public class GameMenuController {
         return null;
     }
 
-    public static Result showAllProducts() {return null;}
-    public static Result showAllAvailableProducts() {return null;}
-    public static Result purchaseProduct(String productName, int count) {return null;}
-    public static Result cheatAddMoney(int money) {return null;}
+    public static Result showAllProducts() {
+        Building building = game.getCurrentPlayer().getCurrentBuilding();
+        if(building instanceof Shop shop) {
+            StringBuilder productList = new StringBuilder().append("Product List:\n");
+            for(String name : shop.getProducts().keySet()) {
+                productList.append(name).append(" ").append(ObjectsRegistry.create(name).getShopPrice()).append("\n");
+            }
+            productList.append("Recipe  List:\n");
+            for (Recipe recipe : shop.getRecipes()) {
+                productList.append(recipe.getResult()).append(" ")
+                        .append(ObjectsRegistry.create(recipe.getResult()).getShopPrice()).append("\n");
+            }
+            /*switch (shop) {
+                case StarDropSaloon starDropSaloon -> {
+                    for (Recipe recipe : starDropSaloon.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CookingRecipe").append("\n");
+                    }
+                }
+                case PierreGeneralStore pierreGeneralStore -> {
+                    for (Recipe recipe : pierreGeneralStore.getRecipes()) {
+                        productList.append(recipe.getResult()).append("CraftingRecipe").append("\n");
+                    }
+                }
+                case FishShop fishShop -> {
+                    for (Recipe recipe : fishShop.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CraftingRecipe").append("\n");
+                    }
+                }
+                default -> {
+                }
+            }*/
+            return new Result(true, productList.toString().trim());
+        }
+        return new Result(false, "you're not in a shop!");
+    }
+
+    public static Result showAllAvailableProducts() {
+        Building building = game.getCurrentPlayer().getCurrentBuilding();
+        if(building instanceof Shop shop) {
+            StringBuilder productList = new StringBuilder().append("Product List:\n");
+            for(String name : shop.getProducts().keySet()) {
+                if(shop.getProducts().get(name) == 0) {
+                    continue;
+                }
+                productList.append(name).append(" ").append(shop.getProducts().get(name)).append(" ").append(ObjectsRegistry.create(name).getShopPrice()).append("\n");
+            }
+            productList.append("Recipe  List:\n");
+            for (Recipe recipe : shop.getRecipes()) {
+                productList.append(recipe.getResult()).append(" ")
+                        .append(ObjectsRegistry.create(recipe.getResult()).getShopPrice()).append("\n");
+            }
+            /*switch (shop) {
+                case StarDropSaloon starDropSaloon -> {
+                    for (Recipe recipe : starDropSaloon.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CookingRecipe").append("\n");
+                    }
+                }
+                case PierreGeneralStore pierreGeneralStore -> {
+                    for (Recipe recipe : pierreGeneralStore.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CraftingRecipe").append("\n");
+                    }
+                }
+                case FishShop fishShop -> {
+                    for (Recipe recipe : fishShop.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CraftingRecipe").append("\n");
+                    }
+                }
+                default -> {
+                }
+            }*/
+            return new Result(true, productList.toString().trim());
+        }
+        return new Result(false, "you're not in a shop!");
+    }
+
+    public static Result purchaseProduct(String name, int count) {
+        User currentPlayer = game.getCurrentPlayer();
+        if(currentPlayer.getCurrentBuilding() instanceof Shop shop) {
+            if(shop.startingHour <= game.getDateAndTime().getTime() && shop.endingHour >= game.getDateAndTime().getTime()) {
+                return shop.purchase(currentPlayer, name , count);
+            }
+            return new Result(false, "Shop is not working right now!" +
+                    "it works beetween " + shop.startingHour + ":00 and " + shop.endingHour + ":00 .");
+        }
+        return new Result(false, "you're not in a shop!");
+    }
+
+    public static Result cheatAddMoney(int money) {
+        int currentMoney = game.getCurrentPlayer().getMoney();
+        currentMoney += money;
+        game.getCurrentPlayer().setMoney(currentMoney);
+        return new Result(true, "You have now " + currentMoney + "!");
+    }
+
     public static Result sellProduct(String productName,int count) {return null;}
 
 

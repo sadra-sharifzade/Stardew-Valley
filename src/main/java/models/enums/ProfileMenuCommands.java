@@ -7,8 +7,8 @@ public enum ProfileMenuCommands implements Command {
     ENTER_MENU("^\\s*menu\\s+enter\\s+(?<menuName>.+)\\s*$"),
     EXIT_MENU("^\\s*menu\\s+exit\\s*$"),
     SHOW_CURRENT_MENU("^\\s*show\\s+current\\s+menu\\s*$"),
-    CHANGE_USERNAME("^\\s*change\\s+username\\s+-u\\s+(?<username>\\S+)\\s*$"),
-    CHANGE_NICKNAME("^\\s*change\\s+nickname\\s+-u\\s+(?<nickname>\\S+)\\s*$"),
+    CHANGE_USERNAME("^\\s*change\\s+username\\s+-u\\s+(?<username>.+)\\s*$"),
+    CHANGE_NICKNAME("^\\s*change\\s+nickname\\s+-u\\s+(?<nickname>.+)\\s*$"),
     CHANGE_EMAIL("^\\s*change\\s+email\\s+-e\\s+(?<email>\\S+)\\s*$"),
     CHANGE_PASSWORD("^\\s*change\\s+password\\s+-p\\s+(?<newPassword>\\S+)\\s+-o\\s+(?<oldPassword>\\S+)\\s*$"),
     USER_INFO("^\\s*user\\s+info\\s*$");
