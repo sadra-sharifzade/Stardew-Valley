@@ -8,151 +8,151 @@ public enum Recipe {
     CHERRY_BOMB(
             Map.of("copper ore", 4, "coal", 1),
             1, 0, 0, 0,
-            "Cherry Bomb",
+            "cherry Bomb",
             false),
 
     BOMB(
             Map.of("iron ore", 4, "coal", 1),
             2, 0, 0, 0,
-            "Bomb",
+            "bomb",
             false),
 
     MEGA_BOMB(
             Map.of("gold ore", 4, "coal", 1),
             3, 0, 0, 0,
-            "Mega Bomb",
+            "mega Bomb",
             false),
 
     SPRINKLER(
             Map.of("copper bar", 1, "iron bar", 1),
             0, 1, 0, 0,
-            "Sprinkler",
+            "sprinkler",
             false),
 
     QUALITY_SPRINKLER(
             Map.of("iron bar", 1, "gold bar", 1),
             0, 2, 0, 0,
-            "Quality Sprinkler",
+            "quality sprinkler",
             false),
 
     IRIDIUM_SPRINKLER(
             Map.of("gold bar", 1, "iridium bar", 1),
             0, 3, 0, 0,
-            "Iridium Sprinkler",
+            "iridium sprinkler",
             false),
 
     CHARCOAL_KILN(
             Map.of("wood", 20, "copper bar", 2),
             0, 0, 1, 0,
-            "Charcoal Klin",
+            "charcoal klin",
             false),
 
     FURNACE(
             Map.of("copper ore", 20, "stone", 25),
             0, 0, 0, 0,
-            "Furnace",
+            "furnace",
             false),
 
     SCARECROW(
             Map.of("wood", 50, "coal", 1, "fiber", 20),
             0, 0, 0, 0,
-            "Scarecrow",
+            "scarecrow",
             false),
 
     DELUXE_SCARECROW(
             Map.of("wood", 50, "coal", 1, "fiber", 20, "iridium ore", 1),
             0, 2, 0, 0,
-            "Deluxe Scarecrow",
+            "deluxe scarecrow",
             false),
 
     BEE_HOUSE(
             Map.of("wood", 40, "coal", 8, "iron bar", 1),
             0, 1, 0, 0,
-            "Bee House",
+            "bee house",
             false),
 
     CHEESE_PRESS(
             Map.of("wood", 45, "stone", 45, "copper bar", 1),
             0, 2, 0, 0,
-            "Cheese Press",
+            "cheese press",
             false),
 
     KEG(
             Map.of("wood", 30, "copper bar", 1, "iron bar", 1),
             0, 3, 0, 0,
-            "Keg",
+            "keg",
             false),
 
     LOOM(
             Map.of("wood", 60, "fiber", 30),
             0, 3, 0, 0,
-            "Loom",
+            "loom",
             false),
 
     MAYONNAISE_MACHINE(
             Map.of("wood", 15, "stone", 15, "copper bar", 1),
             0, 0, 0, 0,
-            "Mayonnaise Machine",
+            "mayonnaise machine",
             false),
 
     OIL_MAKER(
             Map.of("wood", 100, "gold bar", 1, "iron bar", 1),
             0, 3, 0, 0,
-            "Oil Maker",
+            "oil maker",
             false),
 
     PRESERVES_JAR(
             Map.of("wood", 50, "stone", 40, "coal", 8),
             0, 2, 0, 0,
-            "Preserves Jar",
+            "preserves jar",
             false),
 
     DEHYDRATOR(
             Map.of("wood", 30, "stone", 20, "fiber", 30),
             0, 0, 0, 0,
-            "Dehydrator",
+            "dehydrator",
             false),
 
     GRASS_STARTER(
             Map.of("wood", 1, "fiber", 1),
             0, 0, 0, 0,
-            "Grass Starter",
+            "grass starter",
             false),
 
     FISH_SMOKER(
             Map.of("wood", 50, "iron bar", 3, "coal", 10),
             0, 0, 0, 0,
-            "Fish Smoker",
+            "fish smoker",
             false),
 
     MYSTIC_TREE_SEED(
             Map.of("Acorns", 5, "Maple Seeds", 5, "Pine Cones", 5, "Mahogany Seeds", 5),
             0, 0, 4, 0,
-            "Mystic Tree Seed",
+            "mystic tree seed",
             false),
 
     FRIED_EGG(
             Map.of("egg", 1),
             0, 0, 0, 0,
-            "Fried egg",
+            "fried egg",
             true),
     //sardine : sadra
     BAKED_FISH(
             Map.of("sardine", 1, "salmon", 1, "wheat", 1),
             0, 0, 0, 0,
-            "Baked Fish",
+            "baked fish",
             true),
 
     SALAD(
             Map.of("leek", 1, "dandelion", 1),
             0, 0, 0, 0,
-            "Salad",
+            "salad",
             true),
 
     OMELET(
             Map.of("egg", 1, "milk", 1),
             0, 0, 0, 0,
-            "Olmelet",
+            "olmelet",
             true),
 
     PUMPKIN_PIE(
@@ -176,25 +176,25 @@ public enum Recipe {
     TORTILLA(
             Map.of("corn", 1),
             0, 0, 0, 0,
-            "Tortilla",
+            "tortilla",
             true),
 
     MAKI_ROLL(
             Map.of("fish", 1, "rice", 1, "fiber", 1),
             0, 0, 0, 0,
-            "Maki Roll",
+            "maki roll",
             true),
 
     TRIPLE_SHOT_ESPRESSO(
             Map.of("coffee", 3),
             0, 0, 0, 0,
-            "Triple Shot Espresso",
+            "triple shot espresso",
             true),
 
     COOKIE(
             Map.of("wheat flour", 1, "sugar", 1, "egg", 1),
             0, 0, 0, 0,
-            "Cookie",
+            "cookie",
             true),
 
     HASH_BROWNS(
@@ -254,13 +254,13 @@ public enum Recipe {
     DISH_O_THE_SEA(
             Map.of("sardine", 2, "hash browns", 1),
             0, 0, 0, 2,
-            "Dish O' the Sea",
+            "dish o' the sea",
             true),
 
     SEAFOAM_PUDDING(
             Map.of("flounder", 1, "midnight carp", 1),
             0, 0, 0, 3,
-            "Seafoam Pudding",
+            "seafoam pudding",
             true),
 
     MINERS_TREAT(
