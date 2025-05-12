@@ -8,7 +8,7 @@ public class StarDropSaloon extends Shop {
     ArrayList<Recipe> recipes;
     private static StarDropSaloon instance;
     private StarDropSaloon() {
-        super(22,36,16,12);
+        super(22,36,16,12,"stardrop saloon");
         this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.OMELET);
         this.recipes.add(Recipe.PUMPKIN_PIE);

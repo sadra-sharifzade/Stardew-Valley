@@ -1,16 +1,26 @@
 package models.enums;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 public enum Weather {
-    SUNNY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.WINTER,Season.FALL))),
-    RAINY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL))),
-    SNOWY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL))),
-    STORMY(new ArrayList<>(List.of(Season.WINTER)));
+    SUNNY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.WINTER,Season.FALL)),1),
+    RAINY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL)),1.5),
+    SNOWY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL)),1.5),
+    STORMY(new ArrayList<>(List.of(Season.WINTER)),2);
     private final ArrayList<Season> applicableSeasons;
-    Weather(ArrayList<Season> applicableSeasons) {
+    private final double toolUseCoefficient;
+    Weather(ArrayList<Season> applicableSeasons,double toolUseCoefficient) {
         this.applicableSeasons = applicableSeasons;
+        this.toolUseCoefficient = toolUseCoefficient;
+    }
+    public static Weather getRandomWeather(Season season){
+        List<Weather> availableWeathers = Arrays.asList(Weather.values());
+        availableWeathers.removeIf(weather -> !weather.applicableSeasons.contains(season));
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        return availableWeathers.get(random.nextInt(availableWeathers.size()));
     }
 
 }

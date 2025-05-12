@@ -4,6 +4,7 @@ import models.App;
 import models.GameObject;
 import models.Ground;
 import models.enums.Season;
+import models.enums.Weather;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
@@ -92,7 +93,7 @@ public class Crop extends GameObject implements Plantable {
 
     @Override
     public void update() {
-        if (isWatered()) {
+        if (isWatered() || App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) || App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) {
             growStage();
         } else {
             notWateredCount++;

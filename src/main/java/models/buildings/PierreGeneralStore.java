@@ -10,7 +10,7 @@ public class PierreGeneralStore extends Shop {
 
     private static PierreGeneralStore instance;
     private PierreGeneralStore() {
-        super(38,65,18,14);
+        super(38,65,18,14,"pierre general store");
         this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.DEHYDRATOR);
         this.recipes.add(Recipe.GRASS_STARTER);

@@ -15,9 +15,12 @@ public class Game {
     private int turn;//0 up to number of players
     private DateAndTime dateAndTime = new DateAndTime();
     private Weather currentWeather = Weather.SUNNY;
-    private Weather nextDayWeather;
-    private ArrayList<Animal> animals = new ArrayList<>();
-    private ArrayList<NPC> NPCs = new ArrayList<>();
+    private Weather nextDayWeather = Weather.SUNNY;
+
+    public Weather getNextDayWeather() {return nextDayWeather;}
+
+    public void setNextDayWeather(Weather nextDayWeather) {this.nextDayWeather = nextDayWeather;}
+
     private ArrayList<Updatable> updateByTimeObjects = new ArrayList<>();
     private ArrayList<Updatable> updateByDayObjects = new ArrayList<>();
     private boolean gameDeletion;
@@ -73,9 +76,6 @@ public class Game {
 
     public void setCurrentWeather(Weather currentWeather) {this.currentWeather = currentWeather;}
 
-    public ArrayList<Animal> getAnimals() {return animals;}
-
-    public ArrayList<NPC> getNPCs() {return NPCs;}
 
     public User getUserByUsername(String username) {
         for (User player : players){

@@ -6,7 +6,7 @@ import java.util.*;
 
 import java.util.HashMap;
 
-public enum NPC implements LivingThing,Updatable {
+public enum NPC implements Updatable {
     SEBASTIAN("Sebastian", "Blacksmith", 48, 56,List.of("wool","pumpkin pie","pizza"),
           generateSebastianDialogs(), generateSebastianRequests(),20),
 
@@ -165,10 +165,6 @@ public enum NPC implements LivingThing,Updatable {
     public String getDialog(int i) { return dialogs.get(i); }
     public HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> getRequestsAndRewards() { return requestsAndRewards; }
 
-    @Override
-    public Result interact() {
-        return null;
-    }
 
     @Override
     public void update() {

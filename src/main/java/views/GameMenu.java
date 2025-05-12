@@ -65,7 +65,7 @@ public class GameMenu implements AppMenu {
         } else if ((matcher = GameMenuCommands.CHEAT_THOR.getMatcher(command)) != null) {
             int x = Integer.parseInt(matcher.group("x"));
             int y = Integer.parseInt(matcher.group("y"));
-            return GameMenuController.cheatThor(x, y);
+            return GameMenuController.cheatThor(x,y);
 
         } else if (GameMenuCommands.SHOW_WEATHER.getMatcher(command) != null) {
             return GameMenuController.showWeather();
@@ -73,15 +73,16 @@ public class GameMenu implements AppMenu {
         } else if (GameMenuCommands.FORECAST_WEATHER.getMatcher(command) != null) {
             return GameMenuController.forecastWeather();
 
-        } else if (GameMenuCommands.CHEAT_WEATHER_SET.getMatcher(command) != null) {
-            return GameMenuController.cheatSetWeather();
+        } else if ((matcher = GameMenuCommands.CHEAT_WEATHER_SET.getMatcher(command)) != null) {
+            return GameMenuController.cheatSetWeather(matcher.group("type"));
 
         } else if (GameMenuCommands.BUILD_GREENHOUSE.getMatcher(command) != null) {
             return GameMenuController.buildGreenhouse();
 
         } else if ((matcher = GameMenuCommands.SHOW_POSITION.getMatcher(command)) != null) {
             return GameMenuController.showPosition();
-
+        } else if ((matcher = GameMenuCommands.SHOW_MONEY.getMatcher(command)) != null) {
+            return GameMenuController.showMoney();
         } else if ((matcher = GameMenuCommands.WALK.getMatcher(command)) != null) {
             int x = Integer.parseInt(matcher.group("x"));
             int y = Integer.parseInt(matcher.group("y"));
@@ -111,8 +112,8 @@ public class GameMenu implements AppMenu {
 
         } else if ((matcher = GameMenuCommands.DELETE_FROM_INVENTORY.getMatcher(command)) != null) {
             String item = matcher.group("item");
-            int number = Integer.parseInt(matcher.group("number"));
-            return GameMenuController.deleteFromInventory(item, number);
+            int number = command.contains("-n")?Integer.parseInt(matcher.group("number")):1;
+            return GameMenuController.deleteFromInventory(item, number,command.contains("-n"));
 
         } else if ((matcher = GameMenuCommands.EQUIP_TOOL.getMatcher(command)) != null) {
             return GameMenuController.equipTool(matcher.group("toolName"));
@@ -245,8 +246,8 @@ public class GameMenu implements AppMenu {
 
         } else if ((matcher = GameMenuCommands.SELL_PRODUCT.getMatcher(command)) != null) {
             String productName = matcher.group("productName");
-            int count = Integer.parseInt(matcher.group("count"));
-            return GameMenuController.sellProduct(productName, count);
+            int count = command.contains("-n")?Integer.parseInt(matcher.group("count")):1;
+            return GameMenuController.sellProduct(productName, count,command.contains("-n"));
 
         } else if (GameMenuCommands.SHOW_FRIENDSHIP_LEVELS.getMatcher(command) != null) {
             return GameMenuController.showAllFriendships();

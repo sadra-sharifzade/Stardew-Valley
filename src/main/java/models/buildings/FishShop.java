@@ -9,7 +9,7 @@ public class FishShop extends Shop {
     private static FishShop instance;
 
     private FishShop() {
-        super(54,0,10,10);
+        super(54,0,10,10,"fish shop");
     }
 
     public static FishShop getInstance() {
