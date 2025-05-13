@@ -14,7 +14,11 @@ public class AppView {
     }
 
     public static Result exit() {
-        App.setCurrentMenu(Menu.EXIT_MENU);
+        switch (App.getCurrentMenu()){
+            case REGISTER_LOGIN_MENU -> App.setCurrentMenu(Menu.EXIT_MENU);
+            case MAIN_MENU -> App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
+            case PROFILE_MENU, GAME_MENU -> App.setCurrentMenu(Menu.MAIN_MENU);
+        }
         return new Result(true, "");
     }
 

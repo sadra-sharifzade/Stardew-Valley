@@ -3,6 +3,7 @@ package models.naturalResources;
 import models.App;
 import models.GameObject;
 import models.Ground;
+import models.buildings.Greenhouse;
 import models.enums.Season;
 import models.enums.Weather;
 
@@ -23,6 +24,19 @@ public class Crop extends GameObject implements Plantable {
         this.cropData = cropData;
         this.stages = cropData.getStages();
     }
+
+    @Override
+    public GameObject clone() {
+        Crop cloned = new Crop(this.shopPrice, this.sellPrice, this.energy, this.representation, this.name, this.cropData);
+        cloned.isWatered = this.isWatered;
+        cloned.isFertilized = this.isFertilized;
+        cloned.fertilizerName = this.fertilizerName;
+        cloned.notWateredCount = this.notWateredCount;
+        cloned.remainingRegrowthTime = this.remainingRegrowthTime;
+        cloned.stages = new ArrayList<>(this.stages); // <-- deep copy of the list
+        return cloned;
+    }
+
     @Override
     public void increaseRemainingRegrowthTime() {
         remainingRegrowthTime++;
@@ -72,28 +86,31 @@ public class Crop extends GameObject implements Plantable {
         for (int i : stages) {
             sum += i;
         }
-        return getTotalHarvestTime() - sum;
+        return sum;
     }
 
     public int getCurrentStage() {
         for (int i = 0; i < stages.size(); i++) {
-            if (stages.get(i) != 0) return i;
+            if (stages.get(i) != 0) return i+1;
         }
         return 0;
     }
 
+    public int getRemainingRegrowthTime() {return remainingRegrowthTime;}
+
+    public void setRemainingRegrowthTime(int remainingRegrowthTime) {
+        this.remainingRegrowthTime = remainingRegrowthTime;
+    }
+
     public void growStage() {
         int t;
-        if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) + 1);
-        /*if (getCurrentStage()==0 && !cropData.isOneTime()) {
-            remainingRegrowthTime=getRegrowthTime();
-            stages=cropData.getStages();
-        }*/ //TODO add to scythe
+        if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) - 1);
+
     }
 
     @Override
     public void update() {
-        if (isWatered() || App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) || App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) {
+        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) || App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY))&& !(App.getCurrentGame().getGameMap().getTile(x,y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;

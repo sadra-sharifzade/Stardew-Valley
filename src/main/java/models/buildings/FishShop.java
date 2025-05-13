@@ -7,9 +7,9 @@ import java.util.ArrayList;
 
 public class FishShop extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;
-    //ArrayList<Recipe> recipes;
+    //Set<Recipe> recipes;
 
-    //public ArrayList<Recipe> getRecipes() {
+    //public Set<Recipe> getRecipes() {
     //    return recipes;
     //}
 

@@ -5,6 +5,7 @@ import models.App;
 import models.GameObject;
 import models.Ground;
 import models.Updatable;
+import models.buildings.Greenhouse;
 import models.enums.Season;
 import models.enums.Weather;
 
@@ -29,6 +30,13 @@ public class Tree extends GameObject implements Plantable {
 
     public void setRemainingRegrowthTime(int remainingRegrowthTime) {
         this.remainingRegrowthTime = remainingRegrowthTime;
+    }
+
+    @Override
+    public ArrayList<Season> getSeasons() {
+        ArrayList<Season> seasons = new ArrayList<>();
+        seasons.add(season);
+        return seasons;
     }
 
     public boolean isWatered() {return isWatered;}
@@ -91,17 +99,13 @@ public class Tree extends GameObject implements Plantable {
     public void growStage() {
         int t;
         if ((t = getCurrentStage()) != 0)stages.set(t-1,stages.get(t-1)+1);
-        /*if (getCurrentStage()==0 && !cropData.isOneTime()) {
-            remainingRegrowthTime=getRegrowthTime();
-            stages=cropData.getStages();
-        }*/ //TODO add to scythe
     }
 
     public String getSource() {return source;}
 
     @Override
     public void update() {
-        if (isWatered() || App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) || App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) {
+        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) || App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY))&& !(App.getCurrentGame().getGameMap().getTile(x,y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;

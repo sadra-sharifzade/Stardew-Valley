@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 public class GameMenu implements AppMenu {
     @Override
     public Result check(Scanner scanner) {
-        if (App.isIsGameStarted()) GameMenuController.handleTurns(scanner);
+        if (App.isIsGameStarted()) if(!GameMenuController.handleTurns(scanner)) return new Result(false,"");
         String command = scanner.nextLine().trim();
         Matcher matcher;
         if (App.getCurrentGame()!=null && App.getCurrentGame().getCurrentPlayer().isAgreedToDelete()) return new Result(true, "");
@@ -54,6 +54,11 @@ public class GameMenu implements AppMenu {
         } else if ((matcher = GameMenuCommands.CHEAT_ADVANCE_TIME.getMatcher(command)) != null) {
             int hours = Integer.parseInt(matcher.group("hours"));
             return GameMenuController.cheatAdvanceTime(hours);
+
+        } else if ((matcher = GameMenuCommands.CHEAT_ADD_OBJECT.getMatcher(command)) != null) {
+            int x = Integer.parseInt(matcher.group("x"));
+            int y = Integer.parseInt(matcher.group("y"));
+            return GameMenuController.cheatAddObject(x,y,matcher.group("name"));
 
         } else if ((matcher = GameMenuCommands.CHEAT_ADVANCE_DATE.getMatcher(command)) != null) {
             int days = Integer.parseInt(matcher.group("days"));

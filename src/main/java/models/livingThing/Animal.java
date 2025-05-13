@@ -15,7 +15,17 @@ public class Animal extends GameObject implements Updatable {
     private boolean isPetted;
     private HashMap<GameObject,String> currentProductQualities;
     private User owner;
-
+    public GameObject getProduct(String product) {
+        for (GameObject object:currentProductQualities.keySet()) {
+            if (object.getName().equals(product)) {
+                return object;
+            }
+        }
+        return null;
+    }
+    public void removeProduct(GameObject product) {
+        currentProductQualities.remove(product);
+    }
     public HashMap<GameObject, String> getCurrentProductQualities() {return currentProductQualities;}
 
     public void setCurrentProductQualities(HashMap<GameObject, String> currentProductQualities) {

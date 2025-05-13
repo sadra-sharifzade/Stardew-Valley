@@ -1,6 +1,8 @@
 package models.tools;
 
 import models.*;
+import models.buildings.ShippingBin;
+import models.livingThing.Animal;
 
 public class Shear extends Tool {
     public Shear() {
@@ -25,16 +27,19 @@ public class Shear extends Tool {
         }
 
         //energy decrease anyway
-        user.increaseEnergy(-getEnergy(user));
-
-        //TODO sheep need
-
-
-        return null;
+        if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
+        if(!tile.getGameObject().getName().equalsIgnoreCase("sheep")) return new Result(false , "there is no sheep in th given direction!");
+        Animal sheep = (Animal) tile.getGameObject();
+        GameObject wool = sheep.getProduct("wool");
+        if (wool==null) return new Result(false , "the sheep has no wool");
+        if(!user.getInventory().addToInventory(wool,1)) return new Result(false , "inventory is full!");
+        sheep.removeProduct(wool);
+        user.increaseFarmExperience(5);
+        return new Result(true , "you gained wool from the sheep!");
     }
 
     @Override
     public int getEnergy(User user) {
-        return 4;
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*4);
     }
 }

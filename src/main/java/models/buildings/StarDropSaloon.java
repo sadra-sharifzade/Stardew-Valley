@@ -4,14 +4,15 @@ import models.ObjectsRegistry;
 import models.Recipe;
 
 import java.util.ArrayList;
+import java.util.Set;
 
 public class StarDropSaloon extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;
 
-    //ArrayList<Recipe> recipes;
+    //Set<Recipe> recipes;
     private static StarDropSaloon instance;
 
-    public ArrayList<Recipe> getRecipes() {
+    public Set<Recipe> getRecipes() {
         return recipes;
     }
 

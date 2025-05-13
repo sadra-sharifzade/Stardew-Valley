@@ -26,14 +26,14 @@ public abstract class Tool extends GameObject {
         }
 
         int cost = getUpgradeCost();
-        String oreName = getRequiredOre();
+        String barName = getRequiredBar();
 
-        if (user.getMoney() < cost || !user.getInventory().hasItem(oreName, 5)) {
+        if (user.getMoney() < cost || !user.getInventory().hasItem(barName, 5)) {
             return new Result(false, "You don't have enough money or materials to upgrade this tool!");
         }
 
         user.setMoney(user.getMoney() - cost);
-        user.getInventory().removeFromInventory(oreName, 5);
+        user.getInventory().removeFromInventory(barName, 5);
 
         toolLevel = toolLevel.next();
         user.setUpgradedToolToday(true);
@@ -51,12 +51,12 @@ public abstract class Tool extends GameObject {
         };
     }
 
-    protected String getRequiredOre() {
+    protected String getRequiredBar() {
         return switch (toolLevel) {
-            case BASIC -> "Copper Bar";
-            case COPPER -> "Iron Bar";
-            case IRON -> "Gold Bar";
-            case GOLD -> "Iridium Bar";
+            case BASIC -> "copper bar";
+            case COPPER -> "iron bar";
+            case IRON -> "gold bar";
+            case GOLD -> "iridium bar";
             default -> "";
         };
     }

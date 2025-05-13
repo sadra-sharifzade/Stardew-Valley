@@ -25,8 +25,8 @@ public class Pickaxe extends Tool {
 
         // Remove plowed ground marks
         if (ground == Ground.PLOWED_SOIL) {
+            if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
             tile.setGround(Ground.SOIL);
-            user.increaseEnergy(-getEnergy(user));
             return new Result(true, "Removed plowed ground marks.");
         }
 
@@ -75,35 +75,37 @@ public class Pickaxe extends Tool {
 
                 default:
                     // For other objects
+                    if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
                     tile.setGameObject(ObjectsRegistry.create("empty"));
-                    user.increaseEnergy(-getEnergy(user));
+                    user.increaseMiningExperience(10);
                     return new Result(true, "Removed object from the ground.");
             }
         }
 
         // If nothing to break
-        user.increaseEnergy(-getFailedEnergy(user));
+        if(!user.increaseEnergy(-getFailedEnergy(user)))  return new Result(false,"you don't have enough energy! use next turn");
         return new Result(false, "Nothing to break here!");
     }
 
     private Result handleMineralMining(User user, Tile tile, String itemName) {
+        if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
         tile.setGameObject(ObjectsRegistry.create("empty"));
         int randomAmount = (int)(Math.random() * 4) + 1;
         boolean isSuccessful = user.getInventory().addToInventory(itemName , randomAmount);
-        user.increaseEnergy(-getEnergy(user));
 
         if (!isSuccessful){
             return new Result(false , "the inventory is full!");
         }
+        user.increaseMiningExperience(10);
         return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory.");
     }
 
     private Result handleMineralMining(User user, Tile tile, String itemName, ToolLevel requiredLevel) {
         if (this.toolLevel.getLevel() >= requiredLevel.getLevel()) {
+            if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");;
             tile.setGameObject(ObjectsRegistry.create("empty"));
             int randomAmount = (int)(Math.random() * 4) + 1;
             boolean isSuccessful = user.getInventory().addToInventory(itemName , randomAmount);
-            user.increaseEnergy(-getEnergy(user));
 
             if (!isSuccessful){
                 return new Result(false , "the inventory is full!");
@@ -111,7 +113,8 @@ public class Pickaxe extends Tool {
 
             return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory.");
         }
-        user.increaseEnergy(-getFailedEnergy(user));
+        if(!user.increaseEnergy(-getFailedEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");;
+        user.increaseMiningExperience(10);
         return new Result(false, "Your pickaxe isn't strong enough to mine this " + itemName + "!");
     }
 
@@ -120,14 +123,14 @@ public class Pickaxe extends Tool {
         int energyCost = 5 - toolLevel.getLevel(); // Basic:5, Copper:4, Iron:3, Gold:2, Iridium:1
 
         // Apply mining skill reduction
-        if (user.getMineExperience() == 4) {
+        if (user.getMineLevel() == 4) {
             energyCost = Math.max(energyCost - 1, 0);
         }
 
-        return Math.max(energyCost, 0);
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*Math.max(energyCost, 0));
     }
 
     public int getFailedEnergy(User user) {
-        return Math.max(getEnergy(user) - 1, 0);
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*Math.max(getEnergy(user) - 1, 0));
     }
 }

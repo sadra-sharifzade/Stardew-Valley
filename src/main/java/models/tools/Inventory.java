@@ -28,7 +28,7 @@ public class Inventory {
 
     public GameObject getGameObject(String toolName) {
         for (GameObject gameObject : daraiy.keySet()) {
-            if (gameObject.getName().equals(toolName)) {
+            if (gameObject.getName().equalsIgnoreCase(toolName)) {
                 return gameObject;
             }
         }
@@ -36,7 +36,7 @@ public class Inventory {
     }
     public int getQuantity(String object) {
         for (GameObject gameObject : daraiy.keySet()) {
-            if (gameObject.getName().equals(object)) {
+            if (gameObject.getName().equalsIgnoreCase(object)) {
                 return daraiy.get(gameObject);
             }
         }
@@ -44,7 +44,7 @@ public class Inventory {
     }
     public boolean addToInventory(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {
-            if (gameObject.getName().equals(gameObjectName)) {
+            if (gameObject.getName().equalsIgnoreCase(gameObjectName)) {
                 int currentQuantity = daraiy.get(gameObject);
                 daraiy.put(gameObject, currentQuantity + quantity);
                 return true;
@@ -66,7 +66,7 @@ public class Inventory {
     // for upgrading and stuff
     public void removeFromInventory(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {
-            if (gameObject.getName().equals(gameObjectName)) {
+            if (gameObject.getName().equalsIgnoreCase(gameObjectName)) {
                 int currentQuantity = daraiy.get(gameObject);
                 daraiy.put(gameObject, currentQuantity - quantity);
                 if(daraiy.get(gameObject) == 0) {
@@ -80,15 +80,10 @@ public class Inventory {
         }
         throw new RuntimeException("use hasItem!");
     }
-    //TODO: alireza, for trash;
-    //TODO: hashem, cheat code!
-    public boolean deleteFromInventory(GameObject gameObject) {
-        return false;
-    }
 
     public boolean hasItem(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {
-            if (gameObject.getName().equals(gameObjectName)) {
+            if (gameObject.getName().equalsIgnoreCase(gameObjectName)) {
                 return daraiy.get(gameObject) - quantity >= 0;
             }
         }

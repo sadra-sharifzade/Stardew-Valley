@@ -17,8 +17,14 @@ public class User {
     private int id;
     private GameObject currentItem;
     private int energy = 200;
+    private int turnEnergy = 0;
+
+    public int getTurnEnergy() {return turnEnergy;}
+
+    public void setTurnEnergy(int turnEnergy) {this.turnEnergy = turnEnergy;}
+
     private boolean unlimitedEnergy = false;
-    private HashMap<Integer,String> questions;
+    private Map.Entry<Integer,String> questions;
     private boolean isLoggedIn;
     private int maxMoney;
     private int gamesPlayed;
@@ -35,8 +41,6 @@ public class User {
     private int mineExperience;
     private int natureExperience;
     private int fishingExperience;
-    private ArrayList<Recipe> craftingRecipes;
-    private ArrayList<Recipe> cookingRecipes;
     private HashMap<Animal,Integer> animalFriendships = new HashMap<>();
     private int money;
     private boolean hasMessage;
@@ -51,6 +55,7 @@ public class User {
     private boolean isAskedForMarriage;
     private HashMap<User,ArrayList<Trade>> tradesHistory= new HashMap<>();
     private HashMap<User,ArrayList<Trade>> activeTrades= new HashMap<>();
+    private HashMap<GameObject,Integer> refrigerator = new HashMap<>();
     private User spouse;
     private Map<User, String> pendingMarriageRequests = new HashMap<>();
     private long halfEnergyUntil = 0;
@@ -61,17 +66,34 @@ public class User {
     private HashMap<NPC,Boolean> npcGiveGift = new HashMap<>();
     private ArrayList<String> activeQuests = new ArrayList<>();
 
-    private ArrayList<Recipe> gainedCraftingRecipes;
-    private ArrayList<Recipe> gainedCookingRecipes;
+    private Set<Recipe> gainedCraftingRecipes;
+    private Set<Recipe> gainedCookingRecipes;
 
-    public ArrayList<Recipe> getGainedCraftingRecipes() {
+    public Set<Recipe> getGainedCraftingRecipes() {
         return gainedCraftingRecipes;
     }
 
-    public ArrayList<Recipe> getGainedCookingRecipes() {
+    public Set<Recipe> getGainedCookingRecipes() {
         return gainedCookingRecipes;
     }
-
+    public void addToRefrigerator(GameObject gameObject,int amount) {
+        for (GameObject gameObjects : refrigerator.keySet()) {
+            if (gameObjects.getName().equals(gameObject.getName())) {
+                int currentQuantity = refrigerator.get(gameObjects);
+                refrigerator.put(gameObject, currentQuantity + amount);
+                return;
+            }
+        }
+        refrigerator.put(gameObject,amount);
+    }
+    public Map.Entry<GameObject,Integer> getFromRefrigerator(String objectName) {
+        for (GameObject gameObjects : refrigerator.keySet()) {
+            if (gameObjects.getName().equals(objectName)) {
+                return Map.entry(gameObjects, refrigerator.get(gameObjects));
+            }
+        }
+        return null;
+    }
     private boolean isPassedOut;
 
     public void setIsPassedOut(boolean passedOut) {
@@ -82,10 +104,9 @@ public class User {
         return isPassedOut;
     }
 
-    private void checkIfFeinted() {}
     private boolean upgradedToolToday = false;
 
-    public User(String username, String password, String nickName, String email, boolean isMale, HashMap<Integer, String> questions) {
+    public User(String username, String password, String nickName, String email, boolean isMale, Map.Entry<Integer, String> questions) {
         this.username = username;
         this.password = password;
         this.nickName = nickName;
@@ -98,8 +119,13 @@ public class User {
             activeQuests.add(npc.getName().toLowerCase()+" first quest");
             npcGiveGift.put(npc,false);
         }
-        this.gainedCookingRecipes = new ArrayList<>();
-        this.gainedCraftingRecipes = new ArrayList<>();
+        inventory.addToInventory("hoe",1);
+        inventory.addToInventory("pickaxe",1);
+        inventory.addToInventory("axe",1);
+        inventory.addToInventory("watering can",1);
+        inventory.addToInventory("scythe",1);
+        this.gainedCookingRecipes = new HashSet<>();
+        this.gainedCraftingRecipes = new HashSet<>();
         gainedCraftingRecipes.add(Recipe.MAYONNAISE_MACHINE);
         gainedCraftingRecipes.add(Recipe.SCARECROW);
         gainedCraftingRecipes.add(Recipe.FURNACE);
@@ -114,7 +140,7 @@ public class User {
         animalFriendships.put(animal,Math.min(animalFriendships.get(animal)+amount,1000));
     }
     public void showTrade(){};
-    public HashMap<Integer, String> getQuestions() {return questions;}
+    public Map.Entry<Integer, String> getQuestions() {return questions;}
     public void increaseNPCFriendship(NPC npc,int amount){
         int level = npcFriendships.get(npc)/200;
         npcFriendships.put(npc,Math.min(799,npcFriendships.get(npc)+amount));
@@ -139,7 +165,7 @@ public class User {
         int[] dx = { -1,  0,  1, -1, 0, 1, -1, 0, 1 };
         int[] dy = { -1, -1, -1,  0, 0, 0,  1, 1, 1 };
         GameMap gameMap = App.getCurrentGame().getGameMap();
-        return gameMap.getTile(x+dx[direction], y+dy[direction]);
+        return gameMap.getTile(x+dx[direction-1], y+dy[direction-1]);
     }
     public GameObject getCurrentItem() {
         return currentItem;
@@ -205,12 +231,15 @@ public class User {
         this.energy = energy;
     }
 
-    public void increaseEnergy(int amount) {
-        if(unlimitedEnergy) { return;}
+    public boolean increaseEnergy(int amount) {
+        if(unlimitedEnergy) { return true;}
+        if (turnEnergy-amount>50) return false;
         this.energy += amount;
+        turnEnergy-=amount;
         if(this.energy > 200){
             this.energy = 200;
         }
+        return true;
     }
 
     public void setUnlimitedEnergy() {
@@ -237,9 +266,11 @@ public class User {
     public int getGamesPlayed() {return gamesPlayed;}
 
     public void setGamesPlayed(int gamesPlayed) {this.gamesPlayed = gamesPlayed;}
-// yooo fuckkkkkkk
     public Building getCurrentBuilding() {
-        return PierreGeneralStore.getInstance();
+        if (App.getCurrentGame().getGameMap().getTile(x,y).getArea() instanceof Building) {
+            return (Building) App.getCurrentGame().getGameMap().getTile(x,y).getArea();
+        }
+        return null;
     }
 
     public void setCurrentBuilding(Building currentBuilding) {this.currentBuilding = currentBuilding;}
@@ -264,6 +295,70 @@ public class User {
 
     public void setNatureExperience(int natureExperience) {this.natureExperience = natureExperience;}
 
+    public int getFarmLevel() {
+        return (farmExperience-50)/100;
+    }
+    public int getMineLevel() {
+        return (mineExperience-50)/100;
+    }
+    public int getNatureLevel() {
+        return (natureExperience-50)/100;
+    }
+    public int getFishingLevel() {
+        return (fishingExperience-50)/100;
+    }
+    public void increaseFishingExperience(int amount) {
+        int level1 = getFishingLevel();
+        fishingExperience += amount;
+        int level2 = getFishingLevel();
+        if (level1!=level2) {
+            for (Recipe recipe:Recipe.values()){
+                if (level2>=recipe.getFishingRequiredLevel()){
+                    if (recipe.isCooking()) gainedCookingRecipes.add(recipe);
+                    else gainedCraftingRecipes.add(recipe);
+                }
+            }
+        }
+    }
+    public void increaseMiningExperience(int amount) {
+        int level1 = getMineLevel();
+        mineExperience += amount;
+        int level2 = getMineLevel();
+        if (level1!=level2) {
+            for (Recipe recipe:Recipe.values()){
+                if (level2>=recipe.getMiningRequiredLevel()){
+                    if (recipe.isCooking()) gainedCookingRecipes.add(recipe);
+                    else gainedCraftingRecipes.add(recipe);
+                }
+            }
+        }
+    }
+    public void increaseFarmExperience(int amount) {
+        int level1 = getFarmLevel();
+        farmExperience += amount;
+        int level2 = getFarmLevel();
+        if (level1!=level2) {
+            for (Recipe recipe:Recipe.values()){
+                if (level2>=recipe.getFarmingRequiredLevel()){
+                    if (recipe.isCooking()) gainedCookingRecipes.add(recipe);
+                    else gainedCraftingRecipes.add(recipe);
+                }
+            }
+        }
+    }
+    public void increaseForagingExperience(int amount) {
+        int level1 = getNatureLevel();
+        natureExperience += amount;
+        int level2 = getNatureLevel();
+        if (level1!=level2) {
+            for (Recipe recipe:Recipe.values()){
+                if (level2>=recipe.getForagingRequiredLevel()){
+                    if (recipe.isCooking()) gainedCookingRecipes.add(recipe);
+                    else gainedCraftingRecipes.add(recipe);
+                }
+            }
+        }
+    }
 
 
     public int getFishingExperience() {return fishingExperience;}
@@ -300,8 +395,8 @@ public class User {
     }
 
     public String getCurrentBuildingName() {
-        //TODO
-        return "aaaa";
+        if (getCurrentBuilding()==null) return "";
+        return getCurrentBuilding().getName();
     }
 
     @Override
@@ -314,8 +409,7 @@ public class User {
         return username.hashCode();
     }
     public boolean isNearby(User other) {
-        //TODO two users are near?
-        return false;
+        return Math.abs(x-other.x)>1 || Math.abs(y-other.y)>1;
     }
 
     public boolean isHasMessage() {

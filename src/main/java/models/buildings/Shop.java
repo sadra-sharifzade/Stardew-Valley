@@ -5,14 +5,16 @@ import models.enums.InventoryType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Shop extends Building {
     public int startingHour;
     public int endingHour;
     protected HashMap<String, Integer> products = new HashMap<>();
-    final ArrayList<Recipe> recipes;
+    final Set<Recipe> recipes;
 
-    public ArrayList<Recipe> getRecipes() {
+    public Set<Recipe> getRecipes() {
         return recipes;
     }
 
@@ -20,9 +22,8 @@ public class Shop extends Building {
         super(x, y, width, height,name);
         this.startingHour = startingHour;
         this.endingHour = endingHour;
-        recipes = new ArrayList<>();
+        recipes = new HashSet<>();
     }
-    //TODO : Sadra, at the end of everyday, refill shops
     public void reset() {
         products.clear();
     }
@@ -52,16 +53,17 @@ public class Shop extends Building {
                 }
                 return new Result(false, "Not enough money!");
             }
-            return new Result(false, "already have deluxe pock");
+            return new Result(false, "already have deluxe pack");
         }
+        double coefficient = this.getName().equals("jojo mart")?1.25:1;
         if(currentuser.getInventory().getDaraiy().size() < currentuser.getInventory().getType().getSize()) {
             for(String product : products.keySet()) {
                 if(product.equals(name)) {
                     if(products.get(product) < count) {
                         return new Result(false, "we only have " + products.get(product) + " of " + product);
                     }
-                   if(currentuser.getMoney() >= ObjectsRegistry.create(name).getShopPrice() * count) {
-                       currentuser.setMoney(currentuser.getMoney() - ObjectsRegistry.create(name).getShopPrice() * count);
+                   if(currentuser.getMoney() >= (int)(ObjectsRegistry.create(name).getShopPrice() * count*coefficient)) {
+                       currentuser.setMoney(currentuser.getMoney() - (int)(ObjectsRegistry.create(name).getShopPrice() * count*coefficient));
                        currentuser.getInventory().addToInventory(name, count);
                        products.put(product, products.get(product) - count);
                        return new Result(true, "successfully purchased");

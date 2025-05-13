@@ -10,7 +10,7 @@ public class CarpenterShop extends Shop{
     ArrayList<Building> buildings;
     private static CarpenterShop instance;
     private CarpenterShop() {
-        super(78,60,9,10, 9, 20);
+        super(78,60,9,10, 9, 20,"carpenter shop");
         reset();
     }
     public static CarpenterShop getInstance(){

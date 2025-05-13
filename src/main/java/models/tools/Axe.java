@@ -28,8 +28,8 @@ public class Axe extends Tool {
 
         if (object instanceof Tree) {
             //give wood and one random foraging seed
+            if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
-            user.increaseEnergy(-getEnergy(user));
 
             int woodAmount = (int)(Math.random() * 4) + 1; // 1–4 wood
             String seed = getRandomForagingSeed();
@@ -40,23 +40,24 @@ public class Axe extends Tool {
             if (!woodAdded || !seedAdded) {
                 return new Result(false, "Inventory is full!");
             }
-
+            user.increaseForagingExperience(10);
             return new Result(true, "Chopped the tree and got " + woodAmount + " wood and 1 " + seed + ".");
         }
 
         if (object.getName().equals("wood")) {
+            if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
             boolean woodAdded = user.getInventory().addToInventory("wood", 1);
             if (!woodAdded){
                 return new Result(false, "Inventory is full!");
             }
             tile.setGameObject(ObjectsRegistry.create("empty"));
-            user.increaseEnergy(-getEnergy(user));
+            user.increaseForagingExperience(10);
             return new Result(true, "Chopped the wood and got 1 wood.");
         }
 
         // Tile is empty
-        user.increaseEnergy(-getFailedEnergy(user));
+        if(!user.increaseEnergy(-getFailedEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
         return new Result(false, "There's nothing to chop here!");
     }
 
@@ -72,10 +73,10 @@ public class Axe extends Tool {
     @Override
     public int getEnergy(User user) {
         int energyCost = 5 - toolLevel.getLevel();
-        return Math.max(energyCost, 0);
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*Math.max(energyCost, 0));
     }
 
     public int getFailedEnergy(User user) {
-        return Math.max(getEnergy(user) - 1, 0);
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*Math.max(getEnergy(user) - 1, 0));
     }
 }

@@ -14,7 +14,7 @@ public class ProfileMenuController {
         if (newUsername.equals(user.getUsername())) {
             return new Result(false, "username must be different.");
         }
-
+        if (App.getUser(newUsername) == null) return new Result(false, "username exist.");
         user.setUsername(newUsername);
 
         return new Result(true,"Username Changed Successfully.");
@@ -32,8 +32,11 @@ public class ProfileMenuController {
     public static Result changeEmail(String newEmail){
         User user = App.getCurrentUser();
 
-        if (!newEmail.matches("^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+        if (!newEmail.matches("^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") || newEmail.contains("..")) {
             return new Result(false, "Invalid email format.");
+        }
+        if(newEmail.equals(user.getEmail())){
+            return new Result(false, "email must be different.");
         }
 
         user.setEmail(newEmail);
@@ -95,12 +98,12 @@ public class ProfileMenuController {
             if (user == null) {
                 return new Result(false, "User not found.");
             }
-
+            //TODO
             String message = "=== User Profile ===\n"
                     + "Username: " + user.getUsername() + "\n"
                     + "Nickname: " + user.getNickName() + "\n"
                     + "Highest Money Earned: $" + user.getMaxMoney() + "\n"
-                    + "Games Played: " + user.getGamesPlayed();
+                    + "Number of Games Played: " + user.getGamesPlayed();
 
             return new Result(true, message);
     }

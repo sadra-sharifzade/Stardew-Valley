@@ -48,6 +48,7 @@ public class WateringCan extends Tool {
         }
 
         GameObject object = tile.getGameObject();
+        if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");;
 
         if (object instanceof Tree){
             Tree tree = (Tree) object;
@@ -62,9 +63,8 @@ public class WateringCan extends Tool {
         if (tile.getGround() == Ground.WATER){
             this.amountOfUsed = 0;
         }
-        user.increaseEnergy(-getEnergy(user));
 
-        return new Result(true , "the " + object.getName() + "watered. ");
+        return new Result(true , "the " + object.getName() + " watered. ");
 
     }
 
@@ -84,10 +84,10 @@ public class WateringCan extends Tool {
             energyCost = 1;
         }
 
-        if (user.getFarmExperience() == 4){
+        if (user.getFarmLevel() == 4){
             energyCost-=1;
         }
-        return energyCost;
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*energyCost);
     }
     public int getHowMuchWater() {
         switch (toolLevel) {

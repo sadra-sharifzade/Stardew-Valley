@@ -19,8 +19,45 @@ import java.util.stream.Collectors;
 public class GameMenuController {
     private static Game game;
 
-    public static void handleTurns(Scanner scanner) {
+    public static boolean handleTurns(Scanner scanner) {
         System.out.println("Turn of " + game.getCurrentPlayer().getNickName());
+        if (game.isGameDeletion()) {
+            if (game.getCurrentPlayer().isAgreedToDelete()) {
+                App.setIsGameStarted(false);
+                for (User user : game.getPlayers()) {
+                    user.setCurrentGameId(0);
+                    user.setAgreedToDelete(false);
+                }
+                App.setCurrentGame(null);
+                game = null;
+                System.out.println("\u001B[31mGame deleted! You are now in game menu.\u001B[0m");
+                return false;
+            }
+            else while (true) {
+                System.out.println("Do you want to delete this game? (y/n)");
+                String answer = scanner.nextLine();
+                if (answer.equals("y")) {
+                    game.getCurrentPlayer().setAgreedToDelete(true);
+                    game.increaseTurn();
+                    System.out.println("You agreed to delete this game.turn skipped.");
+                    return false;
+                } else if (answer.equals("n")) {
+                    game.getCurrentPlayer().setAgreedToDelete(false);
+                    game.setGameDeletion(false);
+                    for (User user:game.getPlayers()) user.setAgreedToDelete(false);
+                    System.out.println(game.getCurrentPlayer().getNickName() + " disagreed to delete this game.");
+                    System.out.println(game.getCurrentPlayer().getNickName()+" continue your turn");
+                    return true;
+                }
+            }
+
+        }
+        User currentUser = game.getCurrentPlayer();
+        if (currentUser.getIsPassedOut()){
+            System.out.println("you have passed out! turn skipped.");
+            game.increaseTurn();
+            return false;
+        }
         if (game.getCurrentPlayer().isHasMessage()){
             System.out.println("you have unread message.");
             game.getCurrentPlayer().setHasMessage(false);
@@ -46,34 +83,12 @@ public class GameMenuController {
             game.getCurrentPlayer().setHasFlower(false);
         }
 
-        if (game.isGameDeletion()) {
-            if (game.getCurrentPlayer().isAgreedToDelete()) {
-                App.setIsGameStarted(false);
-                App.setCurrentGame(null);
-                game = null;
-                System.out.println("Game deleted! You are now in game menu.");
-            }
-            while (true) {
-                System.out.println("Do you want to delete this game? (y/n)");
-                String answer = scanner.nextLine();
-                if (answer.equals("y")) {
-                    game.getCurrentPlayer().setAgreedToDelete(true);
-                    System.out.println("You agreed to delete this game.turn skipped.");
-                    return;
-                } else if (answer.equals("n")) {
-                    game.getCurrentPlayer().setAgreedToDelete(false);
-                    game.setGameDeletion(false);
-                    System.out.println(game.getCurrentPlayer().getNickName() + " disagreed to delete this game.");
-                    return;
-                }
-            }
-
-        }
+        return true;
     }
 
     public static Result newGame(String users, Scanner scanner) {
-        String[] players = users.split("\\s+");
-        if (players.length == 0) return new Result(false, "The user flag is empty");
+        if (users.matches("\\s*")) return new Result(false,"user flag is empty");
+        String[] players = users.trim().split("\\s+");
         if (players.length > 3) return new Result(false, "Too many players");
         if (App.getCurrentUser().getCurrentGameId() != 0) return new Result(false, "You are already in a game");
         ArrayList<User> playerList = new ArrayList<>();
@@ -87,6 +102,7 @@ public class GameMenuController {
         App.setCurrentGame(new Game(playerList));
         game = App.getCurrentGame();
         for (User user:game.getPlayers()){
+            user.setCurrentGameId(game.getId());
             for (User user1: game.getPlayers()) {
                 user1.getFriendshipWithOtherUsers().put(user, 0);
                 user1.getTalkHistory().put(user, "");
@@ -144,7 +160,10 @@ public class GameMenuController {
             }
         }
     }
-
+    public static Result cheatAddObject(int x,int y,String object){
+        game.getGameMap().setGameObject(x, y, object);
+        return new Result(true, "cheat added");
+    }
     public static void generateMap() {
         var map = game.getGameMap();
         map.addBuilding(FishShop.getInstance());
@@ -270,7 +289,7 @@ public class GameMenuController {
     }
 
     public static Result exitGame() {
-        if (!App.getCurrentUser().equals(game.getOwner()))
+        if (!game.getCurrentPlayer().equals(game.getOwner()))
             return new Result(false, "Only the starter of the game can exit the game!");
         //TODO save
         App.setIsGameStarted(false);
@@ -281,11 +300,13 @@ public class GameMenuController {
 
     public static Result deleteGame() {
         game.setGameDeletion(true);
+        game.getCurrentPlayer().setAgreedToDelete(true);
         game.increaseTurn();
         return new Result(true, "Your request to delete the game will be sent to other players! your turn skipped");
     }
 
     public static Result nextTurn() {
+        game.getCurrentPlayer().setTurnEnergy(0);
         game.increaseTurn();
         if (game.getTurn() == 0) game.getDateAndTime().nextHour(game);
         return new Result(true, "Your turn skipped!");
@@ -315,20 +336,21 @@ public class GameMenuController {
         for (int i = 0; i < hours; i++) {
             game.getDateAndTime().nextHour(game);
         }
-        return new Result(true, hours + "hours passed!");
+        return new Result(true, hours + " hours passed!");
     }
 
     public static Result cheatAdvanceDate(int days) {
         for (int i = 0; i < days*14; i++) {
             game.getDateAndTime().nextHour(game);
         }
-        return new Result(true, days + " hours passed!");
+        return new Result(true, days + " days passed!");
     }
 
     public static Result showSeason() {return new Result(true, "It's " + game.getDateAndTime().getCurrentSeason());}
 
     public static Result cheatThor(int x, int y) {
         GameMap map = game.getGameMap();
+        if (map.getTile(x, y).getArea() instanceof Greenhouse) return new Result(true, "thor does not affect greenhouse!");
         GameObject object = map.getGameObject(x, y);
         if (object instanceof Plantable || object instanceof ForagingCrops) {
             if (object instanceof Tree) map.setGameObject(x,y,"coal");
@@ -359,13 +381,15 @@ public class GameMenuController {
         GameMap map = game.getGameMap();
         for (int i = 0; i < greenhouse.getHeight(); i++) {
             int t = greenhouse.getWidth();
-            map.setGameObject(greenhouse.getX(), greenhouse.getY() + i, "fence");
+            if (i!=0) {
+                map.setGameObject(greenhouse.getX(), greenhouse.getY() + i, "fence");
+                map.setGameObject(greenhouse.getX() + t-1, greenhouse.getY() + i, "fence");
+            }
             for (int j = 1; j < greenhouse.getWidth() - 1; j++) {
                 if (i != greenhouse.getHeight() - 1)
                     map.setGround(greenhouse.getX() + j, greenhouse.getY() + i, Ground.PLOWED_SOIL);
                 else map.setGameObject(greenhouse.getX() + j, greenhouse.getY() + i, "fence");
             }
-            map.setGameObject(greenhouse.getX() + t, greenhouse.getY() + i, "fence");
         }
         for (int i = 0; i < greenhouse.getWidth(); i++)
             map.setGround(greenhouse.getX() + i, greenhouse.getY(), Ground.WATER);
@@ -387,12 +411,13 @@ public class GameMenuController {
 
         int stepsNeeded = path.size() - 1;
 
-        if (energy < stepsNeeded / 20) {
+        if (energy < stepsNeeded / 20 || user.getTurnEnergy()+stepsNeeded / 20 >50) {
             System.out.println("Not enough energy to reach the destination.Wanna go?(yes / no)");
             String answer = scanner.nextLine();
             if (answer.equals("yes")) {
                 user.setEnergy(0);
                 user.setIsPassedOut(true);
+                game.increaseTurn();
                 return new Result(false, "passed out!");
             } else if (answer.equals("no")) {
                 return new Result(false, "You will stay here.");
@@ -527,7 +552,7 @@ public class GameMenuController {
                 else if (!t) System.out.print(tile.getGround().getColor() +
                                                  tile.getGameObject().getRepresentation().replace("u001B", "\u001B"));
             }
-            System.out.println();
+            System.out.println("\u001B[0m\u001B[30m");
         }
         return new Result(true, "\u001B[0m");
     }
@@ -573,28 +598,22 @@ public class GameMenuController {
         for (Map.Entry<GameObject, Integer> entry : daraiy.entrySet()) {
             inventoryList.append(entry.getKey().getName() + " : " + entry.getValue()).append("\n");
         }
-        return new Result(true, inventoryList.toString() + "You have " + daraiy.size() + " in inventory!");
+        return new Result(true, inventoryList.toString() + "You have " + daraiy.size() + " items in your inventory!");
     }
 
 
-    public static Result deleteFromInventory(String itemName,int number) {
+    public static Result deleteFromInventory(String itemName,int number,boolean deleteAll) {
         User user = game.getCurrentPlayer();
-        if (user == null) {
-            return new Result(false,"no user logged in!");
-        }
 
         Inventory inventory = user.getInventory();
-        if (inventory == null) {
-            return new Result(false,"no inventory!");
-        }
 
         GameObject object = inventory.getGameObject(itemName);
         if (object == null) {
             return new Result(false,"this object doesn't exist in your inventory!");
         }
-
+        if(deleteAll) number = inventory.getQuantity(itemName);
         if (!inventory.hasItem(itemName,number)){
-            return new Result(false , "you don't have this amount of objec!t");
+            return new Result(false , "you don't have this amount of object!");
         }
 
         int moneyGetBack = (int) (object.getSellPrice() * number * user.getTrashCan().getRefundRate());
@@ -675,7 +694,7 @@ public class GameMenuController {
             return new Result(false, "You don't have this tool!");
         }
 
-        if (!user.getCurrentBuildingName().equals("Blacksmith")) {
+        if (!user.getCurrentBuildingName().equals("blacksmith")) {
             return new Result(false, "You must be in the Blacksmith to upgrade tools!");
         }
 
@@ -773,7 +792,11 @@ public class GameMenuController {
                         "Unexpected value: " + game.getDateAndTime().getCurrentSeason());
             };
         }
-        tile.setGameObject(ObjectsRegistry.create(name));
+        Plantable plantObject = (Plantable) ObjectsRegistry.create(name);
+        if (!plantObject.getSeasons().contains(game.getDateAndTime().getCurrentSeason()) && !(tile.getArea() instanceof Greenhouse)){
+            return new Result(false, "You can't plant this seed in this season out of greenhouse");
+        }
+        tile.setGameObject((GameObject) plantObject);
         game.addToUpdateByDayObjects((Plantable) tile.getGameObject());
         return new Result(true, "You planted " + tile.getGameObject().getName());
     }
@@ -833,9 +856,9 @@ public class GameMenuController {
                     int j = random.nextInt(0, cropPositions.size());
                     Map.Entry<Integer,Integer> cropPosition = cropPositions.get(j);
                     cropPositions.remove(j);
-                    Plantable crop =(Plantable) game.getGameMap().getGameObject(farm.getX() + cropPosition.getKey(), farm.getY() + cropPosition.getValue());
+                    Plantable crop =(Plantable) game.getGameMap().getGameObject(cropPosition.getKey(), cropPosition.getValue());
                     if (crop.getRegrowthTime()!=0) crop.increaseRemainingRegrowthTime();
-                    else game.getGameMap().setGameObject(farm.getX() + cropPosition.getKey(), farm.getY() + cropPosition.getValue(),"empty");
+                    else game.getGameMap().setGameObject(cropPosition.getKey(),cropPosition.getValue(),"empty");
                 }
             }
         }
@@ -863,8 +886,8 @@ public class GameMenuController {
                     }
                 }
                 int energy = game.getCurrentPlayer().getEnergy();
-                if(energy < 2){
-                    return new Result(false, "Not enough energy!");
+                if(energy < 2 || game.getCurrentPlayer().getTurnEnergy()+2>50) {
+                    return new Result(false, "Not enough energy! use next turn!");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
                     String ingredientName = ingredient.getKey();
@@ -885,7 +908,20 @@ public class GameMenuController {
 
 
     public static Result placeItemOnTheGround(String itemName, int direction) {
-        return null;
+        User user = game.getCurrentPlayer();
+        itemName = itemName.toLowerCase();
+        GameObject object = user.getInventory().getGameObject(itemName);
+        if (direction<1 || direction>9 || direction==5) return new Result(false, "the input direction is not valid!");
+        Tile tile = user.getTile(direction);
+        if (tile == null) return new Result(false, "the input tile is not valid!");
+        if(!tile.getGameObject().getName().equals("empty")) return new Result(false, "the input tile is not empty!");
+        if (object instanceof Placeable){
+            tile.setGameObject(object);
+            return new Result(true, itemName+ " placed successfully!");//TODO placeables
+        } else if (object instanceof Artisan){
+            tile.setGameObject(object);
+            return new Result(true, itemName+ " placed successfully!");
+        } else return new Result(false, "this item is not placeable!");
     }
 
     public static Result cheatAddItem(String itemName, int count) {
@@ -896,11 +932,21 @@ public class GameMenuController {
     }
 
     public static Result putToRefrigerator(String itemName) {
-        return null;
+        User user = game.getCurrentPlayer();
+        if (!user.getCurrentBuildingName().equals("home")) return new Result(false,"you are not in your home!");
+        if (ObjectsRegistry.create(itemName).getEnergy()==0) return new Result(false,"this item is not eatable!");
+        user.addToRefrigerator(user.getInventory().getGameObject("itemName"),user.getInventory().getQuantity(itemName));
+        return new Result(true,"item added to refrigerator successfully!");
     }
 
     public static Result pickFromRefrigerator(String itemName) {
-        return null;
+        User user = game.getCurrentPlayer();
+        if (!user.getCurrentBuildingName().equals("home")) return new Result(false,"you are not in your home!");
+        if (ObjectsRegistry.create(itemName).getEnergy()==0) return new Result(false,"this item is not eatable!");
+        Map.Entry<GameObject,Integer> entry = user.getFromRefrigerator(itemName);
+        if (entry==null) return new Result(false,"you don't have a " + itemName + " in your refrigerator!");
+        if (!user.getInventory().addToInventory(entry.getKey(),entry.getValue())) return new Result(false,"inventory is full!");
+        return new Result(true,"item added to inventory successfully!");
     }
 
     public static Result showCookingRecipes() {
@@ -926,8 +972,8 @@ public class GameMenuController {
                     }
                 }
                 int energy = game.getCurrentPlayer().getEnergy();
-                if(energy < 3){
-                    return new Result(false, "Not enough energy!");
+                if(energy < 3 || game.getCurrentPlayer().getTurnEnergy()+3>50){
+                    return new Result(false, "Not enough energy! use next turn");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
                     String ingredientName = ingredient.getKey();
@@ -1085,7 +1131,7 @@ public class GameMenuController {
                 animal = animals;
             }
         }
-        //TODO weather
+        if (!game.getCurrentWeather().equals(Weather.SUNNY)) return new Result(false, "you can't shepherd animals in this weather!");
         if (animal == null) return new Result(false, "you don't have a animal with this name");
         GameMap map = game.getGameMap();
         map.setGameObject(animal.getX(),animal.getY(),"empty");
@@ -1165,7 +1211,7 @@ public class GameMenuController {
 
         FishingPole pole = (FishingPole) object;
 
-        user.increaseEnergy(-pole.getEnergy(user));
+        if(!user.increaseEnergy(-pole.getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
 
         boolean found =false;
         for (int i = 1; i<=9 ;i++){
@@ -1178,7 +1224,7 @@ public class GameMenuController {
         if (!found){
             return new Result(false, "you are not near the water!");
         }
-
+        user.increaseFishingExperience(5);
         return pole.use(user);
     }
     public static Result useArtisan(String artisanName, String itemNames) {
@@ -1290,6 +1336,41 @@ public class GameMenuController {
         artisan.setOutputObject(null);
         return new Result(true,"the " + artisan.getOutputObject().getName()+" is in your inventory now");
 
+    }
+    public static Result showAllProducts() {
+        Building building = game.getCurrentPlayer().getCurrentBuilding();
+        if(building instanceof Shop shop) {
+            StringBuilder productList = new StringBuilder().append("Product List:\n");
+            for(String name : shop.getProducts().keySet()) {
+                productList.append(name).append(" ").append(ObjectsRegistry.create(name).getShopPrice()).append("\n");
+            }
+            productList.append("Recipe  List:\n");
+            for (Recipe recipe : shop.getRecipes()) {
+                productList.append(recipe.getResult()).append(" ")
+                        .append(ObjectsRegistry.create(recipe.getResult()).getShopPrice()).append("\n");
+            }
+            /*switch (shop) {
+                case StarDropSaloon starDropSaloon -> {
+                    for (Recipe recipe : starDropSaloon.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CookingRecipe").append("\n");
+                    }
+                }
+                case PierreGeneralStore pierreGeneralStore -> {
+                    for (Recipe recipe : pierreGeneralStore.getRecipes()) {
+                        productList.append(recipe.getResult()).append("CraftingRecipe").append("\n");
+                    }
+                }
+                case FishShop fishShop -> {
+                    for (Recipe recipe : fishShop.getRecipes()) {
+                        productList.append(recipe.getResult()).append(" ").append("CraftingRecipe").append("\n");
+                    }
+                }
+                default -> {
+                }
+            }*/
+            return new Result(true, productList.toString().trim());
+        }
+        return new Result(false, "you're not in a shop!");
     }
     public static Result showAllAvailableProducts() {
         Building building = game.getCurrentPlayer().getCurrentBuilding();
@@ -1425,6 +1506,10 @@ public class GameMenuController {
 
 
         otherUser.setHasMessage(true);
+        if (otherUser.equals(currentUser.getSpouse())) {
+            otherUser.increaseEnergy(50);
+            currentUser.increaseEnergy(50);
+        }
         return new Result(true,"Message sent.");
     }
 
@@ -1535,7 +1620,10 @@ public class GameMenuController {
 
                     currentUser.getFriendshipWithOtherUsers().merge(giver, friendshipChange, Integer::sum);
                     giver.getFriendshipWithOtherUsers().merge(currentUser, friendshipChange, Integer::sum);
-
+                    if (giver.equals(currentUser.getSpouse())) {
+                        giver.increaseEnergy(50);
+                        currentUser.increaseEnergy(50);
+                    }
                     return new Result(true, "Gift rated successfully. Friendship adjusted by " + friendshipChange + ".");
                 }
             }
@@ -1616,7 +1704,10 @@ public class GameMenuController {
 
         currentUser.getFriendshipWithOtherUsers().merge(targetUser, 60, Integer::sum);
         targetUser.getFriendshipWithOtherUsers().merge(currentUser, 60, Integer::sum);
-
+        if (targetUser.equals(currentUser.getSpouse())) {
+            targetUser.increaseEnergy(50);
+            currentUser.increaseEnergy(50);
+        }
         return new Result(true,"You hugged " + targetUser.getUsername() + " and friendship increased by 60 XP for both.");
     }
 
@@ -1656,10 +1747,17 @@ public class GameMenuController {
             if (targetUser.getSentFlowers().contains(currentUser)) {
                 currentUser.getFriendshipWithOtherUsers().put(targetUser, 600);
                 targetUser.getFriendshipWithOtherUsers().put(currentUser, 600);
+                if (targetUser.equals(currentUser.getSpouse())) {
+                    targetUser.increaseEnergy(50);
+                    currentUser.increaseEnergy(50);
+                }
                 return new Result(true, "You and " + targetUser.getUsername() + " exchanged flowers! Friendship upgraded to level 3.");
             }
         }
-
+        if (targetUser.equals(currentUser.getSpouse())) {
+            targetUser.increaseEnergy(50);
+            currentUser.increaseEnergy(50);
+        }
         return new Result(true, "Flower sent to " + targetUser.getUsername() + ".");
     }
 
@@ -1735,19 +1833,20 @@ public class GameMenuController {
             sender.setMoney(totalCoins);
             receiver.setMoney(totalCoins);
 
-            // Merge lands (assuming both have List<Land> or similar)
-            //TODO
+            //TODO merge land after marriage
 
-            // Clean up
             receiver.clearMarriageRequest(sender);
-
+            if (receiver.equals(sender.getSpouse())) {
+                receiver.increaseEnergy(50);
+                sender.increaseEnergy(50);
+            }
             return new Result(true, "You are now married to " + sender.getUsername() + "!");
         } else if (acceptance.equalsIgnoreCase("–reject") || acceptance.equalsIgnoreCase("--reject")) {
 
             sender.getFriendshipWithOtherUsers().put(receiver, 0);
             receiver.getFriendshipWithOtherUsers().put(sender, 0);
 
-            //todo half energy for 7 days
+            sender.setEnergy(100);
 
             receiver.clearMarriageRequest(sender);
 
@@ -1806,7 +1905,6 @@ public class GameMenuController {
         currentUser.getTradesHistory().computeIfAbsent(targetUser, k -> new ArrayList<>()).add(trade);
         targetUser.getActiveTrades().computeIfAbsent(currentUser, k -> new ArrayList<>()).add(trade);
         targetUser.setHasTrade(true);
-
         return new Result(true, "Trade sent to " + targetUser.getUsername());
     }
 
@@ -1875,6 +1973,10 @@ public class GameMenuController {
                         if (success) {
                             trade.accept();
                             increaseFriendship(currentUser, entry.getKey());
+                            if (entry.getKey().equals(currentUser.getSpouse())) {
+                                entry.getKey().increaseEnergy(50);
+                                currentUser.increaseEnergy(50);
+                            }
                             return new Result(true, "Trade accepted.");
                         } else {
                             return new Result(false, "Not enough items/money to complete trade.");
@@ -1882,7 +1984,7 @@ public class GameMenuController {
                     } else if (response.equals("reject")) {
                         trade.reject();
                         decreaseFriendship(currentUser, entry.getKey());
-                        return new Result(true, "Trade rejected.");
+                        return new Result(false, "Trade rejected.");
                     }
                 }
             }
@@ -1970,15 +2072,16 @@ public class GameMenuController {
                     else return new Result(true,npc.getDialog(3));
                 }
                 case 2 -> {
-                    //TODO weather
+                    if (game.getCurrentWeather().equals(Weather.SUNNY)) return new Result(true,npc.getDialog(4));
+                    else return new Result(true,npc.getDialog(5));
                 }
                 case 3 -> {
                     if (user.getNpcFriendships().get(npc)/200<2) return  new Result(true,npc.getDialog(6));
-                    else return new Result(true,npc.getDialog(8));
+                    else return new Result(true,npc.getDialog(7));
                 }
             }
         }
-        return new Result(false,"you are not beside of "+ npcName);
+        return new Result(false,"you are not near "+ npcName);
     }
     public static Result giveGiftToNPC(String npcName,String itemName) {
         GameObject obj = ObjectsRegistry.create(itemName);

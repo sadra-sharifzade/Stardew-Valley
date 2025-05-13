@@ -58,6 +58,10 @@ public class Game {
         }
     }
     public void updateByDay(){
+        for (User user: players) {
+            user.setEnergy(user.getIsPassedOut()?150:200);
+            user.setIsPassedOut(false);
+        }
         for (Updatable u : updateByDayObjects) {
             u.update();
         }

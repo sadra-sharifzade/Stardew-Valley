@@ -1,6 +1,9 @@
 package models.naturalResources;
 
 import models.Updatable;
+import models.enums.Season;
+
+import java.util.ArrayList;
 
 public interface Plantable extends Updatable {
     void growStage();
@@ -15,4 +18,5 @@ public interface Plantable extends Updatable {
     int getRegrowthTime();
 
     void increaseRemainingRegrowthTime();
+    ArrayList<Season> getSeasons();
 }

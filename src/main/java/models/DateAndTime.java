@@ -3,6 +3,7 @@ package models;
 import controllers.GameMenuController;
 import models.buildings.Area;
 import models.buildings.Quarry;
+import models.buildings.Shop;
 import models.enums.Season;
 import models.enums.Weather;
 
@@ -55,14 +56,14 @@ public class DateAndTime {
         for (User user: game.getPlayers()){
             if (game.getCurrentWeather().equals(Weather.STORMY)) {
                 for (int i = 0; i < 3; i++) {
-                    int x = random.nextInt(user.getFarm().getX(), user.getFarm().getWidth());
-                    int y = random.nextInt(user.getFarm().getY(), user.getFarm().getHeight());
+                    int x = user.getFarm().getX()+random.nextInt(0, user.getFarm().getWidth());
+                    int y = user.getFarm().getY()+random.nextInt(0, user.getFarm().getHeight());
                     GameMenuController.cheatThor(x,y);
                 }
             }
-            for (int i = user.getFarm().getX(); i < user.getFarm().getWidth(); i++) {
-                for (int j = user.getFarm().getY(); j < user.getFarm().getHeight(); j++) {
-                    if (random.nextDouble()<=0.01){
+            for (int i = user.getFarm().getX(); i < user.getFarm().getX()+user.getFarm().getWidth(); i++) {
+                for (int j = user.getFarm().getY(); j < user.getFarm().getY()+user.getFarm().getHeight(); j++) {
+                    if (map.getGameObject(i,j).getName().equalsIgnoreCase("empty") && random.nextDouble()<=0.01){
                         Ground ground = map.getGround(i,j);
                         if (ground.equals(Ground.PLOWED_SOIL)){
                             map.setGameObject(i,j,ObjectsRegistry.getRandomForagingSeed(currentSeason));
@@ -76,12 +77,14 @@ public class DateAndTime {
         for (Area area: map.getAreas()){
             if (area instanceof Quarry) {
                 for (int i = 0; i < 6; i++) {
-                    int x = random.nextInt(area.getX(), area.getWidth());
-                    int y = random.nextInt(area.getY(), area.getHeight());
+                    int x = area.getX()+random.nextInt(0, area.getWidth());
+                    int y = area.getY()+random.nextInt(0, area.getHeight());
                     if (map.getGameObject(x,y).getName().equals("empty")){
                         map.setGameObject(x,y,ObjectsRegistry.getRandomForagingMineral());
                     }
                 }
+            } else if (area instanceof Shop) {
+                ((Shop) area).reset();
             }
         }
         GameMenuController.crowAttack();

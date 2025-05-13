@@ -109,26 +109,26 @@ public enum Recipe {
 
     DEHYDRATOR(
             Map.of("wood", 30, "stone", 20, "fiber", 30),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "dehydrator",
             false, 1000),
 
     GRASS_STARTER(
             Map.of("wood", 1, "fiber", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "grass starter",
             false, 1000),
 
     FISH_SMOKER(
             Map.of("wood", 50, "iron bar", 3, "coal", 10),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "fish smoker",
             false, 10000),
 
     MYSTIC_TREE_SEED(
             Map.of("Acorns", 5, "Maple Seeds", 5, "Pine Cones", 5, "Mahogany Seeds", 5),
             0, 0, 4, 0,
-            "mystic tree seed",
+            "mystic tree seeds",
             false, 0),
 
     FRIED_EGG(
@@ -151,55 +151,55 @@ public enum Recipe {
 
     OMELET(
             Map.of("egg", 1, "milk", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "omelet",
             true, 100),
 
     PUMPKIN_PIE(
             Map.of("pumpkin", 1, "wheat flour", 1, "milk", 1, "sugar", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "pumpkin pie",
             true, 100),
 
     SPAGHETTI(
             Map.of("wheat flour", 1, "tomato", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "spaghetti",
             true, 100),
 
     PIZZA(
             Map.of("wheat flour", 1, "tomato", 1, "cheese", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "pizza",
             true, 150),
 
     TORTILLA(
             Map.of("corn", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "tortilla",
             true, 100),
 
     MAKI_ROLL(
             Map.of("fish", 1, "rice", 1, "fiber", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "maki roll",
             true, 300),
 
     TRIPLE_SHOT_ESPRESSO(
             Map.of("coffee", 3),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "triple shot espresso",
             true, 5000),
 
     COOKIE(
             Map.of("wheat flour", 1, "sugar", 1, "egg", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "cookie",
             true, 300),
 
     HASH_BROWNS(
             Map.of("potato", 1, "oil", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "hash browns",
             true, 50),
 
@@ -211,25 +211,25 @@ public enum Recipe {
 
     FRUIT_SALAD(
             Map.of("blueberry", 1, "melon", 1, "apricot", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "fruit salad",
             true, 100),
 
     RED_PLATE(
             Map.of("red cabbage", 1, "radish", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "red plate",
             true, 100),
 
     BREAD(
             Map.of("wheat flour", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "bread",
             true, 100),
 
     SALMON_DINNER(
             Map.of("salmon", 1, "amaranth", 1, "kale", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "salmon dinner",
             true, 0),
 

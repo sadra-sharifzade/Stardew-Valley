@@ -27,10 +27,10 @@ public class Hoe extends Tool {
         }
 
         //energy decrease anyway
-        user.increaseEnergy(-getEnergy(user));
+        if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
 
         //should be simple ground and outside of buildings
-        if (tile.getGameObject().getName().equals("empty") || !ground.getRepresentation().equals("SO")){
+        if (!tile.getGameObject().getName().equals("empty") || !ground.equals(Ground.SOIL)){
             return new Result(false , "it works on simple ground only!");
         }
 
@@ -56,10 +56,10 @@ public class Hoe extends Tool {
             energyCost = 1;
         }
 
-        if (user.getFarmExperience() == 4){
+        if (user.getFarmLevel() == 4){
             energyCost-=1;
         }
-        return energyCost;
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*energyCost);
     }
 
 }

@@ -73,7 +73,6 @@ public class Artisan extends GameObject implements Updatable {
                 items.add(new artisanItem(98, Map.of("fruit", 1), "wine",1.75,0,3,0));
             }
             case "dehydrator" -> {
-                //TODO it should be implemented as next morning!
                 items.add(new artisanItem(14, Map.of("mushroom", 5), "dried mushrooms",0,50,7.5,25));
                 items.add(new artisanItem(14, Map.of("fruit", 5), "dried fruit",0,75,7.5,25));
                 items.add(new artisanItem(14, Map.of("grapes", 5), "raisins"));

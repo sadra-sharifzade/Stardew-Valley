@@ -4,6 +4,7 @@ import models.App;
 import models.Result;
 import models.User;
 import models.enums.Menu;
+import models.enums.Season;
 
 import java.security.SecureRandom;
 import java.util.Map;
@@ -104,8 +105,7 @@ public class RegisterLoginMenuController {
             }
         }
 
-
-        if (!email.matches("^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+        if (!email.matches("^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") || email.contains("..")) {
             return new Result(false, "Invalid email format.");
         }
 
@@ -145,8 +145,7 @@ public class RegisterLoginMenuController {
         }
 
 
-        HashMap<Integer, String> securityQA = new HashMap<>();
-        securityQA.put(questionNum, answer);
+        Map.Entry<Integer,String> securityQA = Map.entry(questionNum-1, answer);
 
         // Create new user
         boolean isMale = gender.equalsIgnoreCase("M");
@@ -229,16 +228,15 @@ public class RegisterLoginMenuController {
             return new Result(false, "Username not found.");
         }
 
-        System.out.println("Please answer your security questions:");
+        System.out.println("Please answer your security question:");
+        int number = user.getQuestions().getKey();
+        String givenAnswer = user.getQuestions().getValue();
+        System.out.println("Question: " + SECURITY_QUESTIONS[number]);
+        String answer = scanner.nextLine();
 
-        for (Map.Entry<Integer, String> entry : user.getQuestions().entrySet()) {
-            System.out.println("Question: " + entry.getValue());
-            String answer = scanner.nextLine();
-
-            if (!String.valueOf(entry.getKey()).equals(answer)) {
-                App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
-                return new Result(false, "Incorrect security answer.");
-            }
+        if (!givenAnswer.equals(answer)) {
+            App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
+            return new Result(false, "Incorrect security answer.");
         }
 
         System.out.println("Security check passed. Please enter a new password:");

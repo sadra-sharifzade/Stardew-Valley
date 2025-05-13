@@ -15,6 +15,7 @@ public class CropData {
 
     public CropData(String source,ArrayList<Integer> stages, int totalHarvestTime, boolean isOneTime, int regrowthTime, ArrayList<Season> seasons,
                     boolean canBecomeGiant) {
+        this.source = source;
         this.stages = stages;
         this.totalHarvestTime = totalHarvestTime;
         this.isOneTime = isOneTime;

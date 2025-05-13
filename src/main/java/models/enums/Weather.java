@@ -8,8 +8,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public enum Weather {
     SUNNY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.WINTER,Season.FALL)),1),
     RAINY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL)),1.5),
-    SNOWY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL)),1.5),
-    STORMY(new ArrayList<>(List.of(Season.WINTER)),2);
+    STORMY(new ArrayList<>(List.of(Season.SPRING,Season.SUMMER,Season.FALL)),1.5),
+    SNOWY(new ArrayList<>(List.of(Season.WINTER)),2);
     private final ArrayList<Season> applicableSeasons;
     private final double toolUseCoefficient;
     Weather(ArrayList<Season> applicableSeasons,double toolUseCoefficient) {
@@ -17,10 +17,15 @@ public enum Weather {
         this.toolUseCoefficient = toolUseCoefficient;
     }
     public static Weather getRandomWeather(Season season){
-        List<Weather> availableWeathers = Arrays.asList(Weather.values());
-        availableWeathers.removeIf(weather -> !weather.applicableSeasons.contains(season));
+        ArrayList<Weather> availableWeathers = new ArrayList<>();
+        for (Weather weather : Weather.values()) {
+            if (weather.applicableSeasons.contains(season)){
+                availableWeathers.add(weather);
+            }
+        }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         return availableWeathers.get(random.nextInt(availableWeathers.size()));
     }
 
+    public double getToolUseCoefficient() {return toolUseCoefficient;}
 }

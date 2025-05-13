@@ -1,5 +1,7 @@
 package models.tools;
 import models.*;
+import models.naturalResources.Crop;
+import models.naturalResources.Tree;
 
 public class Scythe extends Tool {
     public Scythe() {
@@ -24,7 +26,7 @@ public class Scythe extends Tool {
         }
 
         //energy decrease anyway
-        user.increaseEnergy(-getEnergy(user));
+        if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");;
 
         GameObject gameObject = tile.getGameObject();
 
@@ -46,13 +48,32 @@ public class Scythe extends Tool {
             }
             return new Result(true , "you cut the fiber.");
         }
-
-        //TODO crop and tree products  @100ra
-      return null;
+        if (gameObject instanceof Crop crop){
+            if (crop.getCurrentStage()==0) {
+                if (!crop.getCropData().isOneTime()) {
+                    if (!user.getInventory().addToInventory(crop,1)) return new Result(false , "inventory is full!");
+                    crop.setRemainingRegrowthTime(crop.getRegrowthTime());
+                    crop.setStages(crop.getCropData().getStages());
+                    return new Result(true , "you got " + crop.getName());
+                } else {
+                    if (!user.getInventory().addToInventory(crop,1)) return new Result(false , "inventory is full!");
+                    tile.setGameObject(ObjectsRegistry.create("empty"));
+                    return new Result(true , "you got " + crop.getName());
+                }
+            } else return new Result(false , "this crop is not fully grown");
+        }
+        if (gameObject instanceof Tree crop){
+            if (crop.getCurrentStage()==0) {
+                if (!user.getInventory().addToInventory(crop.getFruit(), 1)) return new Result(false, "inventory is full!");
+                crop.setRemainingRegrowthTime(crop.getRegrowthTime());
+                return new Result(true, "you got " + crop.getFruit());
+            } else return new Result(false , "this crop is not fully grown");
+        }
+        return new Result(false , "nothing here to use scythe!");
     }
 
     @Override
     public int getEnergy(User user) {
-        return 2;
+        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*2);
     }
 }
