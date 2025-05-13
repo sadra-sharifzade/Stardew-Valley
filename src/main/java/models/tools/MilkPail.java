@@ -27,7 +27,7 @@ public class MilkPail extends Tool {
 
         //energy decrease anyway
         if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
-        if(!tile.getGameObject().getName().equalsIgnoreCase("goat") || !tile.getGameObject().getName().equalsIgnoreCase("cow")) return new Result(false , "there is no goat or cow in th given direction!");
+        if(!tile.getGameObject().getName().equalsIgnoreCase("goat") && !tile.getGameObject().getName().equalsIgnoreCase("cow")) return new Result(false , "there is no goat or cow in th given direction!");
         Animal milkable = (Animal) tile.getGameObject();
         GameObject product = null;
         int i=0;
@@ -47,7 +47,7 @@ public class MilkPail extends Tool {
         if(!user.getInventory().addToInventory(product,1)) return new Result(false , "inventory is full!");
         milkable.removeProduct(product);
         user.increaseFarmExperience(5);
-        return new Result(true , "you gained "+product.getName()+ "from the "+milkable.getName()+"!");
+        return new Result(true , "you gained "+product.getName()+ " from the "+milkable.getName()+"!");
     }
 
     @Override

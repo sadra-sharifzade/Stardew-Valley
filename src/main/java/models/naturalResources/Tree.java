@@ -31,6 +31,17 @@ public class Tree extends GameObject implements Plantable {
     public void setRemainingRegrowthTime(int remainingRegrowthTime) {
         this.remainingRegrowthTime = remainingRegrowthTime;
     }
+    @Override
+    public GameObject clone() {
+        Tree cloned = new Tree(this.representation,this.name,this.season,this.fruit,this.regrowthTime,this.source);
+        cloned.isWatered = this.isWatered;
+        cloned.isFertilized = this.isFertilized;
+        cloned.fertilizerName = this.fertilizerName;
+        cloned.notWateredCount = this.notWateredCount;
+        cloned.remainingRegrowthTime = this.remainingRegrowthTime;
+        cloned.stages = new ArrayList<>(this.stages);
+        return cloned;
+    }
 
     @Override
     public ArrayList<Season> getSeasons() {
@@ -77,7 +88,7 @@ public class Tree extends GameObject implements Plantable {
         for (int i: stages) {
             sum += i;
         }
-        return 28-sum;
+        return sum;
     }
 
     @Override
@@ -92,13 +103,13 @@ public class Tree extends GameObject implements Plantable {
 
     public int getCurrentStage(){
         for (int i = 0; i < stages.size(); i++) {
-            if (stages.get(i)!=0) return i;
+            if (stages.get(i)!=0) return i+1;
         }
         return 0;
     }
     public void growStage() {
         int t;
-        if ((t = getCurrentStage()) != 0)stages.set(t-1,stages.get(t-1)+1);
+        if ((t = getCurrentStage()) != 0)stages.set(t-1,stages.get(t-1)-1);
     }
 
     public String getSource() {return source;}

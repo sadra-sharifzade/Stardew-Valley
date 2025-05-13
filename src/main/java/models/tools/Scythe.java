@@ -1,6 +1,7 @@
 package models.tools;
 import models.*;
 import models.naturalResources.Crop;
+import models.naturalResources.ForagingCrops;
 import models.naturalResources.Tree;
 
 public class Scythe extends Tool {
@@ -51,6 +52,7 @@ public class Scythe extends Tool {
         if (gameObject instanceof Crop crop){
             if (crop.getCurrentStage()==0) {
                 if (!crop.getCropData().isOneTime()) {
+                    if (crop.getRemainingRegrowthTime()>0) return new Result(false , "this crop give fruit in " + crop.getRemainingRegrowthTime() + " days");
                     if (!user.getInventory().addToInventory(crop,1)) return new Result(false , "inventory is full!");
                     crop.setRemainingRegrowthTime(crop.getRegrowthTime());
                     crop.setStages(crop.getCropData().getStages());
@@ -62,12 +64,17 @@ public class Scythe extends Tool {
                 }
             } else return new Result(false , "this crop is not fully grown");
         }
-        if (gameObject instanceof Tree crop){
+        else if (gameObject instanceof Tree crop){
             if (crop.getCurrentStage()==0) {
+                if (crop.getRemainingRegrowthTime()>0) return new Result(false , "this crop give fruit in " + crop.getRemainingRegrowthTime() + " days");
                 if (!user.getInventory().addToInventory(crop.getFruit(), 1)) return new Result(false, "inventory is full!");
                 crop.setRemainingRegrowthTime(crop.getRegrowthTime());
                 return new Result(true, "you got " + crop.getFruit());
             } else return new Result(false , "this crop is not fully grown");
+        } else if (gameObject instanceof ForagingCrops crop){
+            if (!user.getInventory().addToInventory(crop.getName(), 1)) return new Result(false, "inventory is full!");
+            tile.setGameObject(ObjectsRegistry.create("empty"));
+            return new Result(false , "you got " + crop.getName());
         }
         return new Result(false , "nothing here to use scythe!");
     }

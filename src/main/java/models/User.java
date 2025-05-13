@@ -230,7 +230,10 @@ public class User {
     public void setEnergy(int energy) {
         this.energy = energy;
     }
-
+    public void cheatSetEnergy(int energy) {
+        this.energy = energy;
+        turnEnergy = 0;
+    }
     public boolean increaseEnergy(int amount) {
         if(unlimitedEnergy) { return true;}
         if (turnEnergy-amount>50) return false;
@@ -409,7 +412,7 @@ public class User {
         return username.hashCode();
     }
     public boolean isNearby(User other) {
-        return Math.abs(x-other.x)>1 || Math.abs(y-other.y)>1;
+        return !(Math.abs(x-other.x)>1 || Math.abs(y-other.y)>1);
     }
 
     public boolean isHasMessage() {
@@ -485,5 +488,21 @@ public class User {
 
     public void setTrashCan(TrashCan trashCan) {
         this.trashCan = trashCan;
+    }
+
+    public int getFriendshipWithUser(String username) {
+        for (User user:friendshipWithOtherUsers.keySet()) {
+            if (user.username.equals(username)) {
+                return friendshipWithOtherUsers.get(user);
+            }
+        }
+        return 0;
+    }
+    public void setFriendshipWithUser(String username, int friendshipWithUser) {
+        for (User user:friendshipWithOtherUsers.keySet()) {
+            if (user.username.equals(username)) {
+                friendshipWithOtherUsers.put(user, friendshipWithUser);
+            }
+        }
     }
 }
