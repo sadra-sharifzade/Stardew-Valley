@@ -62,6 +62,7 @@ public class WateringCan extends Tool {
 
         if (tile.getGround() == Ground.WATER){
             this.amountOfUsed = 0;
+            return new Result(true, "watering can got full again!");
         }
 
         return new Result(true , "the " + object.getName() + " watered. ");

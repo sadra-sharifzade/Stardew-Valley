@@ -118,7 +118,10 @@ public class GameMenu implements AppMenu {
         } else if ((matcher = GameMenuCommands.DELETE_FROM_INVENTORY.getMatcher(command)) != null) {
             String item = matcher.group("item");
             int number = command.contains("-n")?Integer.parseInt(matcher.group("number")):1;
-            return GameMenuController.deleteFromInventory(item, number,command.contains("-n"));
+            return GameMenuController.deleteFromInventory(item, number,!command.contains("-n"));
+
+        } else if ((matcher = GameMenuCommands.GO_TO_BUILDING.getMatcher(command)) != null) {
+            return GameMenuController.goToBuilding(matcher.group("name"),scanner);
 
         } else if ((matcher = GameMenuCommands.EQUIP_TOOL.getMatcher(command)) != null) {
             return GameMenuController.equipTool(matcher.group("toolName"));
@@ -283,6 +286,21 @@ public class GameMenu implements AppMenu {
 
         } else if ((matcher = GameMenuCommands.HUG.getMatcher(command)) != null) {
             return GameMenuController.hug(matcher.group("username"));
+
+        } else if ((matcher = GameMenuCommands.PRINT_ALL.getMatcher(command)) != null) {
+            return GameMenuController.printMap(0,0,100);
+
+        } else if ((matcher = GameMenuCommands.PRINT_AROUND.getMatcher(command)) != null) {
+            return GameMenuController.printAround(Integer.parseInt(matcher.group("number")));
+
+        } else if ((matcher = GameMenuCommands.BUILDING_LOCATIONS.getMatcher(command)) != null) {
+            return GameMenuController.buildingLocations();
+
+        } else if ((matcher = GameMenuCommands.SHOW_FRIENDSHIP_USER.getMatcher(command)) != null) {
+            return GameMenuController.showFriendshipWithUser(matcher.group("username"));
+
+        } else if ((matcher = GameMenuCommands.SET_FRIENDSHIP_USER.getMatcher(command)) != null) {
+            return GameMenuController.cheatSetFriendshipWithUser(matcher.group("username"),Integer.parseInt(matcher.group("amount")));
 
         } else if ((matcher = GameMenuCommands.BUY_FLOWER.getMatcher(command)) != null) {
             return GameMenuController.buyFlower(matcher.group("username"));

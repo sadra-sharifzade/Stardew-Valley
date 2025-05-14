@@ -3,17 +3,18 @@ package models.livingThing;
 import models.*;
 import models.buildings.AnimalHolder;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Animal extends GameObject implements Updatable {
-    private List<String> products;
+    private List<String> products = new ArrayList<String>();
     private String givenName;
     private String requiredBuilding;
     private boolean isFed;
     private boolean isPetted;
-    private HashMap<GameObject,String> currentProductQualities;
+    private HashMap<GameObject,String> currentProductQualities =  new HashMap<>();
     private User owner;
     public GameObject getProduct(String product) {
         for (GameObject object:currentProductQualities.keySet()) {

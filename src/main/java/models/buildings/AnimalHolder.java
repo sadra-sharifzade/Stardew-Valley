@@ -5,7 +5,7 @@ import models.livingThing.Animal;
 import java.util.ArrayList;
 
 public abstract class AnimalHolder extends Building {
-    protected ArrayList<Animal> animals;
+    protected ArrayList<Animal> animals = new ArrayList<>();
     protected int capacity;
     protected int remainingCapacity;
 

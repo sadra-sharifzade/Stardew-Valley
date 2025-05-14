@@ -1,9 +1,20 @@
 package models;
 
+import models.buildings.Farm;
+
 public class GameObject implements Cloneable{
     protected boolean walkable = false;
     protected int x=0,y=0;
-    public boolean isWalkable() {return name == "empty";}
+    public boolean isWalkable(User user) {
+        if (name.equalsIgnoreCase("fence")){
+            Farm farm = user.getFarm();
+            User user2 = null;
+            if ((farm.getX()+farm.getWidth()>x && farm.getY()+farm.getHeight()>y) || ((user2=user.getSpouse())!=null && user2.getFarm().getX() + user2.getFarm().getWidth()>x && user2.getFarm().getY() + user2.getFarm().getHeight()>y)){
+                return true;
+            }
+            return false;
+        }else return name.equalsIgnoreCase("empty");
+    }
 
     protected boolean isCollectable;
     protected boolean isEatable(){

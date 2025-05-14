@@ -34,7 +34,7 @@ public class Shop extends Building {
 
     public Result purchase(User currentuser, String name, int count) {
         if(name.equals("large pack")) {
-            if(currentuser.getInventory().getType() == InventoryType.DELUXE) {
+            if(!(currentuser.getInventory().getType() == InventoryType.BIG)) {
                 if (currentuser.getMoney() >= 2000) {
                     currentuser.getInventory().setType(InventoryType.BIG);
                     currentuser.setMoney(currentuser.getMoney() - 2000);
@@ -42,10 +42,10 @@ public class Shop extends Building {
                 }
                 return new Result(false, "Not enough money!");
             }
-            return new Result(false, "already have large pock");
+            return new Result(false, "already have large pack");
         }
         if(name.equals("deluxe pack")) {
-            if(currentuser.getInventory().getType() == InventoryType.DELUXE) {
+            if(!(currentuser.getInventory().getType() == InventoryType.DELUXE)) {
                 if(currentuser.getMoney() >= 10000) {
                     currentuser.getInventory().setType(InventoryType.DELUXE);
                     currentuser.setMoney(currentuser.getMoney() - 10000);

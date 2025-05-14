@@ -15,6 +15,9 @@ public enum GameMenuCommands implements Command {
     SHOW_TIME("^\\s*time\\s*$"),
     SHOW_DATE("^\\s*date\\s*$"),
     SHOW_DATE_TIME("^\\s*datetime\\s*$"),
+    PRINT_ALL("^\\s*print\\s+all\\s*$"),
+    BUILDING_LOCATIONS("^\\s*building\\s+locations\\s*$"),
+    PRINT_AROUND("^\\s*print\\s+around\\s+-n\\s+(?<number>\\d+)\\s*$"),
     SHOW_DAY_OF_THE_WEEK("^\\s*day\\s+of\\s+the\\s+week\\s*$"),
     CHEAT_ADVANCE_TIME("^\\s*cheat\\s+advance\\s+time\\s+(?<hours>\\d+)h\\s*$"),
     CHEAT_ADVANCE_DATE("^\\s*cheat\\s+advance\\s+date\\s+(?<days>\\d+)d\\s*$"),
@@ -34,7 +37,7 @@ public enum GameMenuCommands implements Command {
     CHEAT_SET_ENERGY("^\\s*energy\\s+set\\s+-v\\s+(?<value>\\d+)\\s*$"),
     CHEAT_UNLIMITED_ENERGY("^\\s*energy\\s+unlimited\\s*$"),
     SHOW_INVENTORY("^\\s*inventory\\s+show\\s*$"),
-    DELETE_FROM_INVENTORY("^\\s*inventory\\s+trash\\s+-i\\s+(?<item>\\S+)\\s*(-n\\s+(?<number>\\d+))?$"),
+    DELETE_FROM_INVENTORY("^\\s*inventory\\s+trash\\s+-i\\s+(?<item>.+?)\\s*(?:-n\\s+(?<number>\\d+))?$"),
     EQUIP_TOOL("^\\s*tools\\s+equip\\s+(?<toolName>.+)\\s*$"),
     SHOW_CURRENT_TOOL("^\\s*tools\\s+show\\s+current\\s*$"),
     SHOW_AVAILABLE_TOOL("^\\s*tools\\s+show\\s+available\\s*$"),
@@ -43,7 +46,7 @@ public enum GameMenuCommands implements Command {
     SHOW_CRAFT_INFO("^\\s*craftinfo\\s+-n\\s+(?<craftName>.+)\\s*$"),
     PLANT("^\\s*plant\\s+-s\\s+(?<seed>.+)\\s+-d\\s+(?<direction>\\S+)\\s*$"),
     SHOW_PLANT_INFO("^\\s*showplant\\s+-l\\s+(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*$"),
-    FERTILIZE("^\\s*fertilize\\s+-f\\s+(?<fertilizer>\\S+)\\s+-d\\s+(?<direction>\\S+)\\s*$"),
+    FERTILIZE("^\\s*fertilize\\s+-f\\s+(?<fertilizer>.+)\\s+-d\\s+(?<direction>\\S+)\\s*$"),
     HOW_MUCH_WATER_IN_BUCKET("^\\s*howmuch\\s+water\\s*$"),
     SHOW_CRAFTING_RECIPES("^\\s*crafting\\s+show\\s+recipes\\s*$"),
     CRAFT_ITEM("^\\s*crafting\\s+craft\\s+(?<itemName>.+)\\s*$"),
@@ -75,7 +78,9 @@ public enum GameMenuCommands implements Command {
     SHOW_FRIENDSHIP_LEVELS("^\\s*friendships\\s*$"),
     TALK("^\\s*talk\\s+-u\\s+(?<username>.+)\\s+-m\\s+(?<message>.+)\\s*$"),
     SHOW_TALK_HISTORY("^\\s*talk\\s+history\\s+-u\\s+(?<username>.+)\\s*$"),
-    SEND_GIFT("^\\s*gift\\s+-u\\s+(?<username>.+)\\s+-i\\s+(?<item>\\S+)\\s+-a\\s+(?<amount>\\d+)\\s*$"),
+    SHOW_FRIENDSHIP_USER("^\\s*show\\s+friendship\\s+-u\\s+(?<username>.+)\\s*$"),
+    SET_FRIENDSHIP_USER("^\\s*set\\s+friendship\\s+-u\\s+(?<username>.+)\\s+-a\\s+(?<amount>\\d+)\\s*$"),
+    SEND_GIFT("^\\s*gift\\s+-u\\s+(?<username>.+)\\s+-i\\s+(?<item>.+)\\s+-a\\s+(?<amount>\\d+)\\s*$"),
     SHOW_RECEIVED_GIFT_LIST("^\\s*gift\\s+list\\s*$"),
     RATE_GIFT("^\\s*gift\\s+rate\\s+-i\\s+(?<giftNumber>\\d+)\\s+-r\\s+(?<rate>\\d+)\\s*$"),
     SHOW_ALL_GIFTS_HISTORY("^\\s*gift\\s+history\\s+-u\\s+(?<username>.+)\\s*$"),
@@ -92,7 +97,8 @@ public enum GameMenuCommands implements Command {
     GIVE_GIFT_TO_NPC("^\\s*gift\\s+NPC\\s+(?<npcName>.+)\\s+-i\\s+(?<item>.+)\\s*$"),
     LIST_NPC_FRIENDSHIP_LEVELS("^\\s*friendship\\s+NPC\\s+list\\s*$"),
     SHOW_QUESTS_LIST("^\\s*quests\\s+list\\s*$"),
-    FIND_QUEST("^\\s*quests\\s+finish\\s+-i\\s+(?<index>\\d+)\\s*$");
+    FIND_QUEST("^\\s*quests\\s+finish\\s+-i\\s+(?<index>\\d+)\\s*$"),
+    GO_TO_BUILDING("^\\s*go\\s+to\\s+building\\s+-n\\s+(?<name>.*)\\s*$");
 
     private final String regexPattern;
 

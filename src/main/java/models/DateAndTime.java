@@ -61,6 +61,15 @@ public class DateAndTime {
                     GameMenuController.cheatThor(x,y);
                 }
             }
+            for (Quarry quarry:user.getFarm().getQuarries()){
+                for (int i = 0; i < 6; i++) {
+                    int x = quarry.getX()+random.nextInt(0, quarry.getWidth());
+                    int y = quarry.getY()+random.nextInt(0, quarry.getHeight());
+                    if (map.getGameObject(x,y).getName().equals("empty")){
+                        map.setGameObject(x,y,ObjectsRegistry.getRandomForagingMineral());
+                    }
+                }
+            }
             for (int i = user.getFarm().getX(); i < user.getFarm().getX()+user.getFarm().getWidth(); i++) {
                 for (int j = user.getFarm().getY(); j < user.getFarm().getY()+user.getFarm().getHeight(); j++) {
                     if (map.getGameObject(i,j).getName().equalsIgnoreCase("empty") && random.nextDouble()<=0.01){
