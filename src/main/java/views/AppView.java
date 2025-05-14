@@ -8,7 +8,7 @@ public class AppView {
     public static void run() {
         Scanner scanner = new Scanner(System.in);
         do {
-            String message = App.getCurrentMenu().checkCommand(scanner).message();
+            String message = App.getCurrentMenu().checkCommand(scanner).getMessage();
             System.out.println(message);
         } while (App.getCurrentMenu() != Menu.EXIT_MENU);
     }
