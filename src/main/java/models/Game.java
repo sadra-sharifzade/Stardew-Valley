@@ -62,6 +62,7 @@ public class Game {
             user.setEnergy(user.getIsPassedOut()?150:200);
             user.setIsPassedOut(false);
             user.setTurnEnergy(0);
+            user.setUpgradedToolToday(false);
         }
         for (Updatable u : updateByDayObjects) {
             u.update();

@@ -98,7 +98,10 @@ public enum GameMenuCommands implements Command {
     LIST_NPC_FRIENDSHIP_LEVELS("^\\s*friendship\\s+NPC\\s+list\\s*$"),
     SHOW_QUESTS_LIST("^\\s*quests\\s+list\\s*$"),
     FIND_QUEST("^\\s*quests\\s+finish\\s+-i\\s+(?<index>\\d+)\\s*$"),
-    GO_TO_BUILDING("^\\s*go\\s+to\\s+building\\s+-n\\s+(?<name>.*)\\s*$");
+    GO_TO_BUILDING("^\\s*go\\s+to\\s+building\\s+-n\\s+(?<name>.*)\\s*$"),
+    EMPTY_AREA("^\\s*empty\\s+area\\s+-l\\s+(?<x>\\d+),(?<y>\\d+) -s (?<width>\\d+),(?<height>\\d+)\\s*$"),
+    SHOW_EXPERIENCE("^\\s*show\\s+experience\\s+-e\\s+(?<experience>.*)\\s*$"),
+    SET_EXPERIENCE("^\\s*set\\s+experience\\s+-e\\s+(?<experience>.*)\\s+-a (?<amount>\\d+)$");
 
     private final String regexPattern;
 

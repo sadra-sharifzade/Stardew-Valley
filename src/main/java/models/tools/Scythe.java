@@ -51,6 +51,7 @@ public class Scythe extends Tool {
         }
         if (gameObject instanceof Crop crop){
             if (crop.getCurrentStage()==0) {
+                user.increaseFarmExperience(5);
                 if (!crop.getCropData().isOneTime()) {
                     if (crop.getRemainingRegrowthTime()>0) return new Result(false , "this crop give fruit in " + crop.getRemainingRegrowthTime() + " days");
                     if (!user.getInventory().addToInventory(crop,1)) return new Result(false , "inventory is full!");
@@ -66,12 +67,14 @@ public class Scythe extends Tool {
         }
         else if (gameObject instanceof Tree crop){
             if (crop.getCurrentStage()==0) {
+                user.increaseFarmExperience(5);
                 if (crop.getRemainingRegrowthTime()>0) return new Result(false , "this crop give fruit in " + crop.getRemainingRegrowthTime() + " days");
                 if (!user.getInventory().addToInventory(crop.getFruit(), 1)) return new Result(false, "inventory is full!");
                 crop.setRemainingRegrowthTime(crop.getRegrowthTime());
                 return new Result(true, "you got " + crop.getFruit());
             } else return new Result(false , "this crop is not fully grown");
         } else if (gameObject instanceof ForagingCrops crop){
+            user.increaseForagingExperience(10);
             if (!user.getInventory().addToInventory(crop.getName(), 1)) return new Result(false, "inventory is full!");
             tile.setGameObject(ObjectsRegistry.create("empty"));
             return new Result(false , "you got " + crop.getName());

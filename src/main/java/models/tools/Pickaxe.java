@@ -35,9 +35,7 @@ public class Pickaxe extends Tool {
 
             String objectName = object.getName();
 
-            if (objectName.equals("copper") || objectName.equals("iron") || objectName.equals("gold") || objectName.equals("iridium")){
-                objectName = objectName + " ore";
-            }
+            objectName = objectName.replace("rock","ore");
 
             switch (objectName) {
                 // Basic minerals
@@ -76,9 +74,14 @@ public class Pickaxe extends Tool {
                 default:
                     // For other objects
                     if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
+                    boolean isSuccessful = user.getInventory().addToInventory(objectName , 1);
+
+                    if (!isSuccessful){
+                        return new Result(false , "the inventory is full!");
+                    }
                     tile.setGameObject(ObjectsRegistry.create("empty"));
                     user.increaseMiningExperience(10);
-                    return new Result(true, "Removed object from the ground.");
+                    return new Result(true, "Removed "+objectName+" from the ground. and added to the inventory!");
             }
         }
 
@@ -96,8 +99,15 @@ public class Pickaxe extends Tool {
         if (!isSuccessful){
             return new Result(false , "the inventory is full!");
         }
+        String add = "";
+        if (user.getMineLevel()>1) {
+            GameObject object = ObjectsRegistry.getRandomForagingMineral();
+            user.getInventory().addToInventory(object , 6-randomAmount);
+            add = " you also got "+object.getName()+" becuase your mine level is greater than 2";
+        }
+
         user.increaseMiningExperience(10);
-        return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory.");
+        return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory."+add);
     }
 
     private Result handleMineralMining(User user, Tile tile, String itemName, ToolLevel requiredLevel) {
@@ -110,11 +120,16 @@ public class Pickaxe extends Tool {
             if (!isSuccessful){
                 return new Result(false , "the inventory is full!");
             }
-
-            return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory.");
+            String add = "";
+            if (user.getMineLevel()>1) {
+                GameObject object = ObjectsRegistry.getRandomForagingMineral();
+                user.getInventory().addToInventory(object , 6-randomAmount);
+                add = " you also got "+object.getName()+" becuase your mine level is greater than 2";
+            }
+            user.increaseMiningExperience(10);
+            return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory."+add);
         }
         if(!user.increaseEnergy(-getFailedEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");;
-        user.increaseMiningExperience(10);
         return new Result(false, "Your pickaxe isn't strong enough to mine this " + itemName + "!");
     }
 

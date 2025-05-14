@@ -86,6 +86,15 @@ public class GameMenu implements AppMenu {
 
         } else if ((matcher = GameMenuCommands.SHOW_POSITION.getMatcher(command)) != null) {
             return GameMenuController.showPosition();
+        } else if ((matcher = GameMenuCommands.EMPTY_AREA.getMatcher(command)) != null) {
+            return GameMenuController.emptyArea(Integer.parseInt(matcher.group("x")),
+                                                Integer.parseInt(matcher.group("y")),
+                                                Integer.parseInt(matcher.group("width")),
+                                                Integer.parseInt(matcher.group("height")));
+        } else if ((matcher = GameMenuCommands.SHOW_EXPERIENCE.getMatcher(command)) != null) {
+            return GameMenuController.showExperience(matcher.group("experience"));
+        } else if ((matcher = GameMenuCommands.SET_EXPERIENCE.getMatcher(command)) != null) {
+            return GameMenuController.setExperience(matcher.group("experience"),Integer.parseInt(matcher.group("amount")));
         } else if ((matcher = GameMenuCommands.SHOW_MONEY.getMatcher(command)) != null) {
             return GameMenuController.showMoney();
         } else if ((matcher = GameMenuCommands.WALK.getMatcher(command)) != null) {

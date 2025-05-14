@@ -2209,4 +2209,36 @@ public class GameMenuController {
         }
         return new Result(false,"No building found");
     }
+
+    public static Result emptyArea(int x, int y, int width, int height) {
+        GameMap map = game.getGameMap();
+        for (int i = x; i <x+width ; i++) {
+            for (int j = y; j <y+height; j++) {
+                map.setGameObject(i,j,"empty");
+            }
+        }
+        return new Result(true,"emptied!");
+    }
+
+    public static Result showExperience(String experience) {
+        User user = game.getCurrentPlayer();
+        return new Result(true,experience +" experience is: "+ switch (experience){
+            case "farming"->  user.getFarmExperience();
+            case "fishing"-> user.getFishingExperience();
+            case "foraging"-> user.getNatureExperience();
+            case "mining" -> user.getMineExperience();
+            default -> "";
+        });
+    }
+
+    public static Result setExperience(String experience, int amount) {
+        User user = game.getCurrentPlayer();
+        switch (experience){
+            case "farming"-> user.setFarmExperience(amount);
+            case "fishing"-> user.setFishingExperience(amount);
+            case "foraging"-> user.setNatureExperience(amount);
+            case "mining"-> user.setMineExperience(amount);
+        }
+        return new Result(true,experience +" experience set to "+ amount);
+    }
 }

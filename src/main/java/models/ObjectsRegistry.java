@@ -194,7 +194,21 @@ public class ObjectsRegistry {
         }
     }
 
-    public static Fish getRandomFish(Season season) {
-        return null;
+    public static Fish getRandomFish(Season season,User user) {
+        ArrayList<Fish> fishes = new ArrayList<>();
+        for (GameObject o : registry.values()) {
+            if (o instanceof Fish && ((Fish) o).getSeason().equals(season)) {
+                fishes.add((Fish) o);
+            }
+        }
+        if (user.getFishingLevel() < 4) fishes.remove(switch(season){
+            case SPRING -> registry.get("legend");
+            case SUMMER -> registry.get("crimsonfish");
+            case WINTER -> registry.get("glacierfish");
+            case FALL -> registry.get("angler");
+            default -> throw new IllegalArgumentException("Unknown season: " + season);
+        });
+        int random = ThreadLocalRandom.current().nextInt(fishes.size());
+        return (Fish) create(fishes.get(random));
     }
 }
