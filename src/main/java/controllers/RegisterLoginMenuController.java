@@ -4,12 +4,10 @@ import models.App;
 import models.Result;
 import models.User;
 import models.enums.Menu;
-import models.enums.Season;
 
 import java.security.SecureRandom;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.HashMap;
 
 public class RegisterLoginMenuController {
 
@@ -49,21 +47,21 @@ public class RegisterLoginMenuController {
             }
         }
 
-        String finalPassword =password;
-        if (password.equals("random")){
-            while (true){
-                String randomPass=generateRandomPassword();
-                System.out.println("your password is : "+ randomPass + " , do you take it? (a:another pass , b : yes , c: go to register menu)");
+        String finalPassword = password;
+        if (password.equals("random")) {
+            while (true) {
+                String randomPass = generateRandomPassword();
+                System.out.println("your password is : " + randomPass +
+                                           " , do you take it? (a:another pass , b : yes , c: go to register menu)");
                 String choice = scanner.nextLine().trim().toLowerCase();
-                if (choice.equals("a")){ continue;}
-                else if (choice.equals("b")){
-                    finalPassword=randomPass;
+                if (choice.equals("a")) {continue;} else if (choice.equals("b")) {
+                    finalPassword = randomPass;
                     break;
-                }else {
-                    return new Result(false,"back to signup");
+                } else {
+                    return new Result(false, "back to signup");
                 }
             }
-        }else{
+        } else {
 
             if (finalPassword.length() < 8) {
                 return new Result(false, "Password must be at least 8 characters long");
@@ -105,7 +103,9 @@ public class RegisterLoginMenuController {
             }
         }
 
-        if (!email.matches("^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") || email.contains("..")) {
+        if (!email.matches(
+                "^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") ||
+                email.contains("..")) {
             return new Result(false, "Invalid email format.");
         }
 
@@ -145,7 +145,7 @@ public class RegisterLoginMenuController {
         }
 
 
-        Map.Entry<Integer,String> securityQA = Map.entry(questionNum-1, answer);
+        Map.Entry<Integer, String> securityQA = Map.entry(questionNum - 1, answer);
 
         // Create new user
         boolean isMale = gender.equalsIgnoreCase("M");
@@ -198,6 +198,7 @@ public class RegisterLoginMenuController {
         }
         return false;
     }
+
     public static Result login(String userName, String password, boolean stayLoggedIn) {
         User user = App.getUser(userName);
 
@@ -205,7 +206,7 @@ public class RegisterLoginMenuController {
             return new Result(false, "Username not found.");
         }
 
-        if (!user.getPassword().equals(password)) {
+        if (!user.checkPassword(password)) {
             return new Result(false, "Incorrect password.");
         }
 
@@ -241,7 +242,7 @@ public class RegisterLoginMenuController {
 
         System.out.println("Security check passed. Please enter a new password:");
         String newPassword = scanner.nextLine();
-        if (newPassword.equals("random")){
+        if (newPassword.equals("random")) {
             newPassword = RegisterLoginMenuController.generateRandomPassword();
         }
         user.setPassword(newPassword);

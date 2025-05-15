@@ -32,8 +32,7 @@ public class GameMenuController {
                 game = null;
                 System.out.println("\u001B[31mGame deleted! You are now in game menu.\u001B[0m");
                 return false;
-            }
-            else while (true) {
+            } else while (true) {
                 System.out.println("Do you want to delete this game? (y/n)");
                 String answer = scanner.nextLine();
                 if (answer.equals("y")) {
@@ -44,41 +43,41 @@ public class GameMenuController {
                 } else if (answer.equals("n")) {
                     game.getCurrentPlayer().setAgreedToDelete(false);
                     game.setGameDeletion(false);
-                    for (User user:game.getPlayers()) user.setAgreedToDelete(false);
+                    for (User user : game.getPlayers()) user.setAgreedToDelete(false);
                     System.out.println(game.getCurrentPlayer().getNickName() + " disagreed to delete this game.");
-                    System.out.println(game.getCurrentPlayer().getNickName()+" continue your turn");
+                    System.out.println(game.getCurrentPlayer().getNickName() + " continue your turn");
                     return true;
                 }
             }
 
         }
         User currentUser = game.getCurrentPlayer();
-        if (currentUser.getIsPassedOut()){
+        if (currentUser.getIsPassedOut()) {
             System.out.println("you have passed out! turn skipped.");
             game.increaseTurn();
             return false;
         }
-        if (game.getCurrentPlayer().isHasMessage()){
+        if (game.getCurrentPlayer().isHasMessage()) {
             System.out.println("you have unread message.");
             game.getCurrentPlayer().setHasMessage(false);
         }
 
-        if (game.getCurrentPlayer().isHasGift()){
+        if (game.getCurrentPlayer().isHasGift()) {
             System.out.println("you have new gift please rate it.");
             game.getCurrentPlayer().setHasGift(false);
         }
 
-        if (game.getCurrentPlayer().isHasTrade()){
+        if (game.getCurrentPlayer().isHasTrade()) {
             System.out.println("you have new trade request please response it.");
             game.getCurrentPlayer().setHasTrade(false);
         }
 
-        if (game.getCurrentPlayer().isHasMarriageRequest()){
+        if (game.getCurrentPlayer().isHasMarriageRequest()) {
             System.out.println("you have marriage request.");
             game.getCurrentPlayer().setHasMarriageRequest(false);
         }
 
-        if (game.getCurrentPlayer().isHasFlower()){
+        if (game.getCurrentPlayer().isHasFlower()) {
             System.out.println("you have new flower.");
             game.getCurrentPlayer().setHasFlower(false);
         }
@@ -87,7 +86,7 @@ public class GameMenuController {
     }
 
     public static Result newGame(String users, Scanner scanner) {
-        if (users.matches("\\s*")) return new Result(false,"user flag is empty");
+        if (users.matches("\\s*")) return new Result(false, "user flag is empty");
         String[] players = users.trim().split("\\s+");
         if (players.length > 3) return new Result(false, "Too many players");
         if (App.getCurrentUser().getCurrentGameId() != 0) return new Result(false, "You are already in a game");
@@ -101,9 +100,9 @@ public class GameMenuController {
         playerList.add(App.getCurrentUser());
         App.setCurrentGame(new Game(playerList));
         game = App.getCurrentGame();
-        for (User user:game.getPlayers()){
+        for (User user : game.getPlayers()) {
             user.setCurrentGameId(game.getId());
-            for (User user1: game.getPlayers()) {
+            for (User user1 : game.getPlayers()) {
                 user1.getFriendshipWithOtherUsers().put(user, 0);
                 user1.getTalkHistory().put(user, "");
                 user1.getReceivedGifts().put(user, new ArrayList<>());
@@ -160,10 +159,12 @@ public class GameMenuController {
             }
         }
     }
-    public static Result cheatAddObject(int x,int y,String object){
+
+    public static Result cheatAddObject(int x, int y, String object) {
         game.getGameMap().setGameObject(x, y, object);
         return new Result(true, "cheat added");
     }
+
     public static void generateMap() {
         var map = game.getGameMap();
         map.addBuilding(FishShop.getInstance());
@@ -344,7 +345,7 @@ public class GameMenuController {
     }
 
     public static Result cheatAdvanceDate(int days) {
-        for (int i = 0; i < days*14; i++) {
+        for (int i = 0; i < days * 14; i++) {
             game.getDateAndTime().nextHour(game);
         }
         return new Result(true, days + " days passed!");
@@ -354,21 +355,22 @@ public class GameMenuController {
 
     public static Result cheatThor(int x, int y) {
         GameMap map = game.getGameMap();
-        if (map.getTile(x, y).getArea() instanceof Greenhouse) return new Result(true, "thor does not affect greenhouse!");
+        if (map.getTile(x, y).getArea() instanceof Greenhouse)
+            return new Result(true, "thor does not affect greenhouse!");
         GameObject object = map.getGameObject(x, y);
         if (object instanceof Plantable || object instanceof ForagingCrops) {
-            if (object instanceof Tree) map.setGameObject(x,y,"coal");
-            else map.setGameObject(x,y,"empty");
+            if (object instanceof Tree) map.setGameObject(x, y, "coal");
+            else map.setGameObject(x, y, "empty");
             return new Result(true, "thor struck a plant!");
         }
         return new Result(false, "thor didn't struck anything!");
     }
 
     public static Result showWeather() {
-        return new Result(true, "It's " + game.getCurrentWeather()+ " today");
+        return new Result(true, "It's " + game.getCurrentWeather() + " today");
     }
 
-    public static Result forecastWeather() {return new Result(true, "It's " + game.getNextDayWeather()+ " tommorrow");}
+    public static Result forecastWeather() {return new Result(true, "It's " + game.getNextDayWeather() + " tommorrow");}
 
     public static Result cheatSetWeather(String weather) {
         game.setNextDayWeather(Weather.valueOf(weather.toUpperCase()));
@@ -385,9 +387,9 @@ public class GameMenuController {
         GameMap map = game.getGameMap();
         for (int i = 0; i < greenhouse.getHeight(); i++) {
             int t = greenhouse.getWidth();
-            if (i!=0) {
+            if (i != 0) {
                 map.setGameObject(greenhouse.getX(), greenhouse.getY() + i, "fence");
-                map.setGameObject(greenhouse.getX() + t-1, greenhouse.getY() + i, "fence");
+                map.setGameObject(greenhouse.getX() + t - 1, greenhouse.getY() + i, "fence");
             }
             for (int j = 1; j < greenhouse.getWidth() - 1; j++) {
                 if (i != greenhouse.getHeight() - 1)
@@ -401,7 +403,7 @@ public class GameMenuController {
         return new Result(true, "greenhouse built successfully!");
     }
 
-    public static Result walk(int x, int y,Scanner scanner) {
+    public static Result walk(int x, int y, Scanner scanner) {
         User user = game.getCurrentPlayer();
         int startX = user.getX();
         int startY = user.getY();
@@ -415,7 +417,7 @@ public class GameMenuController {
 
         int stepsNeeded = path.size() - 1;
 
-        if (energy < stepsNeeded / 20 || user.getTurnEnergy()+stepsNeeded / 20 >50) {
+        if (energy < stepsNeeded / 20 || user.getTurnEnergy() + stepsNeeded / 20 > 50) {
             System.out.println("Not enough energy to reach the destination.Wanna go?(yes / no)");
             String answer = scanner.nextLine();
             if (answer.equals("yes")) {
@@ -433,7 +435,7 @@ public class GameMenuController {
         if (answer.equals("yes")) {
             user.setX(x);
             user.setY(y);
-            user.increaseEnergy(- stepsNeeded / 20);
+            user.increaseEnergy(-stepsNeeded / 20);
 
             return new Result(true, "Successfully walked to destination.");
         } else if (answer.equals("no")) {
@@ -480,7 +482,8 @@ public class GameMenuController {
                 int ny = cy + dir[0];
                 int nx = cx + dir[1];
 
-                if (ny >= 0 && ny < 100 && nx >= 0 && nx < 100 && map.getGameObject(nx, ny).isWalkable(game.getCurrentPlayer()) &&
+                if (ny >= 0 && ny < 100 && nx >= 0 && nx < 100 &&
+                        map.getGameObject(nx, ny).isWalkable(game.getCurrentPlayer()) &&
                         !map.getGround(nx, ny).equals(Ground.WATER)) {
                     int tentativeG = gScore[cy][cx] + 1;
 
@@ -525,7 +528,8 @@ public class GameMenuController {
         User user = game.getCurrentPlayer();
         return new Result(true, "x: " + user.getX() + " y: " + user.getY());
     }
-    public static Result showMoney(){
+
+    public static Result showMoney() {
         User user = game.getCurrentPlayer();
         return new Result(true, "user money: " + user.getMoney());
     }
@@ -540,20 +544,26 @@ public class GameMenuController {
                 Tile tile = tiles[y + i][x + j];
                 t = false;
                 for (User user : game.getPlayers()) {
-                    if (user.getX() == j+x && user.getY() == i+y) {
+                    if (user.getX() == j + x && user.getY() == i + y) {
                         System.out.print(tile.getGround().getColor() + "\u001B[31m" +
                                                  user.getNickName().substring(0, 2).toUpperCase() + "\u001B[30m");
                         t = true;
                         break;
                     }
                 }
-                if (j+x==48 && i+y==56) System.out.print(tile.getGround().getColor() + "\u001B[31mSB\u001B[30m");
-                else if (j+x==38 && i+y==9) System.out.print(tile.getGround().getColor() + "\u001B[31mAB\u001B[30m");
-                else if (j+x==14 && i+y==49) System.out.print(tile.getGround().getColor() + "\u001B[31mHA\u001B[30m");
-                else if (j+x==85 && i+y==45) System.out.print(tile.getGround().getColor() + "\u001B[31mLE\u001B[30m");
-                else if (j+x==49 && i+y==86) System.out.print(tile.getGround().getColor() + "\u001B[31mRO\u001B[30m");
+                if (j + x == 48 && i + y == 56)
+                    System.out.print(tile.getGround().getColor() + "\u001B[31mSB\u001B[30m");
+                else if (j + x == 38 && i + y == 9)
+                    System.out.print(tile.getGround().getColor() + "\u001B[31mAB\u001B[30m");
+                else if (j + x == 14 && i + y == 49)
+                    System.out.print(tile.getGround().getColor() + "\u001B[31mHA\u001B[30m");
+                else if (j + x == 85 && i + y == 45)
+                    System.out.print(tile.getGround().getColor() + "\u001B[31mLE\u001B[30m");
+                else if (j + x == 49 && i + y == 86)
+                    System.out.print(tile.getGround().getColor() + "\u001B[31mRO\u001B[30m");
                 else if (!t) System.out.print(tile.getGround().getColor() +
-                                                 tile.getGameObject().getRepresentation().replace("u001B", "\u001B"));
+                                                      tile.getGameObject().getRepresentation().replace("u001B",
+                                                                                                       "\u001B"));
             }
             System.out.println("\u001B[0m\u001B[30m");
         }
@@ -572,7 +582,8 @@ public class GameMenuController {
         for (GameObject gameObject : ObjectsRegistry.registry.values()) {
             if (gameObject != null && !gameObject.getRepresentation().isEmpty()) help.append(
                     gameObject.getName() + ": " +
-                            gameObject.getRepresentation().replace("u001B", "\u001B").replaceAll("\u001B\\[\\d+m", "\u001B[0m") + "\n");
+                            gameObject.getRepresentation().replace("u001B", "\u001B").replaceAll("\u001B\\[\\d+m",
+                                                                                                 "\u001B[0m") + "\n");
         }
 
         return new Result(true, help.toString());
@@ -601,22 +612,22 @@ public class GameMenuController {
         for (Map.Entry<GameObject, Integer> entry : daraiy.entrySet()) {
             inventoryList.append(entry.getKey().getName() + " : " + entry.getValue()).append("\n");
         }
-        return new Result(true, inventoryList.toString() + "You have " + daraiy.size() + " items in your inventory!");
+        return new Result(true, inventoryList + "You have " + daraiy.size() + " items in your inventory!");
     }
 
 
-    public static Result deleteFromInventory(String itemName,int number,boolean deleteAll) {
+    public static Result deleteFromInventory(String itemName, int number, boolean deleteAll) {
         User user = game.getCurrentPlayer();
 
         Inventory inventory = user.getInventory();
 
         GameObject object = inventory.getGameObject(itemName);
         if (object == null) {
-            return new Result(false,"this object doesn't exist in your inventory!");
+            return new Result(false, "this object doesn't exist in your inventory!");
         }
-        if(deleteAll) number = inventory.getQuantity(itemName);
-        if (!inventory.hasItem(itemName,number)){
-            return new Result(false , "you don't have this amount of object!");
+        if (deleteAll) number = inventory.getQuantity(itemName);
+        if (!inventory.hasItem(itemName, number)) {
+            return new Result(false, "you don't have this amount of object!");
         }
 
         int moneyGetBack = (int) (object.getSellPrice() * number * user.getTrashCan().getRefundRate());
@@ -624,7 +635,7 @@ public class GameMenuController {
         user.setMoney(user.getMoney() + moneyGetBack);
         inventory.removeFromInventory(itemName, number);
 
-        return new Result(true , "item removed from inventory and get back " +moneyGetBack+" money.");
+        return new Result(true, "item removed from inventory and get back " + moneyGetBack + " money.");
     }
 
     public static Result equipTool(String toolName) {
@@ -651,11 +662,10 @@ public class GameMenuController {
             return new Result(false, "No item is currently equipped.");
         }
 
-        if (!(current instanceof Tool)) {
+        if (!(current instanceof Tool tool)) {
             return new Result(false, "Current item is not a tool.");
         }
 
-        Tool tool = (Tool) current;
         return new Result(true, "Current equipped tool: " + tool.getName());
     }
 
@@ -682,14 +692,15 @@ public class GameMenuController {
     }
 
     public static Result upgradeTool(String toolName) {
-        if (toolName.equals("scythe") || toolName.equals("milk pail") || toolName.equals("shear") || toolName.contains("rod")) {
+        if (toolName.equals("scythe") || toolName.equals("milk pail") || toolName.equals("shear") ||
+                toolName.contains("rod")) {
             return new Result(false, "This tool is not upgradable!");
         }
 
         User user = game.getCurrentPlayer();
         GameObject gameObject = user.getInventory().getGameObject(toolName);
 
-        if (toolName.equals("trash can")){
+        if (toolName.equals("trash can")) {
             return user.getTrashCan().upgrade(user);
         }
 
@@ -719,18 +730,16 @@ public class GameMenuController {
         if (gameObject == null) {
             return new Result(false, "nothing in your hand!");
         }
-        if (gameObject instanceof Tool){
-            Tool tool = (Tool) gameObject;
+        if (gameObject instanceof Tool tool) {
             return tool.use(direction);
         }
 
-        return new Result(false , "there is no tool in your hand!");
+        return new Result(false, "there is no tool in your hand!");
     }
 
     public static Result showCraftInfo(String craftName) {
         GameObject obj = ObjectsRegistry.create(craftName);
-        if (obj instanceof Crop) {
-            Crop crop = (Crop) obj;
+        if (obj instanceof Crop crop) {
             return new Result(true, "Name: " + crop.getName()
                     + "\nSource: " + crop.getSource()
                     + "\nStages: " + crop.getStages().stream().map(Object::toString).collect(Collectors.joining(", "))
@@ -742,8 +751,7 @@ public class GameMenuController {
                     + "\nBase Energy: " + crop.getEnergy()
                     + "\nSeason:" + crop.getSeasons()
                     + "\nCan Become Giant: " + crop.isCanBecomeGiant());
-        } else if (obj instanceof Tree) {
-            Tree tree = (Tree) obj;
+        } else if (obj instanceof Tree tree) {
             GameObject fruit = ObjectsRegistry.create(tree.getFruit());
             return new Result(true, "Name: " + tree.getName()
                     + "\nSource: " + tree.getSource()
@@ -755,17 +763,15 @@ public class GameMenuController {
                     + "\nIs Fruit Edible? " + (fruit.getEnergy() > 0)
                     + "\nFruit Energy: " + fruit.getEnergy()
                     + "\nSeason: " + tree.getSeason());
-        } else if (obj instanceof ForagingCrops) {
-            ForagingCrops foragingCrops = (ForagingCrops) obj;
+        } else if (obj instanceof ForagingCrops foragingCrops) {
             return new Result(true, "Name: " + foragingCrops.getName()
                     + "\nSeason: " + foragingCrops.getSeason()
                     + "\nBase Sell Price: " + foragingCrops.getSellPrice()
                     + "\nEnergy: " + foragingCrops.getEnergy());
-        } else if (obj instanceof ForagingTrees) {
-            ForagingTrees foragingTrees = (ForagingTrees) obj;
+        } else if (obj instanceof ForagingTrees foragingTrees) {
             return new Result(true, "Name: " + foragingTrees.getName()
                     + "\nSeason: " + foragingTrees.getSeason());
-        }else return new Result(false, "the entered name is not a fruit or crop name");
+        } else return new Result(false, "the entered name is not a fruit or crop name");
     }
 
     public static Result plant(String seedName, int direction) {
@@ -796,7 +802,8 @@ public class GameMenuController {
             };
         }
         Plantable plantObject = (Plantable) ObjectsRegistry.create(name);
-        if (!plantObject.getSeasons().contains(game.getDateAndTime().getCurrentSeason()) && !(tile.getArea() instanceof Greenhouse)){
+        if (!plantObject.getSeasons().contains(game.getDateAndTime().getCurrentSeason()) &&
+                !(tile.getArea() instanceof Greenhouse)) {
             return new Result(false, "You can't plant this seed in this season out of greenhouse");
         }
         tile.setGameObject((GameObject) plantObject);
@@ -807,15 +814,14 @@ public class GameMenuController {
     public static Result showPlantInfo(int x, int y) {
         Tile tile = game.getGameMap().getTile(x, y);
         if (tile == null) return new Result(false, "Tile not found.");
-        if (!(tile.getGameObject() instanceof Plantable)) return new Result(false, "There is no plant in this tile");
-        Plantable crop = (Plantable) tile.getGameObject();
-        StringBuilder plant = new StringBuilder("Current Plant Data:\n");
-        plant.append("Name: " + crop.getName());
-        plant.append("\nRemaining time to fully grow: " + crop.getRemainingTime());
-        plant.append("\ncurrent stage number (0 means fully grown): " + crop.getCurrentStage());
-        plant.append("\nis watered? " + crop.isWatered());
-        plant.append("\nis fertilized? " + crop.isFertilized());
-        return new Result(true, plant.toString());
+        if (!(tile.getGameObject() instanceof Plantable crop))
+            return new Result(false, "There is no plant in this tile");
+        String plant = "Current Plant Data:\n" + "Name: " + crop.getName() +
+                "\nRemaining time to fully grow: " + crop.getRemainingTime() +
+                "\ncurrent stage number (0 means fully grown): " + crop.getCurrentStage() +
+                "\nis watered? " + crop.isWatered() +
+                "\nis fertilized? " + crop.isFertilized();
+        return new Result(true, plant);
     }
 
     public static Result fertilizePlant(String fertilizerName, int direction) {
@@ -823,30 +829,34 @@ public class GameMenuController {
         if (direction > 9 || direction < 1) return new Result(false, "You are out of bounds.");
         Tile tile = user.getTile(direction);
         if (tile == null) return new Result(false, "Tile not found.");
-        if (!(tile.getGameObject() instanceof Plantable)) return new Result(false, "There is no plant in this tile");
+        if (!(tile.getGameObject() instanceof Plantable plant))
+            return new Result(false, "There is no plant in this tile");
         if (!user.getInventory().hasItem(fertilizerName, 1))
             return new Result(false, "you don't have " + fertilizerName + " in your inventory");
         user.getInventory().removeFromInventory(fertilizerName, 1);
-        Plantable plant = (Plantable) tile.getGameObject();
         if (fertilizerName.equals("speed-gro")) plant.growStage();
         plant.setFertilized(true);
         plant.setFertilizerName(fertilizerName);
         return new Result(true, "You fertilized " + tile.getGameObject().getName() + " by " + fertilizerName);
     }
 
-    public static Result howMuchWaterInBucket(){
+    public static Result howMuchWaterInBucket() {
         User user = game.getCurrentPlayer();
-        return new Result(true,"You have " + ((WateringCan)user.getInventory().getGameObject("watering can")).getHowMuchWater());
+        return new Result(true, "You have " +
+                ((WateringCan) user.getInventory().getGameObject("watering can")).getHowMuchWater());
     }
+
     public static void crowAttack() {
         for (User user : game.getPlayers()) {
             Farm farm = user.getFarm();
-            ArrayList<Map.Entry<Integer,Integer>> cropPositions = new ArrayList<>();
+            ArrayList<Map.Entry<Integer, Integer>> cropPositions = new ArrayList<>();
             int numCrops = 0;
-            for (int i = 1; i < farm.getWidth()-1 ; i++) {
-                for (int j = 1; j < farm.getHeight()-1 ; j++) {
-                    if (!(game.getGameMap().getTile(farm.getX()+i, farm.getY()+j).getArea() instanceof Greenhouse)) {
-                        if (game.getGameMap().getTile(farm.getX()+i, farm.getY()+j).getGameObject() instanceof Plantable) {
+            for (int i = 1; i < farm.getWidth() - 1; i++) {
+                for (int j = 1; j < farm.getHeight() - 1; j++) {
+                    if (!(game.getGameMap().getTile(farm.getX() + i,
+                                                    farm.getY() + j).getArea() instanceof Greenhouse)) {
+                        if (game.getGameMap().getTile(farm.getX() + i,
+                                                      farm.getY() + j).getGameObject() instanceof Plantable) {
                             numCrops++;
                             cropPositions.add(new AbstractMap.SimpleEntry<>(farm.getX() + i, farm.getY() + j));
                         }
@@ -854,21 +864,24 @@ public class GameMenuController {
                 }
             }
             ThreadLocalRandom random = ThreadLocalRandom.current();
-            for (int i = 0; i < numCrops/16; i++) {
+            for (int i = 0; i < numCrops / 16; i++) {
                 if (random.nextBoolean() && random.nextBoolean()) {
                     int j = random.nextInt(0, cropPositions.size());
-                    Map.Entry<Integer,Integer> cropPosition = cropPositions.get(j);
+                    Map.Entry<Integer, Integer> cropPosition = cropPositions.get(j);
                     cropPositions.remove(j);
-                    Plantable crop =(Plantable) game.getGameMap().getGameObject(cropPosition.getKey(), cropPosition.getValue());
-                    if (crop.getRegrowthTime()!=0) crop.increaseRemainingRegrowthTime();
-                    else game.getGameMap().setGameObject(cropPosition.getKey(),cropPosition.getValue(),"empty");
+                    Plantable crop =
+                            (Plantable) game.getGameMap().getGameObject(cropPosition.getKey(), cropPosition.getValue());
+                    if (crop.getRegrowthTime() != 0) crop.increaseRemainingRegrowthTime();
+                    else game.getGameMap().setGameObject(cropPosition.getKey(), cropPosition.getValue(), "empty");
                 }
             }
         }
     }
+
     public static Result showCraftingRecipes() {
         User user = game.getCurrentPlayer();
-        if(!user.getCurrentBuildingName().equalsIgnoreCase("home")) return new Result(false, "You should be in your home to access crafting");
+        if (!user.getCurrentBuildingName().equalsIgnoreCase("home"))
+            return new Result(false, "You should be in your home to access crafting");
         StringBuilder recipeList = new StringBuilder();
         for (Recipe recipe : game.getCurrentPlayer().getGainedCraftingRecipes()) {
             recipeList.append(recipe.name()).append("\n");
@@ -878,13 +891,15 @@ public class GameMenuController {
 
     public static Result craftItem(String itemName) {
         User user = game.getCurrentPlayer();
-        if(!user.getCurrentBuildingName().equalsIgnoreCase("home")) return new Result(false, "You should be in your home to access crafting");
-        if (game.getCurrentPlayer().getInventory().getDaraiy().size() >= game.getCurrentPlayer().getInventory().getType().getSize()) {
+        if (!user.getCurrentBuildingName().equalsIgnoreCase("home"))
+            return new Result(false, "You should be in your home to access crafting");
+        if (game.getCurrentPlayer().getInventory().getDaraiy().size() >=
+                game.getCurrentPlayer().getInventory().getType().getSize()) {
             return new Result(false, "You have no space in your inventory!");
         }
 
         for (Recipe recipe : game.getCurrentPlayer().getGainedCraftingRecipes()) {
-            if (recipe.getResult().equals(itemName)){
+            if (recipe.getResult().equals(itemName)) {
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
                     String ingredientName = ingredient.getKey();
                     int requiredQuantity = ingredient.getValue();
@@ -893,7 +908,7 @@ public class GameMenuController {
                     }
                 }
                 int energy = game.getCurrentPlayer().getEnergy();
-                if(energy < 2 || game.getCurrentPlayer().getTurnEnergy()+2>50) {
+                if (energy < 2 || game.getCurrentPlayer().getTurnEnergy() + 2 > 50) {
                     return new Result(false, "Not enough energy! use next turn!");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
@@ -905,7 +920,7 @@ public class GameMenuController {
                 if (!game.getCurrentPlayer().getInventory().addToInventory(recipe.getResult(), 1)) {
                     return new Result(false, "Inventory is full!");
                 }
-                game.getCurrentPlayer().increaseEnergy(- 2);
+                game.getCurrentPlayer().increaseEnergy(-2);
                 return new Result(true, "You successfully crafted " + recipe.getResult() + "!");
             }
         }
@@ -918,49 +933,70 @@ public class GameMenuController {
         User user = game.getCurrentPlayer();
         itemName = itemName.toLowerCase();
         GameObject object = user.getInventory().getGameObject(itemName);
-        if (direction<1 || direction>9 || direction==5) return new Result(false, "the input direction is not valid!");
+        if (object == null) return new Result(false, "you don't have a " + itemName + "!");
+        if (direction < 1 || direction > 9 || direction == 5)
+            return new Result(false, "the input direction is not valid!");
         Tile tile = user.getTile(direction);
         if (tile == null) return new Result(false, "the input tile is not valid!");
-        if(!tile.getGameObject().getName().equals("empty")) return new Result(false, "the input tile is not empty!");
-        if (object instanceof Placeable){
+        if (!tile.getGameObject().getName().equals("empty")) return new Result(false, "the input tile is not empty!");
+
+        if (object instanceof Placeable) {
             tile.setGameObject(object);
-            return new Result(true, itemName+ " placed successfully!");//TODO placeables
-        } else if (object instanceof Artisan){
+            user.getInventory().removeFromInventory(itemName, 1);
+            return new Result(true, itemName + " placed successfully!");//TODO placeables
+        } else if (object instanceof Artisan) {
             tile.setGameObject(object);
-            return new Result(true, itemName+ " placed successfully!");
+            user.getInventory().removeFromInventory(itemName, 1);
+
+            return new Result(true, itemName + " placed successfully!");
         } else return new Result(false, "this item is not placeable!");
     }
 
-    public static Result cheatAddItem(String itemName, int count) {
-        if (game.getCurrentPlayer().getInventory().addToInventory(itemName, count)) {
-            return new Result(true, "You successfully cheat added " + itemName + "!");
+    public static Result cheatAddItem(String itemName, String count) {
+        int countt;
+        try {
+            countt = Integer.parseInt(count);
+        } catch (NumberFormatException e) {
+            return new Result(false, "count is not valid!");
         }
-        return new Result(false, "You don't enough space in your inventory!");
+        try {
+            if (game.getCurrentPlayer().getInventory().addToInventory(itemName, countt)) {
+                return new Result(true, "You successfully cheat added " + itemName + "!");
+            }
+            return new Result(false, "You don't enough space in your inventory!");
+        } catch (Exception e) {
+            return new Result(false, "there is no object with name " + itemName + "!");
+        }
     }
 
     public static Result putToRefrigerator(String itemName) {
         User user = game.getCurrentPlayer();
-        if(!user.getCurrentBuildingName().equalsIgnoreCase("home")) return new Result(false, "You should be in your home to access cooking");
-        if (!user.getCurrentBuildingName().equals("home")) return new Result(false,"you are not in your home!");
-        if (ObjectsRegistry.create(itemName).getEnergy()==0) return new Result(false,"this item is not eatable!");
-        user.addToRefrigerator(user.getInventory().getGameObject("itemName"),user.getInventory().getQuantity(itemName));
-        return new Result(true,"item added to refrigerator successfully!");
+        if (!user.getCurrentBuildingName().equalsIgnoreCase("home"))
+            return new Result(false, "You should be in your home to access cooking");
+        if (!user.getCurrentBuildingName().equals("home")) return new Result(false, "you are not in your home!");
+        if (ObjectsRegistry.create(itemName).getEnergy() == 0) return new Result(false, "this item is not eatable!");
+        user.addToRefrigerator(user.getInventory().getGameObject(itemName), user.getInventory().getQuantity(itemName));
+        user.getInventory().removeFromInventory(itemName, user.getInventory().getQuantity(itemName));
+        return new Result(true, "item added to refrigerator successfully!");
     }
 
     public static Result pickFromRefrigerator(String itemName) {
         User user = game.getCurrentPlayer();
-        if(!user.getCurrentBuildingName().equalsIgnoreCase("home")) return new Result(false, "You should be in your home to access cooking");
-        if (!user.getCurrentBuildingName().equals("home")) return new Result(false,"you are not in your home!");
-        if (ObjectsRegistry.create(itemName).getEnergy()==0) return new Result(false,"this item is not eatable!");
-        Map.Entry<GameObject,Integer> entry = user.getFromRefrigerator(itemName);
-        if (entry==null) return new Result(false,"you don't have a " + itemName + " in your refrigerator!");
-        if (!user.getInventory().addToInventory(entry.getKey(),entry.getValue())) return new Result(false,"inventory is full!");
-        return new Result(true,"item added to inventory successfully!");
+        if (!user.getCurrentBuildingName().equalsIgnoreCase("home"))
+            return new Result(false, "You should be in your home to access cooking");
+        if (!user.getCurrentBuildingName().equals("home")) return new Result(false, "you are not in your home!");
+        if (ObjectsRegistry.create(itemName).getEnergy() == 0) return new Result(false, "this item is not eatable!");
+        Map.Entry<GameObject, Integer> entry = user.getFromRefrigerator(itemName);
+        if (entry == null) return new Result(false, "you don't have a " + itemName + " in your refrigerator!");
+        if (!user.getInventory().addToInventory(entry.getKey(), entry.getValue()))
+            return new Result(false, "inventory is full!");
+        return new Result(true, "item added to inventory successfully!");
     }
 
     public static Result showCookingRecipes() {
         User user = game.getCurrentPlayer();
-        if(!user.getCurrentBuildingName().equalsIgnoreCase("home")) return new Result(false, "You should be in your home to access cooking");
+        if (!user.getCurrentBuildingName().equalsIgnoreCase("home"))
+            return new Result(false, "You should be in your home to access cooking");
         StringBuilder recipeList = new StringBuilder();
         for (Recipe recipe : game.getCurrentPlayer().getGainedCookingRecipes()) {
             recipeList.append(recipe.name()).append("\n");
@@ -970,8 +1006,10 @@ public class GameMenuController {
 
     public static Result prepareFoodRecipe(String recipeName) {
         User user = game.getCurrentPlayer();
-        if(!user.getCurrentBuildingName().equalsIgnoreCase("home")) return new Result(false, "You should be in your home to access cooking");
-        if (game.getCurrentPlayer().getInventory().getDaraiy().size() >= game.getCurrentPlayer().getInventory().getType().getSize()) {
+        if (!user.getCurrentBuildingName().equalsIgnoreCase("home"))
+            return new Result(false, "You should be in your home to access cooking");
+        if (game.getCurrentPlayer().getInventory().getDaraiy().size() >=
+                game.getCurrentPlayer().getInventory().getType().getSize()) {
             return new Result(false, "You have no space in your inventory!");
         }
         for (Recipe recipe : game.getCurrentPlayer().getGainedCookingRecipes()) {
@@ -985,7 +1023,7 @@ public class GameMenuController {
                     }
                 }
                 int energy = game.getCurrentPlayer().getEnergy();
-                if(energy < 3 || game.getCurrentPlayer().getTurnEnergy()+3>50){
+                if (energy < 3 || game.getCurrentPlayer().getTurnEnergy() + 3 > 50) {
                     return new Result(false, "Not enough energy! use next turn");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
@@ -993,8 +1031,9 @@ public class GameMenuController {
                     int requiredQuantity = ingredient.getValue();
                     game.getCurrentPlayer().getInventory().removeFromInventory(ingredientName, requiredQuantity);
                 }
-                if(!game.getCurrentPlayer().getInventory().addToInventory(recipe.getResult(), 1))return new Result(false, "Inventory is full!");;
-                game.getCurrentPlayer().increaseEnergy(- 3);
+                if (!game.getCurrentPlayer().getInventory().addToInventory(recipe.getResult(), 1))
+                    return new Result(false, "Inventory is full!");
+                game.getCurrentPlayer().increaseEnergy(-3);
                 return new Result(true, "You successfully prepared " + recipe.getResult() + "!");
             }
         }
@@ -1002,10 +1041,10 @@ public class GameMenuController {
     }
 
     public static Result eat(String foodName) {
-        if(game.getCurrentPlayer().getInventory().hasItem(foodName, 1)) {
+        if (game.getCurrentPlayer().getInventory().hasItem(foodName, 1)) {
             game.getCurrentPlayer().getInventory().removeFromInventory(foodName, 1);
             int energy = ObjectsRegistry.create(foodName).getEnergy();
-            if(energy == 0) {
+            if (energy == 0) {
                 return new Result(false, "That's not a food!");
             }
             game.getCurrentPlayer().increaseEnergy(energy);
@@ -1013,233 +1052,286 @@ public class GameMenuController {
         }
         return new Result(false, "You don't have " + foodName + "!");
     }
-    public static Result buildBuilding(String buildingName,int x, int y) {
+
+    public static Result buildBuilding(String buildingName, int x, int y) {
         User user = game.getCurrentPlayer();
         Farm farm = user.getFarm();
         buildingName = buildingName.toLowerCase();
-        if(!user.getCurrentBuildingName().equals("carpenter shop")) return new Result(false, "You should be in carpenter shop!");
-        int width,height;
-        if (buildingName.equals("shipping bin")) {width = 1;height=1;}
-        else if (buildingName.equals("well")) {height = 3;width=3;}
-        else if (buildingName.contains("barn")) {width = 7; height = 4;}
-        else if (buildingName.contains("coop")) {width = 6 ; height = 3;}
-        else return new Result(false, "Invalid building name!");
-        if (!(x>=farm.getX() && x+width<farm.getX()+ farm.getWidth() && y>=farm.getY() && y+height<farm.getY()+ farm.getHeight())) return new Result(false, "the specified location is not in your farm!");
+        if (!user.getCurrentBuildingName().equals("carpenter shop"))
+            return new Result(false, "You should be in carpenter shop!");
+        int width, height;
+        if (buildingName.equals("shipping bin")) {
+            width = 1;
+            height = 1;
+        } else if (buildingName.equals("well")) {
+            height = 3;
+            width = 3;
+        } else if (buildingName.contains("barn")) {
+            width = 7;
+            height = 4;
+        } else if (buildingName.contains("coop")) {
+            width = 6;
+            height = 3;
+        } else return new Result(false, "Invalid building name!");
+        if (!(x >= farm.getX() && x + width < farm.getX() + farm.getWidth() && y >= farm.getY() &&
+                y + height < farm.getY() + farm.getHeight()))
+            return new Result(false, "the specified location is not in your farm!");
         Tile[][] tiles = game.getGameMap().getTiles();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-                if (!tiles[j+y][i+x].getGameObject().getName().equals("empty") || !(tiles[j+y][i+x].getGround().equals(Ground.SOIL) || tiles[j+y][i+x].getGround().equals(Ground.PLOWED_SOIL))) {
+                if (!tiles[j + y][i + x].getGameObject().getName().equals("empty") ||
+                        !(tiles[j + y][i + x].getGround().equals(Ground.SOIL) ||
+                                tiles[j + y][i + x].getGround().equals(Ground.PLOWED_SOIL))) {
                     return new Result(false, "The specified location is not empty or is not soil or plowed soil");
                 }
             }
         }
         GameMap map = game.getGameMap();
         if (buildingName.equals("shipping bin")) {
-            if (!user.getInventory().hasItem("wood",150)) return new Result(false, "You don't have enough wood!");
-            if (user.getMoney()<250) return new Result(false, "You don't have enough money!");
-            user.setMoney(user.getMoney()-250);
-            user.getInventory().removeFromInventory("wood",150);
-            map.setGameObject(x,y,"shipping bin");
-        }
-        else if (buildingName.equals("well")) {
-            if (!user.getInventory().hasItem("stone",75)) return new Result(false, "You don't have enough stone!");
-            if (user.getMoney()<1000) return new Result(false, "You don't have enough money!");
-            user.setMoney(user.getMoney()-1000);
-            user.getInventory().removeFromInventory("stone",75);
-            Lake lake = new Lake(x,y,3,3);
+            if (!user.getInventory().hasItem("wood", 150)) return new Result(false, "You don't have enough wood!");
+            if (user.getMoney() < 250) return new Result(false, "You don't have enough money!");
+            user.setMoney(user.getMoney() - 250);
+            user.getInventory().removeFromInventory("wood", 150);
+            map.setGameObject(x, y, "shipping bin");
+            game.addToUpdateByDayObjects((ShippingBin) map.getGameObject(x, y));
+        } else if (buildingName.equals("well")) {
+            if (!user.getInventory().hasItem("stone", 75)) return new Result(false, "You don't have enough stone!");
+            if (user.getMoney() < 1000) return new Result(false, "You don't have enough money!");
+            user.setMoney(user.getMoney() - 1000);
+            user.getInventory().removeFromInventory("stone", 75);
+            Lake lake = new Lake(x, y, 3, 3);
             farm.getLakes().add(lake);
-            fillArea(map,lake);
-        }
-        else if (buildingName.contains("barn")) {
-            int wood,stone,money;
-            if (buildingName.contains("big")) {wood=450;stone=200;money=12000;}
-            else if (buildingName.contains("deluxe")) {wood=550;stone=300;money=25000;}
-            else {wood=350;stone=50;money=6000;}
-            if(user.getMoney()<money) return new Result(false, "You don't have enough money!");
-            if(!user.getInventory().hasItem("wood",wood)) return new Result(false, "You don't have enough wood!");
-            if(!user.getInventory().hasItem("stone",stone)) return new Result(false, "You don't have enough stone!");
-            user.setMoney(user.getMoney()-money);
-            user.getInventory().removeFromInventory("stone",stone);
-            user.getInventory().removeFromInventory("wood",wood);
-            Barn barn = new Barn(x,y,width,height,buildingName);
+            fillArea(map, lake);
+        } else if (buildingName.contains("barn")) {
+            int wood, stone, money;
+            if (buildingName.contains("big")) {
+                wood = 450;
+                stone = 200;
+                money = 12000;
+            } else if (buildingName.contains("deluxe")) {
+                wood = 550;
+                stone = 300;
+                money = 25000;
+            } else {
+                wood = 350;
+                stone = 50;
+                money = 6000;
+            }
+            if (user.getMoney() < money) return new Result(false, "You don't have enough money!");
+            if (!user.getInventory().hasItem("wood", wood)) return new Result(false, "You don't have enough wood!");
+            if (!user.getInventory().hasItem("stone", stone)) return new Result(false, "You don't have enough stone!");
+            user.setMoney(user.getMoney() - money);
+            user.getInventory().removeFromInventory("stone", stone);
+            user.getInventory().removeFromInventory("wood", wood);
+            Barn barn = new Barn(x, y, width, height, buildingName);
             farm.addBuilding(barn);
-            fillArea(map,barn);
-        }
-        else {
-            int wood,stone,money;
-            if (buildingName.contains("big")) {wood=400;stone=150;money=10000;}
-            else if (buildingName.contains("deluxe")) {wood=500;stone=200;money=20000;}
-            else {wood=300;stone=100;money=4000;}
-            if(user.getMoney()<money) return new Result(false, "You don't have enough money!");
-            if(!user.getInventory().hasItem("wood",wood)) return new Result(false, "You don't have enough wood!");
-            if(!user.getInventory().hasItem("stone",stone)) return new Result(false, "You don't have enough stone!");
-            user.setMoney(user.getMoney()-money);
-            user.getInventory().removeFromInventory("stone",stone);
-            user.getInventory().removeFromInventory("wood",wood);
-            Coop coop = new Coop(x,y,width,height,buildingName);
+            fillArea(map, barn);
+        } else {
+            int wood, stone, money;
+            if (buildingName.contains("big")) {
+                wood = 400;
+                stone = 150;
+                money = 10000;
+            } else if (buildingName.contains("deluxe")) {
+                wood = 500;
+                stone = 200;
+                money = 20000;
+            } else {
+                wood = 300;
+                stone = 100;
+                money = 4000;
+            }
+            if (user.getMoney() < money) return new Result(false, "You don't have enough money!");
+            if (!user.getInventory().hasItem("wood", wood)) return new Result(false, "You don't have enough wood!");
+            if (!user.getInventory().hasItem("stone", stone)) return new Result(false, "You don't have enough stone!");
+            user.setMoney(user.getMoney() - money);
+            user.getInventory().removeFromInventory("stone", stone);
+            user.getInventory().removeFromInventory("wood", wood);
+            Coop coop = new Coop(x, y, width, height, buildingName);
             farm.addBuilding(coop);
-            fillArea(map,coop);
+            fillArea(map, coop);
         }
         return new Result(true, "You built " + buildingName + " successfully!");
 
 
     }
-    public static Result buyAnimal(String animalName,String givenName){
+
+    public static Result buyAnimal(String animalName, String givenName) {
         User user = game.getCurrentPlayer();
-        if (!user.getCurrentBuildingName().equals("marnie ranch")) return new Result(false, "You should be in marnie ranch to buy animals!");
-        Animal animal = new Animal(animalName,givenName,user);
+        if (!user.getCurrentBuildingName().equals("marnie ranch"))
+            return new Result(false, "You should be in marnie ranch to buy animals!");
+        Animal animal = new Animal(animalName, givenName, user);
         GameMap map = game.getGameMap();
-        if(user.getMoney()<animal.getShopPrice()) return new Result(false, "You don't have enough money!");
-        for (Building building:user.getFarm().getBuildings()) {
-            if (building.getName().equals(animal.getRequiredBuilding()) && ((AnimalHolder)building).getRemainingCapacity()!=0) {
-                AnimalHolder animalHolder = (AnimalHolder)building;
-                animal.setX(animalHolder.getX()+animalHolder.getRemainingCapacity()/animalHolder.getCapacity());
-                animal.setY(animalHolder.getY()+animalHolder.getRemainingCapacity()%animalHolder.getCapacity());
-                map.setGameObject(animal.getX(),animal.getY(),animal);
+        if (user.getMoney() < animal.getShopPrice()) return new Result(false, "You don't have enough money!");
+        for (Building building : user.getFarm().getBuildings()) {
+            if (building.getName().equals(animal.getRequiredBuilding()) &&
+                    ((AnimalHolder) building).getRemainingCapacity() != 0) {
+                AnimalHolder animalHolder = (AnimalHolder) building;
+                animal.setX(animalHolder.getX() + animalHolder.getRemainingCapacity() / animalHolder.getCapacity());
+                animal.setY(animalHolder.getY() + animalHolder.getRemainingCapacity() % animalHolder.getCapacity());
+                map.setGameObject(animal.getX(), animal.getY(), animal);
                 animalHolder.decreaseRemainingCapacity();
                 animalHolder.addAnimal(animal);
-                user.setMoney(user.getMoney()-animal.getShopPrice());
+                user.setMoney(user.getMoney() - animal.getShopPrice());
                 user.addAnimal(animal);
                 game.addToUpdateByDayObjects(animal);
-                return new Result(true, "Animal added to your "+ building.getName()+" at "+animal.getX()+"," + animal.getY());
+                return new Result(true, "Animal added to your " + building.getName() + " at " + animal.getX() + "," +
+                        animal.getY());
             }
         }
         return new Result(false, "you don't have required building for this animal or they are full");
     }
+
     public static Result petAnimal(String name) {
         User user = game.getCurrentPlayer();
-        for (Animal animal: user.getAnimalFriendships().keySet()) {
+        for (Animal animal : user.getAnimalFriendships().keySet()) {
             if (animal.getGivenName().equals(name)) {
-                if (Math.abs(user.getX()-animal.getX())>1 || Math.abs(user.getY()-animal.getY())>1) return new Result(false, "you are not beside this animal!");
+                if (Math.abs(user.getX() - animal.getX()) > 1 || Math.abs(user.getY() - animal.getY()) > 1)
+                    return new Result(false, "you are not beside this animal!");
                 animal.setPetted(true);
-                user.increaseAnimalFriendship(animal,15);
-                return new Result(true,"you petted " + name);
+                user.increaseAnimalFriendship(animal, 15);
+                return new Result(true, "you petted " + name);
             }
         }
         return new Result(false, "you don't have a animal with this name");
     }
-    public static Result cheatSetFriendshipAmount(String name,int amount) {
+
+    public static Result cheatSetFriendshipAmount(String name, int amount) {
         User user = game.getCurrentPlayer();
-        for (Animal animal: user.getAnimalFriendships().keySet()) {
+        for (Animal animal : user.getAnimalFriendships().keySet()) {
             if (animal.getGivenName().equals(name)) {
-                user.getAnimalFriendships().put(animal,amount);
-                return new Result(true,"your friendship with " + name + " set to" + amount);
+                user.getAnimalFriendships().put(animal, amount);
+                return new Result(true, "your friendship with " + name + " set to" + amount);
             }
         }
         return new Result(false, "you don't have a animal with this name");
     }
+
     public static Result showAllAnimals() {
         User user = game.getCurrentPlayer();
         StringBuilder animalNames = new StringBuilder("Your animal statuses:\n");
-        for (Animal animal: user.getAnimalFriendships().keySet()) {
-            animalNames.append(animal.getGivenName()+"("+animal.getName()+")"+": friendship: "+ user.getAnimalFriendships().get(animal)+" is petted today? " + animal.isPetted() + " is fed today? " + animal.isFed()+"\n" );
+        for (Animal animal : user.getAnimalFriendships().keySet()) {
+            animalNames.append(animal.getGivenName() + "(" + animal.getName() + ")" + ": friendship: " +
+                                       user.getAnimalFriendships().get(animal) + " is petted today? " +
+                                       animal.isPetted() + " is fed today? " + animal.isFed() + "\n");
         }
-        return new Result(true,animalNames.toString());
+        return new Result(true, animalNames.toString());
     }
-    public static Result shepherdAnimals(String animalName,int x,int y) {
+
+    public static Result shepherdAnimals(String animalName, int x, int y) {
         User user = game.getCurrentPlayer();
-        Animal animal  = null;
-        for (Animal animals: user.getAnimalFriendships().keySet()) {
+        Animal animal = null;
+        for (Animal animals : user.getAnimalFriendships().keySet()) {
             if (animals.getGivenName().equals(animalName)) {
                 animal = animals;
             }
         }
-        if (!game.getCurrentWeather().equals(Weather.SUNNY)) return new Result(false, "you can't shepherd animals in this weather!");
+        if (!game.getCurrentWeather().equals(Weather.SUNNY))
+            return new Result(false, "you can't shepherd animals in this weather!");
         if (animal == null) return new Result(false, "you don't have a animal with this name");
         GameMap map = game.getGameMap();
-        map.setGameObject(animal.getX(),animal.getY(),"empty");
+        map.setGameObject(animal.getX(), animal.getY(), "empty");
         animal.setX(x);
         animal.setY(y);
-        map.setGameObject(animal.getX(),animal.getY(),animal);
+        map.setGameObject(animal.getX(), animal.getY(), animal);
         animal.setFed(true);
-        user.getAnimalFriendships().put(animal,user.getAnimalFriendships().get(animal)+8);
-        return new Result(true,"you shepherd " + animalName+ "to location " +x+","+y);
+        user.getAnimalFriendships().put(animal, user.getAnimalFriendships().get(animal) + 8);
+        return new Result(true, "you shepherd " + animalName + "to location " + x + "," + y);
 
 
     }
+
     public static Result feedAnimal(String animalName) {
         User user = game.getCurrentPlayer();
-        if (!user.getInventory().hasItem("hay",1)) return new Result(false, "You don't have hay!");
-        for (Animal animal: user.getAnimalFriendships().keySet()) {
+        if (!user.getInventory().hasItem("hay", 1)) return new Result(false, "You don't have hay!");
+        for (Animal animal : user.getAnimalFriendships().keySet()) {
             if (animal.getGivenName().equals(animalName)) {
                 animal.setFed(true);
-                user.getInventory().removeFromInventory("hay",1);
-                return new Result(true,"you fed " + animalName);
+                user.increaseAnimalFriendship(animal, 15);
+                user.getInventory().removeFromInventory("hay", 1);
+                return new Result(true, "you fed " + animalName);
             }
         }
         return new Result(false, "you don't have a animal with this name");
     }
-    public static Result showRemainingAnimalProducts(){
+
+    public static Result showRemainingAnimalProducts() {
         User user = game.getCurrentPlayer();
         StringBuilder animalProducts = new StringBuilder("Your animal products:\n");
-        for (Animal animal: user.getAnimalFriendships().keySet()) {
-            animalProducts.append(animal.getGivenName()+":\n");
-            for (GameObject product: animal.getCurrentProductQualities().keySet()){
-                animalProducts.append(product.getName()+ ", Quality: "+animal.getCurrentProductQualities().get(product)+"\n");
+        for (Animal animal : user.getAnimalFriendships().keySet()) {
+            animalProducts.append(animal.getGivenName() + ":\n");
+            for (GameObject product : animal.getCurrentProductQualities().keySet()) {
+                animalProducts.append(
+                        product.getName() + ", Quality: " + animal.getCurrentProductQualities().get(product) + "\n");
             }
         }
-        return new Result(true,animalProducts.toString());
+        return new Result(true, animalProducts.toString());
     }
+
     public static Result collectAnimalProducts(String animalName) {
         User user = game.getCurrentPlayer();
         Animal animal = null;
-        for (Animal animals: user.getAnimalFriendships().keySet()) {
+        for (Animal animals : user.getAnimalFriendships().keySet()) {
             if (animals.getGivenName().equals(animalName)) {
                 animal = animals;
             }
         }
         if (animal == null) return new Result(false, "you don't have a animal with this name");
-        if (animal.getCurrentProductQualities().isEmpty()) return new Result(false, "this animal currently has no products");
-        for (GameObject product: animal.getCurrentProductQualities().keySet()){
-            user.getInventory().addToInventory(product,1);
+        if (animal.getCurrentProductQualities().isEmpty())
+            return new Result(false, "this animal currently has no products");
+        for (GameObject product : animal.getCurrentProductQualities().keySet()) {
+            user.getInventory().addToInventory(product, 1);
             animal.getCurrentProductQualities().remove(product);
         }
-        return new Result(true,"you collected " + animalName +" products");
+        return new Result(true, "you collected " + animalName + " products");
 
     }
+
     public static Result sellAnimal(String animalName) {
         User user = game.getCurrentPlayer();
-        for (Animal animal: user.getAnimalFriendships().keySet()) {
+        for (Animal animal : user.getAnimalFriendships().keySet()) {
             if (animal.getGivenName().equals(animalName)) {
-                int price = (int) (animal.getShopPrice()*(
-                        (double) user.getAnimalFriendships().get(animal) /1000 + 0.3));
-                user.setMoney(user.getMoney()+price);
-                return new Result(true,"you sold " + animalName + " with price "+ price);
+                int price = (int) (animal.getShopPrice() * (
+                        (double) user.getAnimalFriendships().get(animal) / 1000 + 0.3));
+                user.setMoney(user.getMoney() + price);
+                user.getAnimalFriendships().remove(animal);
+                return new Result(true, "you sold " + animalName + " with price " + price);
             }
         }
         return new Result(false, "you don't have a animal with this name");
     }
+
     public static Result startFishing(String fishingPole) {
         User user = game.getCurrentPlayer();
         Inventory inventory = user.getInventory();
         GameObject object = inventory.getGameObject(fishingPole);
 
         if (object == null) {
-            return new Result(false , "no such item!");
+            return new Result(false, "no such item!");
         }
 
-        if (!(object instanceof FishingPole)){
-            return new Result(false , "this item isn't fishing pole!");
+        if (!(object instanceof FishingPole pole)) {
+            return new Result(false, "this item isn't fishing pole!");
         }
 
-        FishingPole pole = (FishingPole) object;
+        if (!user.increaseEnergy((int) (-pole.getEnergy(user) * game.getCurrentWeather().getToolUseCoefficient())))
+            return new Result(false, "you don't have enough energy! use next turn");
 
-        if(!user.increaseEnergy(-pole.getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
-
-        boolean found =false;
-        for (int i = 1; i<=9 ;i++){
-            if (i==5) continue;
-            if(user.getTile(i).getGround() == Ground.WATER){
+        boolean found = false;
+        for (int i = 1; i <= 9; i++) {
+            if (i == 5) continue;
+            if (user.getTile(i).getGround() == Ground.WATER) {
                 found = true;
             }
         }
 
-        if (!found){
+        if (!found) {
             return new Result(false, "you are not near the water!");
         }
         user.increaseFishingExperience(5);
         return pole.use(user);
     }
+
     public static Result useArtisan(String artisanName, String itemNames) {
         User user = game.getCurrentPlayer();
         itemNames = itemNames.toLowerCase();
@@ -1248,8 +1340,7 @@ public class GameMenuController {
         for (int i = 1; i <= 9; i++) {
             if (i == 5) continue;
             Tile tile = user.getTile(i);
-            if (tile != null && tile.getGameObject() instanceof Artisan) {
-                Artisan found = (Artisan) tile.getGameObject();
+            if (tile != null && tile.getGameObject() instanceof Artisan found) {
                 if (found.getName().equalsIgnoreCase(artisanName)) {
                     artisan = found;
                     break;
@@ -1260,78 +1351,86 @@ public class GameMenuController {
         if (artisan == null) {
             return new Result(false, "This artisan isn't around you!");
         }
-        if (artisan.getOutputObject()!=null) return new Result(false,"first get the current item in artisan");
+        if (artisan.getOutputObject() != null) return new Result(false, "first get the current item in artisan");
         Inventory inventory = user.getInventory();
         if (artisanName.equalsIgnoreCase("fish smoker")) {
-            if (!itemNames.toLowerCase().contains("coal")) return new Result(false,"you need coal for fish smoker");
-            if (!inventory.hasItem("coal",1)) return new Result(false,"you don't have a coal");
-            for (String s:ObjectsRegistry.fishList){
-                if (itemNames.toLowerCase().contains(s)){
-                    if (!inventory.hasItem(s, 1)) return new Result(false,"you don't have a " + s);
+            if (!itemNames.toLowerCase().contains("coal")) return new Result(false, "you need coal for fish smoker");
+            if (!inventory.hasItem("coal", 1)) return new Result(false, "you don't have a coal");
+            for (String s : ObjectsRegistry.fishList) {
+                if (itemNames.toLowerCase().contains(s)) {
+                    if (!inventory.hasItem(s, 1)) return new Result(false, "you don't have a " + s);
                     inventory.removeFromInventory(s, 1);
-                    inventory.removeFromInventory("coal",1);
+                    inventory.removeFromInventory("coal", 1);
                     GameObject obj = ObjectsRegistry.create("smoked fish");
-                    obj.setSellPrice(ObjectsRegistry.create(s).getSellPrice()*2);
+                    obj.setSellPrice(ObjectsRegistry.create(s).getSellPrice() * 2);
+                    game.addToUpdateByTimeObjects(artisan);
                     artisan.setOutputObject(obj);
+                    return new Result(true, "you are cooking smoked fish!");
                 }
             }
-            return new Result(false,"you need fish for fish smoker");
-        }
-        else if (artisanName.equalsIgnoreCase("furnace")) {
-            if (!itemNames.toLowerCase().contains("coal")) return new Result(false,"you need coal for fish smoker");
-            if (!inventory.hasItem("coal",1)) return new Result(false,"you don't have a coal");
-            for (String s:ObjectsRegistry.oresList){
-                if (itemNames.toLowerCase().contains(s)){
-                    if (!inventory.hasItem(s, 1)) return new Result(false,"you don't have a " + s);
+            return new Result(false, "you need fish for fish smoker");
+        } else if (artisanName.equalsIgnoreCase("furnace")) {
+            if (!itemNames.toLowerCase().contains("coal")) return new Result(false, "you need coal for fish smoker");
+            if (!inventory.hasItem("coal", 1)) return new Result(false, "you don't have a coal");
+            for (String s : ObjectsRegistry.oresList) {
+                if (itemNames.toLowerCase().contains(s)) {
+                    if (!inventory.hasItem(s, 1)) return new Result(false, "you don't have a " + s);
                     inventory.removeFromInventory(s, 1);
-                    inventory.removeFromInventory("coal",1);
+                    inventory.removeFromInventory("coal", 1);
                     GameObject obj = ObjectsRegistry.create(s.split(" ")[0] + " bar");
-                    obj.setSellPrice(ObjectsRegistry.create(s).getSellPrice()*10);
+                    obj.setSellPrice(ObjectsRegistry.create(s).getSellPrice() * 10);
+                    game.addToUpdateByTimeObjects(artisan);
+                    artisan.setOutputObject(obj);
+                    return new Result(true, "you are getting bar!");
                 }
             }
-            return new Result(false,"you need fish for fish smoker");
-        } else{
-            for (Artisan.artisanItem item: artisan.getItems()){
-                for (String s: item.ingredients.keySet()){
-                    List<String> stringList = switch (s){
+            return new Result(false, "you need fish for fish smoker");
+        } else {
+            for (Artisan.artisanItem item : artisan.getItems()) {
+                for (String s : item.ingredients.keySet()) {
+                    List<String> stringList = switch (s) {
                         case "vegetable" -> ObjectsRegistry.vegetableList;
                         case "fruit" -> ObjectsRegistry.fruitList;
                         case "mushroom" -> ObjectsRegistry.mushroomsList;
                         default -> null;
                     };
-                    if(stringList!=null) {
-                        for (String s2:stringList){
-                            if (itemNames.toLowerCase().contains(s2)){
-                                if (!inventory.hasItem(s2, 1)) return new Result(false,"you don't have a " + s);
+                    if (stringList != null) {
+                        for (String s2 : stringList) {
+                            if (itemNames.toLowerCase().contains(s2)) {
+                                if (!inventory.hasItem(s2, 1)) return new Result(false, "you don't have a " + s);
                                 inventory.removeFromInventory(s2, 1);
                                 GameObject obj = ObjectsRegistry.create(item.outputGameObjectName);
-                                obj.setSellPrice((int)(item.sellACoefficient*ObjectsRegistry.create(s).getSellPrice())+item.sellBCoefficient);
-                                obj.setEnergy((int)(item.energyACoefficient*ObjectsRegistry.create(s).getEnergy())+item.energyBCoefficient);
+                                obj.setSellPrice(
+                                        (int) (item.sellACoefficient * ObjectsRegistry.create(s).getSellPrice()) +
+                                                item.sellBCoefficient);
+                                obj.setEnergy((int) (item.energyACoefficient * ObjectsRegistry.create(s).getEnergy()) +
+                                                      item.energyBCoefficient);
                                 artisan.setOutputObject(obj);
                                 game.addToUpdateByTimeObjects(artisan);
-                                return new Result(true,"you are creating a " + item.outputGameObjectName );
+                                return new Result(true, "you are creating a " + item.outputGameObjectName);
                             }
                         }
-                    } else if (itemNames.toLowerCase().contains(s)){
-                        if (!inventory.hasItem(s, item.ingredients.get(s))) return new Result(false,"you don't have enough " + s);
+                    } else if (itemNames.toLowerCase().contains(s)) {
+                        if (!inventory.hasItem(s, item.ingredients.get(s)))
+                            return new Result(false, "you don't have enough " + s);
                         inventory.removeFromInventory(s, item.ingredients.get(s));
                         artisan.setOutputObject(ObjectsRegistry.create(item.outputGameObjectName));
                         game.addToUpdateByTimeObjects(artisan);
-                        return new Result(true,"you are creating a " + item.outputGameObjectName );
+                        return new Result(true, "you are creating a " + item.outputGameObjectName);
                     }
                 }
             }
         }
-        return null;
+        return new Result(false, "the input objects are not for this artisan!");
     }
-    public static Result getFromArtisan(String artisanName){
+
+    public static Result getFromArtisan(String artisanName) {
         User user = game.getCurrentPlayer();
         Artisan artisan = null;
         for (int i = 1; i <= 9; i++) {
             if (i == 5) continue;
             Tile tile = user.getTile(i);
-            if (tile != null && tile.getGameObject() instanceof Artisan) {
-                Artisan found = (Artisan) tile.getGameObject();
+            if (tile != null && tile.getGameObject() instanceof Artisan found) {
                 if (found.getName().equalsIgnoreCase(artisanName)) {
                     artisan = found;
                     break;
@@ -1344,17 +1443,20 @@ public class GameMenuController {
         }
         if (artisan.getOutputObject() == null) return new Result(false, "the artisan is empty");
         if (!artisan.isGettable()) return new Result(false, "the artisan item is not ready");
-        if(!user.getInventory().addToInventory(artisan.getOutputObject(), 1))return new Result(false, "Inventory is full!");;
+        if (!user.getInventory().addToInventory(artisan.getOutputObject(), 1))
+            return new Result(false, "Inventory is full!");
         artisan.setGettable(false);
+        String name = artisan.getOutputObject().getName();
         artisan.setOutputObject(null);
-        return new Result(true,"the " + artisan.getOutputObject().getName()+" is in your inventory now");
+        return new Result(true, "the " + name + " is in your inventory now");
 
     }
+
     public static Result showAllProducts() {
         Building building = game.getCurrentPlayer().getCurrentBuilding();
-        if(building instanceof Shop shop) {
+        if (building instanceof Shop shop) {
             StringBuilder productList = new StringBuilder().append("Product List:\n");
-            for(String name : shop.getProducts().keySet()) {
+            for (String name : shop.getProducts().keySet()) {
                 productList.append(name).append(" ").append(ObjectsRegistry.create(name).getShopPrice()).append("\n");
             }
             productList.append("Recipe  List:\n");
@@ -1385,15 +1487,17 @@ public class GameMenuController {
         }
         return new Result(false, "you're not in a shop!");
     }
+
     public static Result showAllAvailableProducts() {
         Building building = game.getCurrentPlayer().getCurrentBuilding();
-        if(building instanceof Shop shop) {
+        if (building instanceof Shop shop) {
             StringBuilder productList = new StringBuilder().append("Product List:\n");
-            for(String name : shop.getProducts().keySet()) {
-                if(shop.getProducts().get(name) == 0) {
+            for (String name : shop.getProducts().keySet()) {
+                if (shop.getProducts().get(name) == 0) {
                     continue;
                 }
-                productList.append(name).append(" ").append(shop.getProducts().get(name)).append(" ").append(ObjectsRegistry.create(name).getShopPrice()).append("\n");
+                productList.append(name).append(" ").append(shop.getProducts().get(name)).append(" ").append(
+                        ObjectsRegistry.create(name).getShopPrice()).append("\n");
             }
             productList.append("Recipe  List:\n");
             for (Recipe recipe : shop.getRecipes()) {
@@ -1426,9 +1530,10 @@ public class GameMenuController {
 
     public static Result purchaseProduct(String name, int count) {
         User currentPlayer = game.getCurrentPlayer();
-        if(currentPlayer.getCurrentBuilding() instanceof Shop shop) {
-            if(shop.startingHour <= game.getDateAndTime().getTime() && shop.endingHour >= game.getDateAndTime().getTime()) {
-                return shop.purchase(currentPlayer, name , count);
+        if (currentPlayer.getCurrentBuilding() instanceof Shop shop) {
+            if (shop.startingHour <= game.getDateAndTime().getTime() &&
+                    shop.endingHour >= game.getDateAndTime().getTime()) {
+                return shop.purchase(currentPlayer, name, count);
             }
             return new Result(false, "Shop is not working right now!" +
                     "it works beetween " + shop.startingHour + ":00 and " + shop.endingHour + ":00 .");
@@ -1442,11 +1547,12 @@ public class GameMenuController {
         game.getCurrentPlayer().setMoney(currentMoney);
         return new Result(true, "You have now " + currentMoney + "!");
     }
-    public static Result sellProduct(String productName,int count,boolean sellAll) {
+
+    public static Result sellProduct(String productName, int count, boolean sellAll) {
         User user = game.getCurrentPlayer();
         boolean flag = false;
         ShippingBin shippingBin = null;
-        if(sellAll) count = user.getInventory().getQuantity(productName);
+        if (sellAll) count = user.getInventory().getQuantity(productName);
         for (int i = 1; i <= 9; i++) {
             if (i == 5) continue;
             Tile tile = user.getTile(i);
@@ -1455,25 +1561,27 @@ public class GameMenuController {
                 shippingBin = (ShippingBin) tile.getGameObject();
             }
         }
-        if (!flag) return new Result(false,"you are not near a shipping bin");
-        if (!user.getInventory().hasItem(productName,1)) return new Result(false,"you don't have any " + productName);
-        if (!user.getInventory().hasItem(productName,count)) return new Result(false,"you don't have enough " + productName);
+        if (!flag) return new Result(false, "you are not near a shipping bin");
+        if (!user.getInventory().hasItem(productName, 1)) return new Result(false, "you don't have any " + productName);
+        if (!user.getInventory().hasItem(productName, count))
+            return new Result(false, "you don't have enough " + productName);
         GameObject obj = user.getInventory().getGameObject(productName);
-        shippingBin.addToSales(user,obj,count);
-        user.getInventory().removeFromInventory(productName,count);
-        return new Result(true,count + " number of " + productName + " put into shipping bin");
+        if (obj.getSellPrice() == 0) return new Result(false, "this item is not sellable");
+        shippingBin.addToSales(user, obj, count);
+        user.getInventory().removeFromInventory(productName, count);
+        return new Result(true, count + " number of " + productName + " put into shipping bin");
     }
 
 
     public static Result showAllFriendships() {
         User currentUser = game.getCurrentPlayer();
         if (currentUser == null) {
-            return new Result(false ,"No user is currently logged in.");
+            return new Result(false, "No user is currently logged in.");
         }
 
         Map<User, Integer> friendships = currentUser.getFriendshipWithOtherUsers();
         if (friendships.isEmpty()) {
-            return new Result(false,"You have no friendships.");
+            return new Result(false, "You have no friendships.");
         }
 
         StringBuilder sb = new StringBuilder("Your friendships and XP levels:\n");
@@ -1484,10 +1592,10 @@ public class GameMenuController {
             sb.append("- ").append(friend.getUsername()).append(": ").append(level).append(" XP\n");
         }
 
-        return new Result(false , sb.toString());
+        return new Result(false, sb.toString());
     }
 
-    public static int getLevelByXp(int xp){
+    public static int getLevelByXp(int xp) {
         if (xp >= 0 && xp < 100) return 0;
         else if (xp >= 100 && xp < 300) return 1;
         else if (xp >= 300 && xp < 600) return 2;
@@ -1504,7 +1612,7 @@ public class GameMenuController {
         User otherUser = game.getUserByUsername(username);
 
         if (otherUser == null) {
-            return new Result(false,"User not found.");
+            return new Result(false, "User not found.");
         }
         if (otherUser.equals(currentUser)) return new Result(false, "you can't talk with yourself");
 
@@ -1514,7 +1622,8 @@ public class GameMenuController {
 
         // Update talk history
         currentUser.getTalkHistory().merge(otherUser, "You: " + message + "\n", String::concat);
-        otherUser.getTalkHistory().merge(currentUser, currentUser.getUsername() + ": " + message + "\n", String::concat);
+        otherUser.getTalkHistory().merge(currentUser, currentUser.getUsername() + ": " + message + "\n",
+                                         String::concat);
 
         // Increase friendship XP
         currentUser.getFriendshipWithOtherUsers().merge(otherUser, 20, Integer::sum);
@@ -1526,59 +1635,59 @@ public class GameMenuController {
             otherUser.increaseEnergy(50);
             currentUser.increaseEnergy(50);
         }
-        return new Result(true,"Message sent.");
+        return new Result(true, "Message sent.");
     }
 
     public static Result showTalkHistory(String username) {
         User currentUser = game.getCurrentPlayer();
         if (currentUser == null) {
-            return new Result(false,"No user is currently logged in.");
+            return new Result(false, "No user is currently logged in.");
         }
 
         User otherUser = game.getUserByUsername(username);
 
         if (otherUser == null) {
-            return new Result(false , "User not found.");
+            return new Result(false, "User not found.");
         }
         if (otherUser.equals(currentUser)) return new Result(false, "you can't talk with yourself");
 
         String history = currentUser.getTalkHistory().get(otherUser);
         if (history == null || history.isEmpty()) {
-            return new Result(false,"No talk history with " + username + ".");
+            return new Result(false, "No talk history with " + username + ".");
         }
 
-        return new Result(true,"Talk history with " + username + ":\n" + history);
+        return new Result(true, "Talk history with " + username + ":\n" + history);
     }
 
     public static Result sendGift(String username, String itemName, int amount) {
         User currentUser = game.getCurrentPlayer();
         if (currentUser == null) {
-            return new Result(false,"No user is currently logged in.");
+            return new Result(false, "No user is currently logged in.");
         }
 
         // Find the target user
         User targetUser = game.getUserByUsername(username);
 
         if (targetUser == null) {
-            return new Result(false,"User not found.");
+            return new Result(false, "User not found.");
         }
         if (targetUser.equals(currentUser)) return new Result(false, "you can't give gift to yourself");
         int currentUserXP = currentUser.getFriendshipWithOtherUsers().getOrDefault(targetUser, 0);
 
-        if (getLevelByXp(currentUserXP) <1){
+        if (getLevelByXp(currentUserXP) < 1) {
             return new Result(false, "you must reach level 1!");
         }
 
         if (!currentUser.isNearby(targetUser)) {
-            return new Result(false,"You must be near the user to send a gift.");
+            return new Result(false, "You must be near the user to send a gift.");
         }
 
         if (!currentUser.getInventory().hasItem(itemName, amount)) {
-            return new Result(false,"You don't have enough of the item to send.");
+            return new Result(false, "You don't have enough of the item to send.");
         }
 
-        if (!targetUser.getInventory().addToInventory(itemName , amount)){
-            return new Result(false,"target player's inventory doesn't have space.");
+        if (!targetUser.getInventory().addToInventory(itemName, amount)) {
+            return new Result(false, "target player's inventory doesn't have space.");
         }
 
         Gift gift = new Gift(itemName, amount);
@@ -1589,7 +1698,7 @@ public class GameMenuController {
         currentUser.getInventory().removeFromInventory(itemName, amount);
 
         targetUser.setHasGift(true);
-        return new Result(true,"Gift sent to " + targetUser.getUsername() + "!");
+        return new Result(true, "Gift sent to " + targetUser.getUsername() + "!");
     }
 
     public static Result showGiftList() {
@@ -1634,7 +1743,7 @@ public class GameMenuController {
                 if (gift.getId() == giftId) {
                     gift.setRate(rate);
 
-                    int friendshipChange = (int)((rate - 3) * 30 + 15);
+                    int friendshipChange = (int) ((rate - 3) * 30 + 15);
                     User giver = entry.getKey();
 
                     currentUser.getFriendshipWithOtherUsers().merge(giver, friendshipChange, Integer::sum);
@@ -1643,7 +1752,8 @@ public class GameMenuController {
                         giver.increaseEnergy(50);
                         currentUser.increaseEnergy(50);
                     }
-                    return new Result(true, "Gift rated successfully. Friendship adjusted by " + friendshipChange + ".");
+                    return new Result(true,
+                                      "Gift rated successfully. Friendship adjusted by " + friendshipChange + ".");
                 }
             }
         }
@@ -1705,21 +1815,21 @@ public class GameMenuController {
     public static Result hug(String username) {
         User currentUser = game.getCurrentPlayer();
         if (currentUser == null) {
-            return new Result(false,"No user is currently logged in.");
+            return new Result(false, "No user is currently logged in.");
         }
 
         User targetUser = game.getUserByUsername(username);
         if (targetUser == null) {
-            return new Result(false,"User not found.");
+            return new Result(false, "User not found.");
         }
         if (targetUser.equals(currentUser)) return new Result(false, "you can't hug yourself");
 
         if (!currentUser.isNearby(targetUser)) {
-            return new Result(false,"You must be near the user to hug.");
+            return new Result(false, "You must be near the user to hug.");
         }
         int currentUserXP = currentUser.getFriendshipWithOtherUsers().getOrDefault(targetUser, 0);
 
-        if (getLevelByXp(currentUserXP) <2){
+        if (getLevelByXp(currentUserXP) < 2) {
             return new Result(false, "you must reach level 2!");
         }
 
@@ -1729,7 +1839,8 @@ public class GameMenuController {
             targetUser.increaseEnergy(50);
             currentUser.increaseEnergy(50);
         }
-        return new Result(true,"You hugged " + targetUser.getUsername() + " and friendship increased by 60 XP for both.");
+        return new Result(true,
+                          "You hugged " + targetUser.getUsername() + " and friendship increased by 60 XP for both.");
     }
 
 
@@ -1773,7 +1884,8 @@ public class GameMenuController {
                     targetUser.increaseEnergy(50);
                     currentUser.increaseEnergy(50);
                 }
-                return new Result(true, "You and " + targetUser.getUsername() + " exchanged flowers! Friendship upgraded to level 3.");
+                return new Result(true, "You and " + targetUser.getUsername() +
+                        " exchanged flowers! Friendship upgraded to level 3.");
             }
         }
         if (targetUser.equals(currentUser.getSpouse())) {
@@ -1822,6 +1934,7 @@ public class GameMenuController {
 
         return new Result(true, "Marriage request sent to " + receiver.getUsername() + ".");
     }
+
     public static Result respondToMarriageRequest(String username, String acceptance) {
         User receiver = game.getCurrentPlayer();
         User sender = game.getUserByUsername(username);
@@ -1843,7 +1956,8 @@ public class GameMenuController {
 
             sender.getInventory().removeFromInventory(ringName, 1);
 
-            if(!receiver.getInventory().addToInventory(ringName, 1)) return new Result(false, "Inventory of reciever is full!");;
+            if (!receiver.getInventory().addToInventory(ringName, 1))
+                return new Result(false, "Inventory of reciever is full!");
 
             sender.setSpouse(receiver);
             receiver.setSpouse(sender);
@@ -1929,7 +2043,8 @@ public class GameMenuController {
         return new Result(true, "Trade sent to " + targetUser.getUsername());
     }
 
-    public static Result trade(String username, String type, String itemName, int amount, String targetItemName, int targetItemAmount) {
+    public static Result trade(String username, String type, String itemName, int amount, String targetItemName,
+                               int targetItemAmount) {
         User currentUser = game.getCurrentPlayer();
         User targetUser = game.getUserByUsername(username);
 
@@ -1966,6 +2081,7 @@ public class GameMenuController {
 
         return new Result(true, "Trade sent to " + targetUser.getUsername());
     }
+
     public static Result showTradeList() {
         User currentUser = game.getCurrentPlayer();
         if (currentUser == null) return new Result(false, "No user is currently logged in.");
@@ -1976,13 +2092,14 @@ public class GameMenuController {
         for (Map.Entry<User, ArrayList<Trade>> entry : incomingTrades.entrySet()) {
             for (Trade t : entry.getValue()) {
                 if (t.getStatus().equals("pending")) {
-                    sb.append(t.toString()).append("\n");
+                    sb.append(t).append("\n");
                 }
             }
         }
 
         return new Result(true, sb.toString());
     }
+
     public static Result respondToTradeRequest(int id, String response) {
         User currentUser = game.getCurrentPlayer();
 
@@ -2029,7 +2146,8 @@ public class GameMenuController {
             return true;
         } else if (trade.isItemToItemTrade()) {
             // Item-for-item
-            if (!receiver.getInventory().hasItem(trade.getTargetItem().getName(), trade.getTargetAmount())) return false;
+            if (!receiver.getInventory().hasItem(trade.getTargetItem().getName(), trade.getTargetAmount()))
+                return false;
             if (!sender.getInventory().hasItem(trade.getItem().getName(), trade.getAmount())) return false;
 
             sender.getInventory().removeFromInventory(trade.getItem().getName(), trade.getAmount());
@@ -2080,69 +2198,82 @@ public class GameMenuController {
             return new Result(false, "NPC '" + npcName + "' is not a valid NPC");
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (Math.abs(user.getX()-npc.getX())<2 && Math.abs(user.getY()-npc.getY())<2) {
-            user.increaseNPCFriendship(npc,20);
-            int rand = random.nextInt(0,4);
+        if (Math.abs(user.getX() - npc.getX()) < 2 && Math.abs(user.getY() - npc.getY()) < 2) {
+            user.increaseNPCFriendship(npc, 20);
+            int rand = random.nextInt(0, 4);
             switch (rand) {
-                case 0-> {
-                    if (game.getDateAndTime().getTime()<16) return new Result(true,npc.getDialog(0));
-                    else return new Result(true,npc.getDialog(1));
+                case 0 -> {
+                    if (game.getDateAndTime().getTime() < 16) return new Result(true, npc.getDialog(0));
+                    else return new Result(true, npc.getDialog(1));
                 }
-                case 1-> {
-                    if (game.getDateAndTime().getCurrentSeason().equals(Season.SPRING)) return new Result(true,npc.getDialog(2));
-                    else return new Result(true,npc.getDialog(3));
+                case 1 -> {
+                    if (game.getDateAndTime().getCurrentSeason().equals(Season.SPRING))
+                        return new Result(true, npc.getDialog(2));
+                    else return new Result(true, npc.getDialog(3));
                 }
                 case 2 -> {
-                    if (game.getCurrentWeather().equals(Weather.SUNNY)) return new Result(true,npc.getDialog(4));
-                    else return new Result(true,npc.getDialog(5));
+                    if (game.getCurrentWeather().equals(Weather.SUNNY)) return new Result(true, npc.getDialog(4));
+                    else return new Result(true, npc.getDialog(5));
                 }
                 case 3 -> {
-                    if (user.getNpcFriendships().get(npc)/200<2) return  new Result(true,npc.getDialog(6));
-                    else return new Result(true,npc.getDialog(7));
+                    if (user.getNpcFriendships().get(npc) / 200 < 2) return new Result(true, npc.getDialog(6));
+                    else return new Result(true, npc.getDialog(7));
                 }
             }
         }
-        return new Result(false,"you are not near "+ npcName);
+        return new Result(false, "you are not near " + npcName);
     }
-    public static Result giveGiftToNPC(String npcName,String itemName) {
+
+    public static Result giveGiftToNPC(String npcName, String itemName) {
         GameObject obj = ObjectsRegistry.create(itemName);
         User user = game.getCurrentPlayer();
         NPC npc = null;
-        try{
+        try {
             npc = NPC.valueOf(npcName.toUpperCase());
         } catch (IllegalArgumentException e) {
-            return new Result(false,"NPC '" + npcName + "' is not a valid NPC");
+            return new Result(false, "NPC '" + npcName + "' is not a valid NPC");
         }
-        if (obj.getSellPrice()==0) return new Result(false,"you can't gift this item");
-        if (npc.getFavorites().contains(itemName)) user.increaseNPCFriendship(npc,200);
-        else user.increaseNPCFriendship(npc,50);
-        return new Result(true,"you gifted "+npcName);
+        if (obj.getSellPrice() == 0) return new Result(false, "you can't gift this item");
+        if (npc.getFavorites().contains(itemName)) user.increaseNPCFriendship(npc, 200);
+        else user.increaseNPCFriendship(npc, 50);
+        user.getInventory().removeFromInventory(obj.getName(), 1);
+        return new Result(true, "you gifted " + npcName);
 
     }
+
     public static Result listNPCFriendshipLevels() {
         User user = game.getCurrentPlayer();
         StringBuilder npcs = new StringBuilder("Your npc friendships:");
         for (NPC npc : NPC.values()) {
-            npcs.append("\n" + npc.name()+": "+user.getNpcFriendships().get(npc));
+            npcs.append("\n" + npc.name() + ": " + user.getNpcFriendships().get(npc));
         }
-        return new Result(true,npcs.toString());
+        return new Result(true, npcs.toString());
     }
+
     public static Result showQuests() {
         User user = game.getCurrentPlayer();
         StringBuilder quests = new StringBuilder("Your quests:");
         int i = 0;
-        for (String quest: user.getActiveQuests()){
+        for (String quest : user.getActiveQuests()) {
             i++;
             NPC npc = NPC.valueOf(quest.split(" ")[0].toUpperCase());
-            Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>> reward = npc.getRequestsAndRewards().get(quest);
+            Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>> reward =
+                    npc.getRequestsAndRewards().get(quest);
             if (reward == null) continue;
-            quests.append("\n"+i+"- " + quest + ": " + reward.getKey() + "->" + reward.getValue().getKey() + ", " + reward.getValue().getValue()*user.getNpcCoefficient(npc));
+            quests.append("\n" + i + "- " + quest + ": " + reward.getKey() + "->" + reward.getValue().getKey() + ", " +
+                                  reward.getValue().getValue() * user.getNpcCoefficient(npc));
         }
-        return new Result(true,quests.toString());
+        return new Result(true, quests.toString());
     }
+
     public static Result finishQuest(int questIndex) {
         User user = game.getCurrentPlayer();
-        String questName = user.getActiveQuests().get(questIndex-1);
+        String questName = null;
+        try {
+            questName = user.getActiveQuests().get(questIndex - 1);
+        } catch (Exception e) {
+            return new Result(false, "incorrect quest index");
+        }
         String npcName = questName.split(" ")[0];
         NPC npc = null;
         try {
@@ -2150,82 +2281,88 @@ public class GameMenuController {
         } catch (IllegalArgumentException e) {
             return new Result(false, "NPC '" + npcName + "' is not a valid NPC");
         }
-        if (Math.abs(user.getX()-npc.getX())<2 && Math.abs(user.getY()-npc.getY())<2) {
-            Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>> reward = npc.getRequestsAndRewards().get(questName);
+        if (Math.abs(user.getX() - npc.getX()) < 2 && Math.abs(user.getY() - npc.getY()) < 2) {
+            Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>> reward =
+                    npc.getRequestsAndRewards().get(questName);
             String requestName = reward.getKey().getKey();
             int requestValue = reward.getKey().getValue();
             String rewardName = reward.getValue().getKey();
             int rewardValue = reward.getValue().getValue();
             Inventory inventory = user.getInventory();
             if (requestName.equals("crop")) {
-                for (String s:ObjectsRegistry.vegetableList){
-                    if (inventory.hasItem(s,15)) {
-                        inventory.removeFromInventory(s,15);
-                        user.setMoney(user.getMoney()+750);
-                        return new Result(true,"you finished quest \""+questName+"\"");
+                for (String s : ObjectsRegistry.vegetableList) {
+                    if (inventory.hasItem(s, 15)) {
+                        inventory.removeFromInventory(s, 15);
+                        user.setMoney(user.getMoney() + 750);
+                        return new Result(true, "you finished quest \"" + questName + "\"");
                     }
                 }
-                return new Result(false,"you don't have 15 plants in your inventory");
+                return new Result(false, "you don't have 15 plants in your inventory");
             }
-            if (!user.getInventory().hasItem(requestName,requestValue)) return new Result(false,"You can't finish this quest");
-            if (rewardName.equals("money")) user.setMoney(user.getMoney()+rewardValue);
-            else if (rewardName.equals("friend")) user.increaseNPCFriendship(npc,200);
+            if (!user.getInventory().hasItem(requestName, requestValue))
+                return new Result(false, "You can't finish this quest");
+            user.getInventory().removeFromInventory(requestName, requestValue);
+            if (rewardName.equals("money"))
+                user.setMoney(user.getMoney() + (rewardValue * user.getNpcCoefficient(npc)));
+            else if (rewardName.equals("friend")) user.increaseNPCFriendship(npc, 200);
             else if (rewardName.equals("recipe")) user.getGainedCookingRecipes().add(Recipe.SALMON_DINNER);
-            else if (!user.getInventory().addToInventory(rewardName,rewardValue*user.getNpcCoefficient(npc))) return new Result(false, "Inventory is full!");;
+            else if (!user.getInventory().addToInventory(rewardName, rewardValue * user.getNpcCoefficient(npc)))
+                return new Result(false, "Inventory is full!");
             npc.getRequestsAndRewards().remove(questName);
-            return new Result(true,"you finished quest \""+questName+"\"");
+            return new Result(true, "you finished quest \"" + questName + "\"");
         }
-        return new Result(false,"you are not beside of "+ npcName);
+        return new Result(false, "you are not beside of " + npcName);
     }
 
     public static Result showFriendshipWithUser(String username) {
-        return new Result(true,"friendship with " + username + ": " + game.getCurrentPlayer().getFriendshipWithUser(username));
+        return new Result(true, "friendship with " + username + ": " +
+                game.getCurrentPlayer().getFriendshipWithUser(username));
     }
 
-    public static Result cheatSetFriendshipWithUser(String username,int amount) {
-        game.getCurrentPlayer().setFriendshipWithUser(username,amount);
-        App.getUser(username).setFriendshipWithUser(game.getCurrentPlayer().getUsername(),amount);
-        return new Result(true,"friendship with " + username + " set to " + amount);
+    public static Result cheatSetFriendshipWithUser(String username, int amount) {
+        game.getCurrentPlayer().setFriendshipWithUser(username, amount);
+        App.getUser(username).setFriendshipWithUser(game.getCurrentPlayer().getUsername(), amount);
+        return new Result(true, "friendship with " + username + " set to " + amount);
     }
 
     public static Result printAround(int number) {
         User user = game.getCurrentPlayer();
-        return printMap(user.getX()-number,user.getY()-number,2*number+1);
+        return printMap(user.getX() - number, user.getY() - number, 2 * number + 1);
     }
 
     public static Result buildingLocations() {
         StringBuilder locations = new StringBuilder("locations:\n");
-        for (Building building:game.getGameMap().getBuildings()) {
-            locations.append(building.getName()+": "+building.getX()+","+building.getY()+"\n");
+        for (Building building : game.getGameMap().getBuildings()) {
+            locations.append(building.getName() + ": " + building.getX() + "," + building.getY() + "\n");
         }
-        return new Result(true,locations.toString());
+        return new Result(true, locations.toString());
     }
 
-    public static Result goToBuilding(String name,Scanner scanner) {
-        for (Building building:game.getGameMap().getBuildings()) {
+    public static Result goToBuilding(String name, Scanner scanner) {
+        for (Building building : game.getGameMap().getBuildings()) {
             if (building.getName().equals(name)) {
-                return walk(building.getX(),building.getY(),scanner);
+                return walk(building.getX(), building.getY(), scanner);
             }
         }
-        return new Result(false,"No building found");
+        return new Result(false, "No building found");
     }
 
     public static Result emptyArea(int x, int y, int width, int height) {
         GameMap map = game.getGameMap();
-        for (int i = x; i <x+width ; i++) {
-            for (int j = y; j <y+height; j++) {
-                map.setGameObject(i,j,"empty");
+        for (int i = x; i < x + width; i++) {
+            for (int j = y; j < y + height; j++) {
+                map.setGameObject(i, j, "empty");
             }
         }
-        return new Result(true,"emptied!");
+        return new Result(true, "emptied!");
     }
 
     public static Result showExperience(String experience) {
         User user = game.getCurrentPlayer();
-        return new Result(true,experience +" experience is: "+ switch (experience){
-            case "farming"->  user.getFarmExperience();
-            case "fishing"-> user.getFishingExperience();
-            case "foraging"-> user.getNatureExperience();
+        return new Result(true, experience + " experience is: " + switch (experience) {
+            case "farming" -> user.getFarmExperience();
+            case "fishing" -> user.getFishingExperience();
+            case "foraging" -> user.getNatureExperience();
             case "mining" -> user.getMineExperience();
             default -> "";
         });
@@ -2233,12 +2370,21 @@ public class GameMenuController {
 
     public static Result setExperience(String experience, int amount) {
         User user = game.getCurrentPlayer();
-        switch (experience){
-            case "farming"-> user.setFarmExperience(amount);
-            case "fishing"-> user.setFishingExperience(amount);
-            case "foraging"-> user.setNatureExperience(amount);
-            case "mining"-> user.setMineExperience(amount);
+        switch (experience) {
+            case "farming" -> user.increaseFarmExperience(amount);
+            case "fishing" -> user.increaseFishingExperience(amount);
+            case "foraging" -> user.increaseForagingExperience(amount);
+            case "mining" -> user.increaseMiningExperience(amount);
         }
-        return new Result(true,experience +" experience set to "+ amount);
+        return new Result(true, experience + " experience set to " + amount);
+    }
+
+    public static Result goToNPC(String name, Scanner scanner) {
+        for (NPC npc : NPC.values()) {
+            if (npc.getName().equalsIgnoreCase(name)) {
+                return walk(npc.getX() - 1, npc.getY(), scanner);
+            }
+        }
+        return new Result(false, "No NPC found");
     }
 }

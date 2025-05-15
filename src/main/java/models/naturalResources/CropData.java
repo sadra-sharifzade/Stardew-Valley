@@ -13,7 +13,8 @@ public class CropData {
     ArrayList<Season> seasons;
     boolean canBecomeGiant;
 
-    public CropData(String source,ArrayList<Integer> stages, int totalHarvestTime, boolean isOneTime, int regrowthTime, ArrayList<Season> seasons,
+    public CropData(String source, ArrayList<Integer> stages, int totalHarvestTime, boolean isOneTime, int regrowthTime,
+                    ArrayList<Season> seasons,
                     boolean canBecomeGiant) {
         this.source = source;
         this.stages = stages;
@@ -26,25 +27,25 @@ public class CropData {
 
     public ArrayList<Integer> getStages() {return stages;}
 
-    public int getTotalHarvestTime() {return totalHarvestTime;}
-
-    public boolean isOneTime() {return isOneTime;}
-
-    public int getRegrowthTime() {return regrowthTime;}
-
-    public ArrayList<Season> getSeasons() {return seasons;}
-
-    public boolean isCanBecomeGiant() {return canBecomeGiant;}
-
     public void setStages(ArrayList<Integer> stages) {this.stages = stages;}
+
+    public int getTotalHarvestTime() {return totalHarvestTime;}
 
     public void setTotalHarvestTime(int totalHarvestTime) {this.totalHarvestTime = totalHarvestTime;}
 
+    public boolean isOneTime() {return isOneTime;}
+
     public void setOneTime(boolean oneTime) {isOneTime = oneTime;}
+
+    public int getRegrowthTime() {return regrowthTime;}
 
     public void setRegrowthTime(int regrowthTime) {this.regrowthTime = regrowthTime;}
 
+    public ArrayList<Season> getSeasons() {return seasons;}
+
     public void setSeasons(ArrayList<Season> seasons) {this.seasons = seasons;}
+
+    public boolean isCanBecomeGiant() {return canBecomeGiant;}
 
     public void setCanBecomeGiant(boolean canBecomeGiant) {this.canBecomeGiant = canBecomeGiant;}
 }

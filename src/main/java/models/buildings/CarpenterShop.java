@@ -1,20 +1,19 @@
 package models.buildings;
 
-import models.ObjectsRegistry;
-
 import java.util.ArrayList;
 
-public class CarpenterShop extends Shop{
+public class CarpenterShop extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;
-
-    ArrayList<Building> buildings;
     private static CarpenterShop instance;
+    ArrayList<Building> buildings;
+
     private CarpenterShop() {
-        super(78,60,9,10, 9, 20,"carpenter shop");
+        super(78, 60, 9, 10, 9, 20, "carpenter shop");
         reset();
     }
-    public static CarpenterShop getInstance(){
-        if(instance == null){
+
+    public static CarpenterShop getInstance() {
+        if (instance == null) {
             instance = new CarpenterShop();
         }
         return instance;

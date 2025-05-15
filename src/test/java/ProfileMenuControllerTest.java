@@ -1,12 +1,11 @@
-
 import controllers.ProfileMenuController;
 import models.App;
+import models.ObjectsRegistry;
 import models.Result;
 import models.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +17,7 @@ public class ProfileMenuControllerTest {
     @BeforeEach
     public void setUp() {
         App.clearUsers();
+        ObjectsRegistry.loadObjects();
         testUser = new User("testUser", "Password@123", "TestNick", "test@example.com", true, Map.entry(1, "dog"));
         App.addUser(testUser);
         App.setCurrentUser(testUser);
@@ -80,7 +80,7 @@ public class ProfileMenuControllerTest {
         Result result = ProfileMenuController.changePassword("NewPass@123", "Password@123");
         assertTrue(result.isSuccess());
         assertEquals("password Changed Successfully.", result.getMessage());
-        assertEquals("NewPass@123", testUser.getPassword());
+        assertTrue(testUser.checkPassword("NewPass@123"));
     }
 
     @Test

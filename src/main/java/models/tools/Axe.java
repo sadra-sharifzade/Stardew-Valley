@@ -8,8 +8,9 @@ import java.util.List;
 
 public class Axe extends Tool {
     public Axe() {
-        super(0,0,0,"A","axe");
+        super(0, 0, 0, "A", "axe");
     }
+
     @Override
     public Result use(int direction) {
         if (direction < 1 || direction > 9 || direction == 5) {
@@ -28,10 +29,11 @@ public class Axe extends Tool {
 
         if (object instanceof Tree) {
             //give wood and one random foraging seed
-            if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
+            if (!user.increaseEnergy(-getEnergy(user)))
+                return new Result(false, "you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
 
-            int woodAmount = (int)(Math.random() * 4) + 1; // 1–4 wood
+            int woodAmount = (int) (Math.random() * 4) + 1; // 1–4 wood
             String seed = getRandomForagingSeed();
 
             boolean woodAdded = user.getInventory().addToInventory("wood", woodAmount);
@@ -45,10 +47,11 @@ public class Axe extends Tool {
         }
 
         if (object.getName().equals("wood")) {
-            if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
+            if (!user.increaseEnergy(-getEnergy(user)))
+                return new Result(false, "you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
             boolean woodAdded = user.getInventory().addToInventory("wood", 1);
-            if (!woodAdded){
+            if (!woodAdded) {
                 return new Result(false, "Inventory is full!");
             }
             tile.setGameObject(ObjectsRegistry.create("empty"));
@@ -57,8 +60,15 @@ public class Axe extends Tool {
         }
 
         // Tile is empty
-        if(!user.increaseEnergy(-getFailedEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");
+        if (!user.increaseEnergy(-getFailedEnergy(user)))
+            return new Result(false, "you don't have enough energy! use next turn");
         return new Result(false, "There's nothing to chop here!");
+    }
+
+    @Override
+    public int getEnergy(User user) {
+        int energyCost = 5 - toolLevel.getLevel();
+        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
     }
 
     private String getRandomForagingSeed() {
@@ -66,17 +76,12 @@ public class Axe extends Tool {
                 "Acorns", "Maple Seeds", "Pine Cones", "Mahogany Seeds", "Mushroom Tree Seeds"
         );
 
-        int index = (int)(Math.random() * FORAGING_SEEDS.size());
+        int index = (int) (Math.random() * FORAGING_SEEDS.size());
         return FORAGING_SEEDS.get(index);
     }
 
-    @Override
-    public int getEnergy(User user) {
-        int energyCost = 5 - toolLevel.getLevel();
-        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*Math.max(energyCost, 0));
-    }
-
     public int getFailedEnergy(User user) {
-        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*Math.max(getEnergy(user) - 1, 0));
+        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() *
+                Math.max(getEnergy(user) - 1, 0));
     }
 }

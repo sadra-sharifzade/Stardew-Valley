@@ -3,6 +3,7 @@ package views;
 import controllers.ProfileMenuController;
 import models.Result;
 import models.enums.ProfileMenuCommands;
+
 import java.util.Scanner;
 import java.util.regex.Matcher;
 
@@ -31,7 +32,7 @@ public class ProfileMenu implements AppMenu {
             return ProfileMenuController.showUserInfo();
 
         } else if ((matcher = ProfileMenuCommands.EXIT_MENU.getMatcher(command)) != null) {
-        return AppView.exit();
+            return AppView.exit();
 
         } else if ((matcher = ProfileMenuCommands.SHOW_CURRENT_MENU.getMatcher(command)) != null) {
             return AppView.showCurrentMenu();

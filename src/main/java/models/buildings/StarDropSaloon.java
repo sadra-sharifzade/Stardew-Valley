@@ -1,9 +1,7 @@
 package models.buildings;
 
-import models.ObjectsRegistry;
 import models.Recipe;
 
-import java.util.ArrayList;
 import java.util.Set;
 
 public class StarDropSaloon extends Shop {
@@ -12,12 +10,8 @@ public class StarDropSaloon extends Shop {
     //Set<Recipe> recipes;
     private static StarDropSaloon instance;
 
-    public Set<Recipe> getRecipes() {
-        return recipes;
-    }
-
     private StarDropSaloon() {
-        super(22,36,16,12,12, 24,"stardrop saloon");
+        super(22, 36, 16, 12, 12, 24, "stardrop saloon");
         reset();
         //this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.OMELET);
@@ -34,12 +28,18 @@ public class StarDropSaloon extends Shop {
         this.recipes.add(Recipe.RED_PLATE);
         this.recipes.add(Recipe.BREAD);
     }
+
     public static StarDropSaloon getInstance() {
         if (instance == null) {
             instance = new StarDropSaloon();
         }
         return instance;
     }
+
+    public Set<Recipe> getRecipes() {
+        return recipes;
+    }
+
     @Override
     public void reset() {
         super.reset();

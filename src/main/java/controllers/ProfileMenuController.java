@@ -14,11 +14,12 @@ public class ProfileMenuController {
         if (newUsername.equals(user.getUsername())) {
             return new Result(false, "username must be different.");
         }
-        if (App.getUser(newUsername) == null) return new Result(false, "username exist.");
+        if (App.getUser(newUsername) != null) return new Result(false, "username exist.");
         user.setUsername(newUsername);
 
-        return new Result(true,"Username Changed Successfully.");
+        return new Result(true, "Username Changed Successfully.");
     }
+
     public static Result changeNickname(String newNickName) {
         User user = App.getCurrentUser();
 
@@ -27,22 +28,26 @@ public class ProfileMenuController {
         }
 
         user.setNickName(newNickName);
-        return new Result(true,"nickName Changed Successfully.");
+        return new Result(true, "nickName Changed Successfully.");
     }
-    public static Result changeEmail(String newEmail){
+
+    public static Result changeEmail(String newEmail) {
         User user = App.getCurrentUser();
 
-        if (!newEmail.matches("^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") || newEmail.contains("..")) {
+        if (!newEmail.matches(
+                "^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") ||
+                newEmail.contains("..")) {
             return new Result(false, "Invalid email format.");
         }
-        if(newEmail.equals(user.getEmail())){
+        if (newEmail.equals(user.getEmail())) {
             return new Result(false, "email must be different.");
         }
 
         user.setEmail(newEmail);
-        return new Result(true,"email Changed Successfully.");
+        return new Result(true, "email Changed Successfully.");
     }
-    public static Result changePassword(String newPassword,String oldPassword){
+
+    public static Result changePassword(String newPassword, String oldPassword) {
         User user = App.getCurrentUser();
 
         if (newPassword.length() < 8) {
@@ -79,8 +84,8 @@ public class ProfileMenuController {
                     "one number, one special character, and be at least 8 characters long.");
         }
 
-        if (!user.getPassword().equals(oldPassword)){
-            return new Result(false,"password is incorrect.");
+        if (!user.checkPassword(oldPassword)) {
+            return new Result(false, "password is incorrect.");
         }
 
 
@@ -90,21 +95,22 @@ public class ProfileMenuController {
 
         user.setPassword(newPassword);
 
-        return new Result(true,"password Changed Successfully.");
+        return new Result(true, "password Changed Successfully.");
     }
-    public static Result showUserInfo(){
+
+    public static Result showUserInfo() {
         User user = App.getCurrentUser();
 
-            if (user == null) {
-                return new Result(false, "User not found.");
-            }
-            //TODO
-            String message = "=== User Profile ===\n"
-                    + "Username: " + user.getUsername() + "\n"
-                    + "Nickname: " + user.getNickName() + "\n"
-                    + "Highest Money Earned: $" + user.getMaxMoney() + "\n"
-                    + "Number of Games Played: " + user.getGamesPlayed();
+        if (user == null) {
+            return new Result(false, "User not found.");
+        }
+        //TODO
+        String message = "=== User Profile ===\n"
+                + "Username: " + user.getUsername() + "\n"
+                + "Nickname: " + user.getNickName() + "\n"
+                + "Highest Money Earned: $" + user.getMaxMoney() + "\n"
+                + "Number of Games Played: " + user.getGamesPlayed();
 
-            return new Result(true, message);
+        return new Result(true, message);
     }
 }

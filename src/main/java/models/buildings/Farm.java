@@ -4,6 +4,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Farm {
+    private final Home home;
+    private final Greenhouse greenhouse;
+    private final List<Quarry> quarries;
+    private final List<Lake> lakes;
+    private final List<Building> buildings = new ArrayList<>();
+    int x, y, width, height;
+    private Farm(Home home, Greenhouse greenhouse, List<Quarry> quarries,
+                 List<Lake> lakes) {
+        x = 0;
+        y = 0;
+        width = 30;
+        height = 25;
+        this.home = home;
+        this.greenhouse = greenhouse;
+        this.quarries = quarries;
+        this.lakes = lakes;
+    }
+
     public static Farm getInstance1() {
         return new Farm(new Home(20, 1), new Greenhouse(11, 2), List.of(new Quarry(1, 1, 5, 6)),
                         List.of(new Lake(4, 11, 5, 4), new Lake(1, 21, 5, 3), new Lake(19, 14, 7, 6)));
@@ -25,28 +43,9 @@ public class Farm {
                         List.of(new Lake(1, 1, 15, 6), new Lake(1, 18, 15, 6)));
     }
 
-    int x, y, width, height;
-    private final Home home;
-    private final Greenhouse greenhouse;
-    private final List<Quarry> quarries;
-    private final List<Lake> lakes;
-    private final List<Building> buildings = new ArrayList<>();
-
     public int getWidth() {return width;}
 
     public int getHeight() {return height;}
-
-    private Farm(Home home, Greenhouse greenhouse, List<Quarry> quarries,
-                 List<Lake> lakes) {
-        x = 0;
-        y = 0;
-        width = 30;
-        height = 25;
-        this.home = home;
-        this.greenhouse = greenhouse;
-        this.quarries = quarries;
-        this.lakes = lakes;
-    }
 
     public Home getHome() {return home;}
 
@@ -70,6 +69,7 @@ public class Farm {
         this.quarries.forEach(q -> q.increasePosition(x, y));
         this.lakes.forEach(l -> l.increasePosition(x, y));
     }
+
     public void addBuilding(Building building) {
         buildings.add(building);
     }

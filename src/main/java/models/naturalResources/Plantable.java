@@ -7,16 +7,26 @@ import java.util.ArrayList;
 
 public interface Plantable extends Updatable {
     void growStage();
-    void setFertilized(boolean fertilized);
-    void setFertilizerName(String fertilizerName);
+
     String getName();
+
     int getRemainingTime();
+
     int getCurrentStage();
+
     boolean isFertilized();
+
+    void setFertilized(boolean fertilized);
+
     String getFertilizerName();
+
+    void setFertilizerName(String fertilizerName);
+
     boolean isWatered();
+
     int getRegrowthTime();
 
     void increaseRemainingRegrowthTime();
+
     ArrayList<Season> getSeasons();
 }

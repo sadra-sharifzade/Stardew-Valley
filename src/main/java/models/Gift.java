@@ -1,8 +1,8 @@
 package models;
 
 public class Gift {
-    private String name;
-    private int amount;
+    private final String name;
+    private final int amount;
     private double rate;
     private int id;
     private int idCounter = 1;
@@ -11,7 +11,7 @@ public class Gift {
         this.name = name;
         this.amount = amount;
         this.rate = 0;  // Default rating is 0
-        this.id=idCounter++;
+        this.id = idCounter++;
     }
 
     public String getName() {

@@ -27,7 +27,8 @@ public class Crop extends GameObject implements Plantable {
 
     @Override
     public GameObject clone() {
-        Crop cloned = new Crop(this.shopPrice, this.sellPrice, this.energy, this.representation, this.name, this.cropData);
+        Crop cloned =
+                new Crop(this.shopPrice, this.sellPrice, this.energy, this.representation, this.name, this.cropData);
         cloned.isWatered = this.isWatered;
         cloned.isFertilized = this.isFertilized;
         cloned.fertilizerName = this.fertilizerName;
@@ -37,64 +38,28 @@ public class Crop extends GameObject implements Plantable {
         return cloned;
     }
 
-    @Override
+    public CropData getCropData() {return cropData;}    @Override
     public void increaseRemainingRegrowthTime() {
         remainingRegrowthTime++;
     }
-    public String getFertilizerName() {return fertilizerName;}
 
-    public void setFertilizerName(String fertilizerName) {this.fertilizerName = fertilizerName;}
+    public ArrayList<Integer> getStages() {return stages;}    public String getFertilizerName() {return fertilizerName;}
 
-    public boolean isWatered() {return isWatered;}
+    public void setStages(ArrayList<Integer> stages) {this.cropData.stages = stages;}    public void setFertilizerName(String fertilizerName) {this.fertilizerName = fertilizerName;}
 
-    public void setWatered(boolean watered) {isWatered = watered;}
+    public String getSource() {return cropData.source;}    public boolean isWatered() {return isWatered;}
 
-    public boolean isFertilized() {return isFertilized;}
+    public int getTotalHarvestTime() {return cropData.getTotalHarvestTime();}    public void setWatered(boolean watered) {isWatered = watered;}
 
-    public void setFertilized(boolean fertilized) {isFertilized = fertilized;}
+    public void setTotalHarvestTime(int totalHarvestTime) {this.cropData.totalHarvestTime = totalHarvestTime;}    public boolean isFertilized() {return isFertilized;}
 
-    public CropData getCropData() {return cropData;}
-
-    public ArrayList<Integer> getStages() {return stages;}
-
-    public String getSource() {return cropData.source;}
-
-    public int getTotalHarvestTime() {return cropData.getTotalHarvestTime();}
-
-    public boolean isOneTime() {return cropData.isOneTime();}
-
-    public int getRegrowthTime() {return cropData.getRegrowthTime();}
-
-    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
-
-    public boolean isCanBecomeGiant() {return cropData.isCanBecomeGiant();}
-
-    public void setStages(ArrayList<Integer> stages) {this.cropData.stages = stages;}
-
-    public void setTotalHarvestTime(int totalHarvestTime) {this.cropData.totalHarvestTime = totalHarvestTime;}
+    public boolean isOneTime() {return cropData.isOneTime();}    public void setFertilized(boolean fertilized) {isFertilized = fertilized;}
 
     public void setOneTime(boolean oneTime) {this.cropData.setOneTime(oneTime);}
 
-    public void setRegrowthTime(int regrowthTime) {this.cropData.regrowthTime = regrowthTime;}
-
-    public void setSeasons(ArrayList<Season> seasons) {this.cropData.seasons = seasons;}
+    public boolean isCanBecomeGiant() {return cropData.isCanBecomeGiant();}
 
     public void setCanBecomeGiant(boolean canBecomeGiant) {this.cropData.canBecomeGiant = canBecomeGiant;}
-
-    public int getRemainingTime() {
-        int sum = 0;
-        for (int i : stages) {
-            sum += i;
-        }
-        return sum;
-    }
-
-    public int getCurrentStage() {
-        for (int i = 0; i < stages.size(); i++) {
-            if (stages.get(i) != 0) return i+1;
-        }
-        return 0;
-    }
 
     public int getRemainingRegrowthTime() {return remainingRegrowthTime;}
 
@@ -106,11 +71,13 @@ public class Crop extends GameObject implements Plantable {
         int t;
         if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) - 1);
 
-    }
+    }    public int getRegrowthTime() {return cropData.getRegrowthTime();}
 
     @Override
     public void update() {
-        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) || App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY))&& !(App.getCurrentGame().getGameMap().getTile(x,y).getArea() instanceof Greenhouse))) {
+        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) ||
+                App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) &&
+                !(App.getCurrentGame().getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;
@@ -131,5 +98,42 @@ public class Crop extends GameObject implements Plantable {
         }
         if (remainingRegrowthTime != 0) remainingRegrowthTime--;
 
+    }    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
+
+
+
+
+
+
+
+
+
+    public void setRegrowthTime(int regrowthTime) {this.cropData.regrowthTime = regrowthTime;}
+
+    public void setSeasons(ArrayList<Season> seasons) {this.cropData.seasons = seasons;}
+
+
+
+    public int getRemainingTime() {
+        int sum = 0;
+        for (int i : stages) {
+            sum += i;
+        }
+        return sum;
     }
+
+    public int getCurrentStage() {
+        for (int i = 0; i < stages.size(); i++) {
+            if (stages.get(i) != 0) return i + 1;
+        }
+        return 0;
+    }
+
+
+
+
+
+
+
+
 }

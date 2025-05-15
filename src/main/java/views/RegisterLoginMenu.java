@@ -2,10 +2,10 @@ package views;
 
 import controllers.RegisterLoginMenuController;
 import models.Result;
+import models.enums.RegisterLoginMenuCommands;
+
 import java.util.Scanner;
 import java.util.regex.Matcher;
-
-import models.enums.RegisterLoginMenuCommands;
 
 public class RegisterLoginMenu implements AppMenu {
     @Override

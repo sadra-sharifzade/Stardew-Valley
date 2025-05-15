@@ -8,8 +8,8 @@ public class WateringCan extends Tool {
     int amountOfUsed;
 
     public WateringCan() {
-        super(0,0,0,"W","watering can");
-        this.amountOfUsed = 0 ;
+        super(0, 0, 0, "W", "watering can");
+        this.amountOfUsed = 0;
     }
 
     @Override
@@ -27,20 +27,20 @@ public class WateringCan extends Tool {
         }
 
         switch (toolLevel) {
-            case  ToolLevel.BASIC :
-                if (amountOfUsed >= 40) return new Result(false , "no water !");
+            case ToolLevel.BASIC:
+                if (amountOfUsed >= 40) return new Result(false, "no water !");
                 break;
             case ToolLevel.COPPER:
-                if (amountOfUsed >= 55) return new Result(false , "no water !");
+                if (amountOfUsed >= 55) return new Result(false, "no water !");
                 break;
             case ToolLevel.IRON:
-                if (amountOfUsed >= 70) return new Result(false , "no water !");
+                if (amountOfUsed >= 70) return new Result(false, "no water !");
                 break;
             case ToolLevel.GOLD:
-                if (amountOfUsed >= 85) return new Result(false , "no water !");
+                if (amountOfUsed >= 85) return new Result(false, "no water !");
                 break;
             case ToolLevel.IRIDIUM:
-                if (amountOfUsed >= 100) return new Result(false , "no water !");
+                if (amountOfUsed >= 100) return new Result(false, "no water !");
 
                 break;
             default:
@@ -48,60 +48,59 @@ public class WateringCan extends Tool {
         }
 
         GameObject object = tile.getGameObject();
-        if(!user.increaseEnergy(-getEnergy(user))) return new Result(false,"you don't have enough energy! use next turn");;
+        if (!user.increaseEnergy(-getEnergy(user)))
+            return new Result(false, "you don't have enough energy! use next turn");
 
-        if (object instanceof Tree){
-            Tree tree = (Tree) object;
+        if (object instanceof Tree tree) {
             tree.setWatered(true);
-            this.amountOfUsed ++;
-        } else if (object instanceof Crop) {
-            Crop crop = (Crop) object;
+            this.amountOfUsed++;
+        } else if (object instanceof Crop crop) {
             crop.setWatered(true);
             this.amountOfUsed++;
         }
 
-        if (tile.getGround() == Ground.WATER){
+        if (tile.getGround() == Ground.WATER) {
             this.amountOfUsed = 0;
             return new Result(true, "watering can got full again!");
         }
 
-        return new Result(true , "the " + object.getName() + " watered. ");
+        return new Result(true, "the " + object.getName() + " watered. ");
 
     }
 
     @Override
     public int getEnergy(User user) {
-        int energyCost=0;
-        if (toolLevel == ToolLevel.BASIC){
-            energyCost=5;
+        int energyCost = 0;
+        if (toolLevel == ToolLevel.BASIC) {
+            energyCost = 5;
         } else if (toolLevel == ToolLevel.COPPER) {
             energyCost = 4;
-        }
-        else if (toolLevel == ToolLevel.IRON) {
+        } else if (toolLevel == ToolLevel.IRON) {
             energyCost = 3;
-        }else if (toolLevel == ToolLevel.GOLD) {
+        } else if (toolLevel == ToolLevel.GOLD) {
             energyCost = 2;
-        }else if (toolLevel == ToolLevel.IRIDIUM) {
+        } else if (toolLevel == ToolLevel.IRIDIUM) {
             energyCost = 1;
         }
 
-        if (user.getFarmLevel() == 4){
-            energyCost-=1;
+        if (user.getFarmLevel() == 4) {
+            energyCost -= 1;
         }
-        return (int)(App.getCurrentGame().getCurrentWeather().getToolUseCoefficient()*energyCost);
+        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * energyCost);
     }
+
     public int getHowMuchWater() {
         switch (toolLevel) {
-            case  ToolLevel.BASIC :
-                return 40-amountOfUsed;
+            case ToolLevel.BASIC:
+                return 40 - amountOfUsed;
             case ToolLevel.COPPER:
-                return 55-amountOfUsed;
+                return 55 - amountOfUsed;
             case ToolLevel.IRON:
-                return 70-amountOfUsed;
+                return 70 - amountOfUsed;
             case ToolLevel.GOLD:
-                return 85-amountOfUsed;
+                return 85 - amountOfUsed;
             case ToolLevel.IRIDIUM:
-                return 100-amountOfUsed;
+                return 100 - amountOfUsed;
             default:
                 break;
         }

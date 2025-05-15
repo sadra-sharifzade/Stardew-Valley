@@ -18,6 +18,8 @@ public abstract class AnimalHolder extends Building {
     public int getCapacity() {return capacity;}
 
     public int getRemainingCapacity() {return remainingCapacity;}
+
     public void decreaseRemainingCapacity() {remainingCapacity--;}
+
     public void addAnimal(Animal animal) {animals.add(animal);}
 }

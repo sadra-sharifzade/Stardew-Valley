@@ -3,16 +3,16 @@ package models.tools;
 import models.GameObject;
 import models.ObjectsRegistry;
 import models.enums.InventoryType;
+
 import java.util.HashMap;
 
 public class Inventory {
+    private final HashMap<GameObject, Integer> daraiy = new HashMap<>();
     private InventoryType type;
 
     public Inventory() {
         this.type = InventoryType.NORMAL;
     }
-
-    private HashMap<GameObject,Integer> daraiy = new HashMap<>();
 
     public InventoryType getType() {
         return type;
@@ -23,7 +23,7 @@ public class Inventory {
     }
 
     public HashMap<GameObject, Integer> getDaraiy() {
-          return daraiy;
+        return daraiy;
     }
 
     public GameObject getGameObject(String toolName) {
@@ -34,6 +34,7 @@ public class Inventory {
         }
         return null;
     }
+
     public int getQuantity(String object) {
         for (GameObject gameObject : daraiy.keySet()) {
             if (gameObject.getName().equalsIgnoreCase(object)) {
@@ -42,6 +43,7 @@ public class Inventory {
         }
         return 0;
     }
+
     public boolean addToInventory(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {
             if (gameObject.getName().equalsIgnoreCase(gameObjectName)) {
@@ -50,26 +52,28 @@ public class Inventory {
                 return true;
             }
         }
-        if(daraiy.size() < type.getSize()) {
+        if (daraiy.size() < type.getSize()) {
             daraiy.put(ObjectsRegistry.create(gameObjectName), quantity);
             return true;
         }
         return false;
     }
+
     public boolean addToInventory(GameObject gameObject, int quantity) {
-        if(daraiy.size() < type.getSize()) {
+        if (daraiy.size() < type.getSize()) {
             daraiy.put(gameObject, quantity);
             return true;
         }
         return false;
     }
+
     // for upgrading and stuff
     public void removeFromInventory(String gameObjectName, int quantity) {
         for (GameObject gameObject : daraiy.keySet()) {
             if (gameObject.getName().equalsIgnoreCase(gameObjectName)) {
                 int currentQuantity = daraiy.get(gameObject);
                 daraiy.put(gameObject, currentQuantity - quantity);
-                if(daraiy.get(gameObject) == 0) {
+                if (daraiy.get(gameObject) == 0) {
                     daraiy.remove(gameObject);
                 } else if (daraiy.get(gameObject) < 0) {
                     daraiy.remove(gameObject);

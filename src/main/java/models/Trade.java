@@ -3,17 +3,17 @@ package models;
 public class Trade {
     private static int nextId = 1;
 
-    private int id;
-    private boolean isOffer; // true = offer, false = request
-    private int amount;
-    private GameObject item;
+    private final int id;
+    private final boolean isOffer; // true = offer, false = request
+    private final int amount;
+    private final GameObject item;
 
-    private Integer price; // If money is used (nullable)
-    private GameObject targetItem; // If item-to-item
-    private Integer targetAmount;
+    private final Integer price; // If money is used (nullable)
+    private final GameObject targetItem; // If item-to-item
+    private final Integer targetAmount;
 
-    private User sender;
-    private User receiver;
+    private final User sender;
+    private final User receiver;
     private boolean isSeen = false;
     private String status = "pending"; // accepted / rejected / pending
 

@@ -1,37 +1,40 @@
 package models.livingThing;
 
-import models.*;
+import models.App;
+import models.Updatable;
+import models.User;
 
-import java.util.*;
-
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public enum NPC implements Updatable {
-    SEBASTIAN("Sebastian", "Blacksmith", 48, 56,List.of("wool","pumpkin pie","pizza"),
-          generateSebastianDialogs(), generateSebastianRequests(),20),
+    SEBASTIAN("Sebastian", "Blacksmith", 48, 56, List.of("wool", "pumpkin pie", "pizza"),
+              generateSebastianDialogs(), generateSebastianRequests(), 20),
 
     ABIGAIL("Abigail", "Fisher", 38, 9, List.of("stone", "iron ore", "coffee"),
-            generateAbigailDialogs(), generateAbigailRequests(),30),
-    HARVEY("Harvey", "Carpenter", 14, 49, List.of("coffee","pickles","wine"),
-           generateHarveyDialogs(), generateHarveyRequests(),40),
-    
-    LEAH("Leah", "Jojo Mart Seller", 85, 45,List.of("salad","wine","grape"),
-         generateLeahDialogs(), generateLeahRequests(),50),
-    ROBIN("Robin", "Seller", 49, 86, List.of("wood","iron bar","spaghetti"),
-          generateRobinDialogs(), generateRobinRequests(),60);
+            generateAbigailDialogs(), generateAbigailRequests(), 30),
+    HARVEY("Harvey", "Carpenter", 14, 49, List.of("coffee", "pickles", "wine"),
+           generateHarveyDialogs(), generateHarveyRequests(), 40),
+
+    LEAH("Leah", "Jojo Mart Seller", 85, 45, List.of("salad", "wine", "grape"),
+         generateLeahDialogs(), generateLeahRequests(), 50),
+    ROBIN("Robin", "Seller", 49, 86, List.of("wood", "iron bar", "spaghetti"),
+          generateRobinDialogs(), generateRobinRequests(), 60);
 
     private final String name;
     private final String job;
     private final int x, y;
     private final ArrayList<String> dialogs;
     private final List<String> favorites;
-    private final HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> requestsAndRewards;
+    private final HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> requestsAndRewards;
     private int daysToThirdQuest;
 
     NPC(String name, String job, int x, int y,
         List<String> favorites,
         ArrayList<String> dialogs,
-        HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> requestsAndRewards,
+        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> requestsAndRewards,
         int daysToThirdQuest) {
         this.name = name;
         this.job = job;
@@ -57,11 +60,11 @@ public enum NPC implements Updatable {
     }
 
 
-    private static HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> generateSebastianRequests() {
-        HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> map = new HashMap<>();
-        map.put("sebastian first quest",Map.entry(Map.entry("iron",50),Map.entry("diamond",2)));
-        map.put("sebastian second quest",Map.entry(Map.entry("stone",150),Map.entry("quartz",50)));
-        map.put("sebastian third quest",Map.entry(Map.entry("pumpkin pie",1),Map.entry("money",5000)));
+    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateSebastianRequests() {
+        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
+        map.put("sebastian first quest", Map.entry(Map.entry("iron bar", 50), Map.entry("diamond", 2)));
+        map.put("sebastian second quest", Map.entry(Map.entry("stone", 150), Map.entry("quartz", 50)));
+        map.put("sebastian third quest", Map.entry(Map.entry("pumpkin pie", 1), Map.entry("money", 5000)));
         return map;
     }
 
@@ -79,11 +82,11 @@ public enum NPC implements Updatable {
     }
 
 
-    private static HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> generateAbigailRequests() {
-        HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> map = new HashMap<>();
-        map.put("abigail first quest",Map.entry(Map.entry("gold bar",1),Map.entry("friend",1)));
-        map.put("abigail second quest",Map.entry(Map.entry("pumpkin",1),Map.entry("money",500)));
-        map.put("abigail third quest",Map.entry(Map.entry("wheat",50),Map.entry("iridium sprinkler",1)));
+    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateAbigailRequests() {
+        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
+        map.put("abigail first quest", Map.entry(Map.entry("gold bar", 1), Map.entry("friend", 1)));
+        map.put("abigail second quest", Map.entry(Map.entry("pumpkin", 1), Map.entry("money", 500)));
+        map.put("abigail third quest", Map.entry(Map.entry("wheat", 50), Map.entry("iridium sprinkler", 1)));
         return map;
     }
 
@@ -102,11 +105,11 @@ public enum NPC implements Updatable {
     }
 
 
-    private static HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> generateLeahRequests() {
-        HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> map = new HashMap<>();
-        map.put("leah first quest",Map.entry(Map.entry("wood",10),Map.entry("money",500)));
-        map.put("leah second quest",Map.entry(Map.entry("salmon",1),Map.entry("recipe",1)));
-        map.put("leah third quest",Map.entry(Map.entry("wood",200),Map.entry("deluxe scarecrow",3)));
+    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateLeahRequests() {
+        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
+        map.put("leah first quest", Map.entry(Map.entry("wood", 10), Map.entry("money", 500)));
+        map.put("leah second quest", Map.entry(Map.entry("salmon", 1), Map.entry("recipe", 1)));
+        map.put("leah third quest", Map.entry(Map.entry("wood", 200), Map.entry("deluxe scarecrow", 3)));
         return map;
     }
 
@@ -124,11 +127,11 @@ public enum NPC implements Updatable {
     }
 
 
-    private static HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> generateHarveyRequests() {
-        HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> map = new HashMap<>();
-        map.put("harvey first quest",Map.entry(Map.entry("crop",12),Map.entry("money",750)));
-        map.put("harvey second quest",Map.entry(Map.entry("salmon",1),Map.entry("friend",1)));
-        map.put("harvey third quest",Map.entry(Map.entry("wine",1),Map.entry("salad",5)));
+    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateHarveyRequests() {
+        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
+        map.put("harvey first quest", Map.entry(Map.entry("crop", 12), Map.entry("money", 750)));
+        map.put("harvey second quest", Map.entry(Map.entry("salmon", 1), Map.entry("friend", 1)));
+        map.put("harvey third quest", Map.entry(Map.entry("wine", 1), Map.entry("salad", 5)));
         return map;
     }
 
@@ -146,32 +149,36 @@ public enum NPC implements Updatable {
     }
 
 
-    private static HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> generateRobinRequests() {
-        HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> map = new HashMap<>();
-        map.put("robin first quest",Map.entry(Map.entry("wood",80),Map.entry("money",1000)));
-        map.put("robin second quest",Map.entry(Map.entry("iron bar",10),Map.entry("bee house",3)));
-        map.put("robin third quest",Map.entry(Map.entry("wood",1000),Map.entry("money",25000)));
+    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateRobinRequests() {
+        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
+        map.put("robin first quest", Map.entry(Map.entry("wood", 80), Map.entry("money", 1000)));
+        map.put("robin second quest", Map.entry(Map.entry("iron bar", 10), Map.entry("bee house", 3)));
+        map.put("robin third quest", Map.entry(Map.entry("wood", 1000), Map.entry("money", 25000)));
         return map;
     }
 
 
-    public String getName() { return name; }
-    public String getJob() { return job; }
-    public int getX() { return x; }
-    public int getY() { return y; }
+    public String getName() {return name;}
+
+    public String getJob() {return job;}
+
+    public int getX() {return x;}
+
+    public int getY() {return y;}
 
     public List<String> getFavorites() {return favorites;}
 
-    public String getDialog(int i) { return dialogs.get(i); }
-    public HashMap<String,Map.Entry<Map.Entry<String,Integer>,Map.Entry<String,Integer>>> getRequestsAndRewards() { return requestsAndRewards; }
+    public String getDialog(int i) {return dialogs.get(i);}
+
+    public HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> getRequestsAndRewards() {return requestsAndRewards;}
 
 
     @Override
     public void update() {
         daysToThirdQuest--;
         if (daysToThirdQuest == 0) {
-            for (User user:App.getCurrentGame().getPlayers()){
-                user.getActiveQuests().add(name.toLowerCase()+" third quest");
+            for (User user : App.getCurrentGame().getPlayers()) {
+                user.getActiveQuests().add(name.toLowerCase() + " third quest");
             }
         }
     }

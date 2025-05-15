@@ -3,12 +3,12 @@ package models.tools;
 import models.Result;
 import models.User;
 
-public class TrashCan{
+public class TrashCan {
     private ToolLevel toolLevel;
     private double refundRate;
 
     public TrashCan() {
-        this.toolLevel=ToolLevel.BASIC;
+        this.toolLevel = ToolLevel.BASIC;
         this.refundRate = 0.0;
     }
 
@@ -30,16 +30,27 @@ public class TrashCan{
         updateRefundRate();
         user.setUpgradedToolToday(true);
 
-        return new Result(true, "Trash Can upgraded to " + toolLevel + ". Refund rate is now " + (int)(refundRate * 100) + "%.");
+        return new Result(true,
+                          "Trash Can upgraded to " + toolLevel + ". Refund rate is now " + (int) (refundRate * 100) +
+                                  "%.");
     }
 
     private void updateRefundRate() {
         switch (toolLevel) {
-            case COPPER: refundRate = 0.15; break;
-            case IRON: refundRate = 0.30; break;
-            case GOLD: refundRate = 0.45; break;
-            case IRIDIUM: refundRate = 0.60; break;
-            default: refundRate = 0.0;
+            case COPPER:
+                refundRate = 0.15;
+                break;
+            case IRON:
+                refundRate = 0.30;
+                break;
+            case GOLD:
+                refundRate = 0.45;
+                break;
+            case IRIDIUM:
+                refundRate = 0.60;
+                break;
+            default:
+                refundRate = 0.0;
         }
     }
 

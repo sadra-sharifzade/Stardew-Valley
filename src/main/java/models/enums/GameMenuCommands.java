@@ -60,7 +60,8 @@ public enum GameMenuCommands implements Command {
     BUILD_BUILDING("^\\s*build\\s+-a\\s+(?<buildingName>.+)\\s+-l\\s+(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*$"),
     BUY_ANIMAL("^\\s*buy\\s+animal\\s+-a\\s+(?<animal>.+)\\s+-n\\s+(?<name>\\S+)\\s*$"),
     PET_ANIMAL("^\\s*pet\\s+-n\\s+(?<name>.+)\\s*$"),
-    CHEAT_SET_ANIMAL_FRIENDSHIP_LEVEL("^\\s*cheat\\s+set\\s+friendship\\s+-n\\s+(?<animalName>.+)\\s+-c\\s+(?<amount>\\d+)\\s*$"),
+    CHEAT_SET_ANIMAL_FRIENDSHIP_LEVEL(
+            "^\\s*cheat\\s+set\\s+friendship\\s+-n\\s+(?<animalName>.+)\\s+-c\\s+(?<amount>\\d+)\\s*$"),
     SHOW_ALL_ANIMALS("^\\s*animals\\s*$"),
     SHEPHERD_ANIMAL("^\\s*shepherd\\s+animals\\s+-n\\s+(?<animalName>.+)\\s+-l\\s+(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*$"),
     FEED_ANIMAL("^\\s*feed\\s+hay\\s+-n\\s+(?<animalName>.+)\\s*$"),
@@ -74,7 +75,7 @@ public enum GameMenuCommands implements Command {
     SHOW_ALL_AVAILABLE_PRODUCTS("^\\s*show\\s+all\\s+available\\s+products\\s*$"),
     PURCHASE_PRODUCT("^\\s*purchase\\s+(?<productName>.+?)(?:\\s+-n\\s+(?<count>\\d+))?\\s*$"),
     CHEAT_ADD_MONEY("^\\s*cheat\\s+add\\s+(?<count>\\d+)\\s+dollars\\s*$"),
-    SELL_PRODUCT("^\\s*sell\\s+(?<productName>.+)\\s+-n\\s+(?<count>\\d+)\\s*$"),
+    SELL_PRODUCT("^\\s*sell\\s+(?<productName>.+?)\\s*(-n\\s+(?<count>\\d+))?\\s*$"),
     SHOW_FRIENDSHIP_LEVELS("^\\s*friendships\\s*$"),
     TALK("^\\s*talk\\s+-u\\s+(?<username>.+)\\s+-m\\s+(?<message>.+)\\s*$"),
     SHOW_TALK_HISTORY("^\\s*talk\\s+history\\s+-u\\s+(?<username>.+)\\s*$"),
@@ -89,7 +90,9 @@ public enum GameMenuCommands implements Command {
     ASK_FOR_MARRIAGE("^\\s*ask\\s+marriage\\s+-u\\s+(?<username>.+)\\s+-r\\s+(?<ring>.+)\\s*$"),
     RESPOND_TO_MARRIAGE_REQUEST("^\\s*respond\\s+(?<decision>--accept|--reject)\\s+-u\\s+(?<username>.+)\\s*$"),
     START_TRADE("^\\s*start\\s+trade\\s*$"),
-    TRADE("^\\s*trade\\s+-u\\s+(?<username>.+)\\s+-t\\s+(?<type>.+)\\s+-i\\s+(?<item>.+)\\s+-a\\s+(?<amount>\\d+)(?:\\s+-p\\s+(?<price>\\d+))?(?:\\s+-ti\\s+(?<targetItem>\\S+)\\s+-ta\\s+(?<targetAmount>\\d+))?\\s*$"),
+    TRADE("^\\s*trade\\s+-u\\s+(?<username>.+)\\s+-t\\s+(?<type>.+)\\s+-i\\s+(?<item>.+)\\s+-a\\s+(?<amount>\\d+)" +
+                  "(?:\\s+-p\\s+(?<price>\\d+))?(?:\\s+-ti\\s+(?<targetItem>\\S+)\\s+-ta\\s+(?<targetAmount>\\d+))" +
+                  "?\\s*$"),
     SHOW_TRADES_LIST("^\\s*trade\\s+list\\s*$"),
     RESPOND_TO_TRADE("^\\s*trade\\s+response\\s+(?<decision>--accept|--reject)\\s+-i\\s+(?<id>\\d+)\\s*$"),
     SHOW_TRADE_HISTORY("^\\s*trade\\s+history\\s*$"),
@@ -101,7 +104,8 @@ public enum GameMenuCommands implements Command {
     GO_TO_BUILDING("^\\s*go\\s+to\\s+building\\s+-n\\s+(?<name>.*)\\s*$"),
     EMPTY_AREA("^\\s*empty\\s+area\\s+-l\\s+(?<x>\\d+),(?<y>\\d+) -s (?<width>\\d+),(?<height>\\d+)\\s*$"),
     SHOW_EXPERIENCE("^\\s*show\\s+experience\\s+-e\\s+(?<experience>.*)\\s*$"),
-    SET_EXPERIENCE("^\\s*set\\s+experience\\s+-e\\s+(?<experience>.*)\\s+-a (?<amount>\\d+)$");
+    SET_EXPERIENCE("^\\s*set\\s+experience\\s+-e\\s+(?<experience>.*)\\s+-a (?<amount>\\d+)$"),
+    GO_TO_NPC("^\\s*go\\s+to\\s+npc\\s+-n\\s+(?<name>.*)\\s*$");
 
     private final String regexPattern;
 

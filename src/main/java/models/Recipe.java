@@ -7,103 +7,103 @@ import java.util.Optional;
 public enum Recipe {
     CHERRY_BOMB(
             Map.of("copper ore", 4, "coal", 1),
-            1, 0, 0, 0,
+            1, 10, 10, 10,
             "cherry Bomb",
             false, 0),
 
     BOMB(
             Map.of("iron ore", 4, "coal", 1),
-            2, 0, 0, 0,
+            2, 10, 10, 10,
             "bomb",
             false, 0),
 
     MEGA_BOMB(
             Map.of("gold ore", 4, "coal", 1),
-            3, 0, 0, 0,
+            3, 10, 10, 10,
             "mega Bomb",
             false, 0),
 
     SPRINKLER(
             Map.of("copper bar", 1, "iron bar", 1),
-            0, 1, 0, 0,
+            10, 1, 10, 10,
             "sprinkler",
             false, 0),
 
     QUALITY_SPRINKLER(
             Map.of("iron bar", 1, "gold bar", 1),
-            0, 2, 0, 0,
+            10, 2, 10, 10,
             "quality sprinkler",
             false, 0),
 
     IRIDIUM_SPRINKLER(
             Map.of("gold bar", 1, "iridium bar", 1),
-            0, 3, 0, 0,
+            10, 3, 10, 10,
             "iridium sprinkler",
             false, 0),
 
     CHARCOAL_KILN(
             Map.of("wood", 20, "copper bar", 2),
-            0, 0, 1, 0,
+            10, 10, 1, 10,
             "charcoal klin",
             false, 0),
 
     FURNACE(
             Map.of("copper ore", 20, "stone", 25),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "furnace",
             false, 0),
 
     SCARECROW(
             Map.of("wood", 50, "coal", 1, "fiber", 20),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "scarecrow",
             false, 0),
 
     DELUXE_SCARECROW(
             Map.of("wood", 50, "coal", 1, "fiber", 20, "iridium ore", 1),
-            0, 2, 0, 0,
+            10, 2, 10, 10,
             "deluxe scarecrow",
             false, 0),
 
     BEE_HOUSE(
             Map.of("wood", 40, "coal", 8, "iron bar", 1),
-            0, 1, 0, 0,
+            10, 1, 10, 10,
             "bee house",
             false, 0),
 
     CHEESE_PRESS(
             Map.of("wood", 45, "stone", 45, "copper bar", 1),
-            0, 2, 0, 0,
+            10, 2, 10, 10,
             "cheese press",
             false, 0),
 
     KEG(
             Map.of("wood", 30, "copper bar", 1, "iron bar", 1),
-            0, 3, 0, 0,
+            10, 3, 10, 10,
             "keg",
             false, 0),
 
     LOOM(
             Map.of("wood", 60, "fiber", 30),
-            0, 3, 0, 0,
+            10, 3, 10, 10,
             "loom",
             false, 0),
 
     MAYONNAISE_MACHINE(
             Map.of("wood", 15, "stone", 15, "copper bar", 1),
-            0, 0, 0, 0,
+            10, 10, 10, 10,
             "mayonnaise machine",
             false, 0),
 
     OIL_MAKER(
             Map.of("wood", 100, "gold bar", 1, "iron bar", 1),
-            0, 3, 0, 0,
+            10, 3, 10, 10,
             "oil maker",
             false, 0),
 
     PRESERVES_JAR(
             Map.of("wood", 50, "stone", 40, "coal", 8),
-            0, 2, 0, 0,
+            10, 2, 10, 10,
             "preserves jar",
             false, 0),
 
@@ -127,7 +127,7 @@ public enum Recipe {
 
     MYSTIC_TREE_SEED(
             Map.of("Acorns", 5, "Maple Seeds", 5, "Pine Cones", 5, "Mahogany Seeds", 5),
-            0, 0, 4, 0,
+            10, 10, 4, 10,
             "mystic tree seeds",
             false, 0),
 
@@ -136,7 +136,6 @@ public enum Recipe {
             0, 0, 0, 0,
             "fried egg",
             true, 0),
-    //sardine : sadra
     BAKED_FISH(
             Map.of("sardine", 1, "salmon", 1, "wheat", 1),
             0, 0, 0, 0,
@@ -205,7 +204,7 @@ public enum Recipe {
 
     PANCAKES(
             Map.of("wheat flour", 1, "egg", 1),
-            0, 0, 2, 0,
+            10, 10, 2, 10,
             "pancakes",
             true, 100),
 
@@ -235,37 +234,37 @@ public enum Recipe {
 
     VEGETABLE_MEDLEY(
             Map.of("tomato", 1, "beet", 1),
-            0, 0, 2, 0,
+            10, 10, 2, 10,
             "vegetable medley",
             true, 0),
 
     FARMERS_LUNCH(
             Map.of("omelet", 1, "parsnip", 1),
-            0, 1, 0, 0,
+            10, 1, 10, 10,
             "farmer's lunch",
             true, 0),
 
     SURVIVAL_BURGER(
             Map.of("bread", 1, "carrot", 1, "eggplant", 1),
-            0, 0, 3, 0,
+            10, 10, 3, 10,
             "survival burger",
             true, 0),
 
     DISH_O_THE_SEA(
             Map.of("sardine", 2, "hash browns", 1),
-            0, 0, 0, 2,
+            10, 10, 10, 2,
             "dish o' the sea",
             true, 0),
 
     SEAFOAM_PUDDING(
             Map.of("flounder", 1, "midnight carp", 1),
-            0, 0, 0, 3,
+            10, 10, 10, 3,
             "seafoam pudding",
             true, 0),
 
     MINERS_TREAT(
             Map.of("carrot", 2, "sugar", 1, "milk", 1),
-            1, 0, 0, 0,
+            1, 10, 10, 10,
             "miner's treat",
             true, 0);
 
@@ -291,18 +290,25 @@ public enum Recipe {
         this.shopPrice = shopPrice;
     }
 
-    public Map<String, Integer> getIngredients() { return ingredients; }
-    public int getMiningRequiredLevel() { return miningRequiredLevel; }
-    public int getFarmingRequiredLevel() { return farmingRequiredLevel; }
-    public int getForagingRequiredLevel() { return foragingRequiredLevel; }
-    public int getFishingRequiredLevel() { return fishingRequiredLevel; }
-    public String getResult() { return result; }
-    public boolean isCooking() { return isCooking; }
-    public int getShopPrice() { return shopPrice; }
-
     public static Optional<Recipe> getByName(String name) {
         return Arrays.stream(values())
                 .filter(r -> r.name().equalsIgnoreCase(name) || r.getResult().equalsIgnoreCase(name))
                 .findFirst();
     }
+
+    public Map<String, Integer> getIngredients() {return ingredients;}
+
+    public int getMiningRequiredLevel() {return miningRequiredLevel;}
+
+    public int getFarmingRequiredLevel() {return farmingRequiredLevel;}
+
+    public int getForagingRequiredLevel() {return foragingRequiredLevel;}
+
+    public int getFishingRequiredLevel() {return fishingRequiredLevel;}
+
+    public String getResult() {return result;}
+
+    public boolean isCooking() {return isCooking;}
+
+    public int getShopPrice() {return shopPrice;}
 }

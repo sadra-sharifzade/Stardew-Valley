@@ -1,15 +1,15 @@
 package models.buildings;
 
-import models.ObjectsRegistry;
-
 public class JojoMart extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;
 
     private static JojoMart jojoMart;
+
     private JojoMart() {
-        super(64,35,10,31, 9, 23,"jojo mart");
+        super(64, 35, 10, 31, 9, 23, "jojo mart");
         reset();
     }
+
     public static JojoMart getInstance() {
         if (jojoMart == null) {
             jojoMart = new JojoMart();
@@ -23,7 +23,7 @@ public class JojoMart extends Shop {
 
         // Non-seasonal items
         products.put("jojo cola", UNLIMITED);
-        products.put("ancient seed", 1);
+        products.put("ancient seeds", 1);
         products.put("grass starter", UNLIMITED);
         products.put("sugar", UNLIMITED);
         products.put("wheat flour", UNLIMITED);
@@ -35,7 +35,7 @@ public class JojoMart extends Shop {
         products.put("strawberry seeds", 5);
         products.put("tulip bulb", 5);
         products.put("kale seeds", 5);
-        products.put("coffee beans", 1); // Shared across seasons
+        products.put("coffee bean", 1); // Shared across seasons
         products.put("carrot seeds", 10);
         products.put("rhubarb seeds", 5);
         products.put("jazz seeds", 5);

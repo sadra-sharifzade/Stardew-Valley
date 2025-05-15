@@ -1,9 +1,10 @@
-
 import controllers.RegisterLoginMenuController;
 import models.App;
+import models.ObjectsRegistry;
 import models.Result;
 import models.User;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.Scanner;
@@ -14,7 +15,8 @@ public class RegisterLoginMenuControllerTest {
 
     @BeforeEach
     public void setUp() {
-        App.clearUsers();  // You must implement this in App
+        App.clearUsers();// You must implement this in App
+        ObjectsRegistry.loadObjects();
         App.setCurrentUser(null);  // Reset global state if applicable
     }
 
@@ -196,11 +198,11 @@ public class RegisterLoginMenuControllerTest {
 
     @Test
     public void testForgetPasswordCorrect() {
-        Map.Entry<Integer,String> qa = Map.entry(1, "dog");
+        Map.Entry<Integer, String> qa = Map.entry(1, "dog");
 
         App.addUser(new User("forgotUser", "Old@123", "nick", "email@test.com", true, qa));
 
-        Scanner scanner = new Scanner("1\nnewPassword@123\n");
+        Scanner scanner = new Scanner("dog\nnewPassword@123\n");
 
         Result result = RegisterLoginMenuController.forgetPassword("forgotUser", scanner);
 
@@ -210,7 +212,7 @@ public class RegisterLoginMenuControllerTest {
 
     @Test
     public void testForgetPasswordWrongAnswer() {
-        Map.Entry<Integer,String> qa = Map.entry(1, "dog");
+        Map.Entry<Integer, String> qa = Map.entry(1, "dog");
 
 
         App.addUser(new User("forgotUser", "Old@123", "nick", "email@test.com", true, qa));

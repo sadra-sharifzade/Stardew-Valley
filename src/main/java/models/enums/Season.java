@@ -9,6 +9,6 @@ public enum Season {
 
     public Season next() {
         Season[] values = Season.values();
-        return values[ (ordinal() + 1) % (values.length - 1) ];
+        return values[(ordinal() + 1) % (values.length - 1)];
     }
 }

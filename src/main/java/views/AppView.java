@@ -1,7 +1,9 @@
 package views;
 
-import models.*;
-import models.enums.*;
+import models.App;
+import models.Result;
+import models.enums.Menu;
+
 import java.util.Scanner;
 
 public class AppView {
@@ -14,7 +16,7 @@ public class AppView {
     }
 
     public static Result exit() {
-        switch (App.getCurrentMenu()){
+        switch (App.getCurrentMenu()) {
             case REGISTER_LOGIN_MENU -> App.setCurrentMenu(Menu.EXIT_MENU);
             case MAIN_MENU -> App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
             case PROFILE_MENU, GAME_MENU -> App.setCurrentMenu(Menu.MAIN_MENU);
@@ -29,14 +31,20 @@ public class AppView {
     public static Result EnterMenu(String menu) {
         if (App.getCurrentMenu() == Menu.MAIN_MENU) {
             switch (menu) {
-                case "game menu": App.setCurrentMenu(Menu.GAME_MENU); break;
-                case "register/login menu": App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU); break;
-                case "profile menu": App.setCurrentMenu(Menu.PROFILE_MENU); break;
-                default: return new Result(false, "Invalid menu!");
+                case "game menu":
+                    App.setCurrentMenu(Menu.GAME_MENU);
+                    break;
+                case "register/login menu":
+                    App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
+                    break;
+                case "profile menu":
+                    App.setCurrentMenu(Menu.PROFILE_MENU);
+                    break;
+                default:
+                    return new Result(false, "Invalid menu!");
             }
             return new Result(true, "You are now in " + App.getCurrentMenu().name());
-        }
-        else if (menu.equals("main menu")) {
+        } else if (menu.equals("main menu")) {
             App.setCurrentMenu(Menu.MAIN_MENU);
             return new Result(true, "You are now in " + App.getCurrentMenu().name());
         }

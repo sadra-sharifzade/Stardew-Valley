@@ -1,10 +1,7 @@
 package models.buildings;
 
 
-import models.ObjectsRegistry;
 import models.Recipe;
-
-import java.util.ArrayList;
 
 public class PierreGeneralStore extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;
@@ -15,13 +12,15 @@ public class PierreGeneralStore extends Shop {
     //}
 
     private static PierreGeneralStore instance;
+
     private PierreGeneralStore() {
-        super(38,65,18,14, 9, 17,"pierre general store");
+        super(38, 65, 18, 14, 9, 17, "pierre general store");
         reset();
         //this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.DEHYDRATOR);
         this.recipes.add(Recipe.GRASS_STARTER);
     }
+
     public static PierreGeneralStore getInstance() {
         if (instance == null) {
             instance = new PierreGeneralStore();

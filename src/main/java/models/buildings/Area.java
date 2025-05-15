@@ -1,14 +1,12 @@
 package models.buildings;
 
 import models.Ground;
-import models.Tile;
-
-import java.util.ArrayList;
 
 public class Area {
-    protected int x,y;
-    protected int width=0,height=0;
+    protected int x, y;
+    protected int width = 0, height = 0;
     protected Ground defaultGround;
+
     public Area(int x, int y, int width, int height) {
         this.x = x;
         this.y = y;
@@ -22,6 +20,7 @@ public class Area {
         this.x = x;
         this.y = y;
     }
+
     public void increasePosition(int x, int y) {
         this.x += x;
         this.y += y;

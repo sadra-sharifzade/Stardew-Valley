@@ -8,12 +8,12 @@ public enum RegisterLoginMenuCommands implements Command {
     EXIT_MENU("^\\s*menu\\s+exit\\s*$"),
     SHOW_CURRENT_MENU("^\\s*show\\s+current\\s+menu\\s*$"),
     REGISTER("^\\s*register" +
-            "\\s+-u\\s+(?<username>.+)" +
-            "\\s+-p\\s+(?<password>\\S+)\\s+(?<passwordConfirm>\\S+)" +
-            "\\s+-n\\s+(?<nickname>.+)" +
-            "\\s+-e\\s+(?<email>\\S+)" +
-            "\\s+-g\\s+(?<gender>\\S+)" +
-            "\\s*$"),
+                     "\\s+-u\\s+(?<username>.+)" +
+                     "\\s+-p\\s+(?<password>\\S+)\\s+(?<passwordConfirm>\\S+)" +
+                     "\\s+-n\\s+(?<nickname>.+)" +
+                     "\\s+-e\\s+(?<email>\\S+)" +
+                     "\\s+-g\\s+(?<gender>\\S+)" +
+                     "\\s*$"),
     LOGIN("^\\s*login\\s+-u\\s+(?<username>.+)\\s+-p\\s+(?<password>\\S+)(?:\\s+--stay-logged-in)?\\s*$"),
     FORGET_PASSWORD("^\\s*forget\\s+password\\s+-u\\s+(?<username>.+)\\s*$");
     private final String regexPattern;

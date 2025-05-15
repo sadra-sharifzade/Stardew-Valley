@@ -4,7 +4,7 @@ import models.GameObject;
 import models.enums.Season;
 
 public class ForagingCrops extends GameObject {
-    private Season season;
+    private final Season season;
 
     public ForagingCrops(int shopPrice, int sellPrice, int energy, String representation, String name, Season season) {
         super(shopPrice, sellPrice, energy, representation, name);
