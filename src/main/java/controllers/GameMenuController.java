@@ -415,12 +415,18 @@ public class GameMenuController {
             return new Result(false, "No path found to destination.");
         }
 
-        int stepsNeeded = path.size() - 1;
+        int neededEnergy = findEnergy(path);
 
-        if (energy < stepsNeeded / 20 || user.getTurnEnergy() + stepsNeeded / 20 > 50) {
+        if (energy < neededEnergy || user.getTurnEnergy() + neededEnergy > 50) {
             System.out.println("Not enough energy to reach the destination.Wanna go?(yes / no)");
             String answer = scanner.nextLine();
             if (answer.equals("yes")) {
+                for (int i = path.size(); i > 0; i--) {
+                    if(findEnergy(path.subList(0, i))<= energy){
+                        user.setX(path.get(i)[0]);
+                        user.setY(path.get(i)[1]);
+                    }
+                }
                 user.setEnergy(0);
                 user.setIsPassedOut(true);
                 game.increaseTurn();
@@ -430,12 +436,12 @@ public class GameMenuController {
             }
         }
 
-        System.out.println("You need " + stepsNeeded / 20 + " energy.Wanna go?(yes / no)");
+        System.out.println("You need " + neededEnergy + " energy.Wanna go?(yes / no)");
         String answer = scanner.nextLine();
         if (answer.equals("yes")) {
             user.setX(x);
             user.setY(y);
-            user.increaseEnergy(-stepsNeeded / 20);
+            user.increaseEnergy(-neededEnergy);
 
             return new Result(true, "Successfully walked to destination.");
         } else if (answer.equals("no")) {
@@ -444,7 +450,20 @@ public class GameMenuController {
 
         return new Result(false, "Invalid answer.");
     }
-
+    public static int findEnergy(List<int[]> path){
+        int numTurns = 0;
+        for (int i = 1; i < path.size()-1; i++) {
+            int x1,x2,x3,y1,y2,y3;
+            x1 = path.get(i-1)[0];
+            y1 = path.get(i-1)[1];
+            x2 = path.get(i)[0];
+            y2 = path.get(i)[1];
+            x3 = path.get(i+1)[0];
+            y3 = path.get(i+1)[1];
+            if ((x2-x1)*(y3-y2)!=(x3-x2)*(y2-y1)) numTurns++;
+        }
+        return (path.size() + 10 * numTurns)/20;
+    }
     public static List<int[]> findPath(int startX, int startY, int goalX, int goalY) {
         GameMap map = App.getCurrentGame().getGameMap();
         boolean[][] visited = new boolean[100][100];
