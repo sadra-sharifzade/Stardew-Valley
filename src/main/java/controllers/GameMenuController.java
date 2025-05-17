@@ -461,7 +461,7 @@ public class GameMenuController {
             y2 = path.get(i)[1];
             x3 = path.get(i+1)[0];
             y3 = path.get(i+1)[1];
-            if ((x2-x1)*(y3-y2)!=(x3-x2)*(y2-y1)) numTurns++;
+            if ((x2-x1)*(y3-y2)!=(x3-x2)*(y2-y1) || ((x2 - x1) == 0 && (x3 - x2) != 0) || ((x3 - x2) == 0 && (x2 - x1) != 0)) numTurns++;
         }
         return (path.size() + 10 * numTurns)/20;
     }
@@ -506,6 +506,12 @@ public class GameMenuController {
                         map.getGameObject(nx, ny).isWalkable(game.getCurrentPlayer()) &&
                         !map.getGround(nx, ny).equals(Ground.WATER)) {
                     int tentativeG = gScore[cy][cx] + 1;
+                    int dy = Math.abs(parent[cy][cx][0] - cy);
+                    int dx = Math.abs(parent[cy][cx][1] - cx);
+                    int dy1 = Math.abs(ny - cy);
+                    int dx1 = Math.abs(nx - cx);
+                    if(dx * dy != dx1 * dy1 || (dx != 0 && dx1 == 0) || (dx1 != 0 && dx == 0)) tentativeG += 10;
+
 
                     if (tentativeG < gScore[ny][nx]) {
                         gScore[ny][nx] = tentativeG;
@@ -541,7 +547,12 @@ public class GameMenuController {
     private static int heuristic(int y, int x, int goalY, int goalX) {
         int dy = Math.abs(y - goalY);
         int dx = Math.abs(x - goalX);
-        return Math.max(dy, dx);
+
+        int turnPenalty = 0;
+        if(dy != 0 && dx != 0 && dx != dy) {
+            turnPenalty = 1;
+        }
+        return Math.max(dy, dx) + 10 * turnPenalty;
     }
 
     public static Result showPosition() {
