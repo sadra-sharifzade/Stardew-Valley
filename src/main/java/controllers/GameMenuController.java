@@ -423,8 +423,9 @@ public class GameMenuController {
             if (answer.equals("yes")) {
                 for (int i = path.size(); i > 0; i--) {
                     if(findEnergy(path.subList(0, i))<= energy){
-                        user.setX(path.get(i)[0]);
-                        user.setY(path.get(i)[1]);
+                        user.setX(path.get(i-1)[0]);
+                        user.setY(path.get(i-1)[1]);
+                        break;
                     }
                 }
                 user.setEnergy(0);
