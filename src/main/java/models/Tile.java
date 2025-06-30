@@ -1,9 +1,18 @@
 package models;
 
+import models.buildings.Area;
+
 public class Tile {
-    private Ground ground;
-    private GameObject gameObject;
-    private Building building;
+    private final int x;
+    private final int y;
+    private Ground ground = Ground.SOIL;
+    private GameObject gameObject = ObjectsRegistry.create("empty");
+    private Area area = null;
+
+    public Tile(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
 
     public Ground getGround() {return ground;}
 
@@ -11,9 +20,17 @@ public class Tile {
 
     public GameObject getGameObject() {return gameObject;}
 
-    public void setGameObject(GameObject gameObject) {this.gameObject = gameObject;}
+    public void setGameObject(GameObject gameObject) {
+        this.gameObject = gameObject;
+        this.gameObject.setX(this.x);
+        this.gameObject.setY(this.y);
+    }
 
-    public Building getBuilding() {return building;}
+    public Area getArea() {return area;}
 
-    public void setBuilding(Building building) {this.building = building;}
+    public void setArea(Area area) {this.area = area;}
+
+    public int getX() {return x;}
+
+    public int getY() {return y;}
 }

@@ -1,9 +1,14 @@
 package models.enums;
 
 public enum Season {
-    SPECIAL,
     SPRING,
     SUMMER,
     WINTER,
-    FALL
+    FALL,
+    SPECIAL;
+
+    public Season next() {
+        Season[] values = Season.values();
+        return values[(ordinal() + 1) % (values.length - 1)];
+    }
 }

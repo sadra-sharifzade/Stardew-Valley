@@ -4,10 +4,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public enum MainMenuCommands implements Command {
-    ENTER_MENU(""),
-    EXIT_MENU(""),
-    SHOW_CURRENT_MENU(""),
-    LOGOUT("");
+    ENTER_MENU("^\\s*menu\\s+enter\\s+(?<menuName>.+)\\s*$"),
+    EXIT_MENU("^\\s*menu\\s+exit\\s*$"),
+    SHOW_CURRENT_MENU("^\\s*show\\s+current\\s+menu\\s*$"),
+    LOGOUT("^\\s*user\\s+logout\\s*$");
 
     private final String regexPattern;
 
@@ -19,9 +19,5 @@ public enum MainMenuCommands implements Command {
     public Matcher getMatcher(String command) {
         Matcher matcher = Pattern.compile(regexPattern).matcher(command);
         return matcher.matches() ? matcher : null;
-    }
-
-    public String getRegexPattern() {
-        return regexPattern;
     }
 }

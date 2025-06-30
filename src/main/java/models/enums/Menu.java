@@ -6,8 +6,7 @@ import views.*;
 import java.util.Scanner;
 
 public enum Menu {
-    REGISTER_MENU(new RegisterMenu()),
-    LOGIN_MENU(new LoginMenu()),
+    REGISTER_LOGIN_MENU(new RegisterLoginMenu()),
     MAIN_MENU(new MainMenu()),
     GAME_MENU(new GameMenu()),
     PROFILE_MENU(new ProfileMenu()),

@@ -1,21 +1,20 @@
 package models.naturalResources;
 
+import models.GameObject;
 import models.enums.Season;
 
-public enum ForagingTrees {
-    ACORNS(Season.SPECIAL),
-    MAPLE_SEEDS(Season.SPECIAL),
-    PINE_CONES(Season.SPECIAL),
-    MAHOGANY_SEEDS(Season.SPECIAL),
-    MUSHROOM_TREE_SEEDS(Season.SPECIAL);
 
-    private final Season season;
+public class ForagingTrees extends GameObject implements Seed {
+    private final Season season = Season.SPECIAL;
+    String plantName;
 
-    ForagingTrees(Season season) {
-        this.season = season;
+    public ForagingTrees(int shopPrice, int sellPrice, int energy, String representation, String name,
+                         String plantName) {
+        super(shopPrice, sellPrice, energy, representation, name);
+        this.plantName = plantName;
     }
 
-    public Season getSeason() {
-        return season;
-    }
+    public Season getSeason() {return season;}
+
+    public String getPlantName() {return plantName;}
 }
