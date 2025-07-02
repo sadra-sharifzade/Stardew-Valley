@@ -1,41 +1,73 @@
-plugins {
-    id 'java'
-    id 'application'
-}
-
-group = 'Group46'
-version = '1.0-SNAPSHOT'
-
-repositories {
+buildscript {
+  repositories {
     mavenCentral()
+    maven { url 'https://s01.oss.sonatype.org' }
+    gradlePluginPortal()
+    mavenLocal()
+    google()
     maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
-    maven { url 'https://jitpack.io' }
+    maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
+  }
+  dependencies {
+
+
+  }
 }
 
-dependencies {
-    implementation 'com.google.code.gson:gson:2.12.1'
-    implementation 'com.opencsv:opencsv:3.7'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+allprojects {
+  apply plugin: 'eclipse'
+  apply plugin: 'idea'
 
-    implementation "com.badlogicgames.gdx:gdx:1.12.0"
-    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:1.12.0"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.12.0:natives-desktop"
-}
-
-application {
-    mainClass = 'main.Game' // fully-qualified class name (with package if needed)
-}
-run {
-    jvmArgs += ["-Dfile.encoding=UTF-8"]
-}
-
-test {
-    useJUnitPlatform()
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(23)
+  // This allows you to "Build and run using IntelliJ IDEA", an option in IDEA's Settings.
+  idea {
+    module {
+      outputDir file('build/classes/java/main')
+      testOutputDir file('build/classes/java/test')
     }
+  }
 }
+
+configure(subprojects) {
+  apply plugin: 'java-library'
+  sourceCompatibility = 8
+
+  // From https://lyze.dev/2021/04/29/libGDX-Internal-Assets-List/
+  // The article can be helpful when using assets.txt in your project.
+  tasks.register('generateAssetList') {
+    inputs.dir("${project.rootDir}/assets/")
+    // projectFolder/assets
+    File assetsFolder = new File("${project.rootDir}/assets/")
+    // projectFolder/assets/assets.txt
+    File assetsFile = new File(assetsFolder, "assets.txt")
+    // delete that file in case we've already created it
+    assetsFile.delete()
+
+    // iterate through all files inside that folder
+    // convert it to a relative path
+    // and append it to the file assets.txt
+    fileTree(assetsFolder).collect { assetsFolder.relativePath(it) }.sort().each {
+      assetsFile.append(it + "\n")
+    }
+  }
+  processResources.dependsOn 'generateAssetList'
+
+  compileJava {
+    options.incremental = true
+  }
+}
+
+subprojects {
+  version = "$projectVersion"
+  ext.appName = 'stardew-valley'
+  repositories {
+    mavenCentral()
+    maven { url 'https://s01.oss.sonatype.org' }
+    // You may want to remove the following line if you have errors downloading dependencies.
+    mavenLocal()
+    maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
+    maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
+    maven { url 'https://jitpack.io' }
+  }
+}
+
+eclipse.project.name = 'stardew-valley' + '-parent'
