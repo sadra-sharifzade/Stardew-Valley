@@ -1,12 +1,12 @@
-package models;
+package com.stardewValley.models;
 
-import controllers.GameMenuController;
-import models.buildings.Area;
-import models.buildings.Building;
-import models.buildings.Quarry;
-import models.buildings.Shop;
-import models.enums.Season;
-import models.enums.Weather;
+import com.stardewValley.controllers.GameMenuController;
+import com.stardewValley.models.buildings.Area;
+import com.stardewValley.models.buildings.Building;
+import com.stardewValley.models.buildings.Quarry;
+import com.stardewValley.models.buildings.Shop;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -40,15 +40,15 @@ public class DateAndTime {
         game.setNextDayWeather(Weather.getRandomWeather(currentSeason));
         ThreadLocalRandom random = ThreadLocalRandom.current();
         GameMap map = game.getGameMap();
-        for (User user : game.getPlayers()) {
+        for (Player player : game.getPlayers()) {
             if (game.getCurrentWeather().equals(Weather.STORMY)) {
                 for (int i = 0; i < 3; i++) {
-                    int x = user.getFarm().getX() + random.nextInt(0, user.getFarm().getWidth());
-                    int y = user.getFarm().getY() + random.nextInt(0, user.getFarm().getHeight());
+                    int x = player.getFarm().getX() + random.nextInt(0, player.getFarm().getWidth());
+                    int y = player.getFarm().getY() + random.nextInt(0, player.getFarm().getHeight());
                     GameMenuController.cheatThor(x, y);
                 }
             }
-            for (Quarry quarry : user.getFarm().getQuarries()) {
+            for (Quarry quarry : player.getFarm().getQuarries()) {
                 for (int i = 0; i < 6; i++) {
                     int x = quarry.getX() + random.nextInt(0, quarry.getWidth());
                     int y = quarry.getY() + random.nextInt(0, quarry.getHeight());
@@ -57,8 +57,8 @@ public class DateAndTime {
                     }
                 }
             }
-            for (int i = user.getFarm().getX(); i < user.getFarm().getX() + user.getFarm().getWidth(); i++) {
-                for (int j = user.getFarm().getY(); j < user.getFarm().getY() + user.getFarm().getHeight(); j++) {
+            for (int i = player.getFarm().getX(); i < player.getFarm().getX() + player.getFarm().getWidth(); i++) {
+                for (int j = player.getFarm().getY(); j < player.getFarm().getY() + player.getFarm().getHeight(); j++) {
                     if (map.getGameObject(i, j).getName().equalsIgnoreCase("empty") && random.nextDouble() <= 0.01) {
                         Ground ground = map.getGround(i, j);
                         if (ground.equals(Ground.PLOWED_SOIL)) {

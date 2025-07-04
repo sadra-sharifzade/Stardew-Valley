@@ -1,7 +1,7 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
-import models.livingThing.Animal;
+import com.stardewValley.models.*;
+import com.stardewValley.models.livingThing.Animal;
 
 public class MilkPail extends Tool {
     public MilkPail() {
@@ -15,19 +15,19 @@ public class MilkPail extends Tool {
         }
 
         Game game = App.getCurrentGame();
-        User user = game.getCurrentPlayer();
-        Tile tile = user.getTile(direction);
+        Player player = game.getCurrentPlayer();
+        Tile tile = player.getTile(direction);
 
         if (tile == null) {
             return new Result(false, "out of map!");
         }
 
-        if (user.getEnergy() < getEnergy(user)) {
+        if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "you don't have enough energy !");
         }
 
         //energy decrease anyway
-        if (!user.increaseEnergy(-getEnergy(user)))
+        if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
         if (!tile.getGameObject().getName().equalsIgnoreCase("goat") &&
                 !tile.getGameObject().getName().equalsIgnoreCase("cow"))
@@ -48,14 +48,14 @@ public class MilkPail extends Tool {
                 i--;
             } else return new Result(false, "this goat doesn't have a milk!");
         }
-        if (!user.getInventory().addToInventory(product, 1)) return new Result(false, "inventory is full!");
+        if (!player.getInventory().addToInventory(product, 1)) return new Result(false, "inventory is full!");
         milkable.removeProduct(product);
-        user.increaseFarmExperience(5);
+        player.increaseFarmExperience(5);
         return new Result(true, "you gained " + product.getName() + " from the " + milkable.getName() + "!");
     }
 
     @Override
-    public int getEnergy(User user) {
+    public int getEnergy(Player player) {
         return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * 4);
     }
 }

@@ -1,8 +1,8 @@
-package views;
+package com.stardewValley.views;
 
-import models.App;
-import models.Result;
-import models.enums.Menu;
+import com.stardewValley.models.App;
+import com.stardewValley.models.Result;
+import com.stardewValley.models.enums.Menu;
 
 import java.util.Scanner;
 

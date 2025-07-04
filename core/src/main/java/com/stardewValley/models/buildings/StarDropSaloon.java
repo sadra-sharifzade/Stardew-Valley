@@ -1,6 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.Recipe;
+import com.stardewValley.models.Recipe;
 
 import java.util.Set;
 

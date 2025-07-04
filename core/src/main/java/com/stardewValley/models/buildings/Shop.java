@@ -1,10 +1,10 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.ObjectsRegistry;
-import models.Recipe;
-import models.Result;
-import models.User;
-import models.enums.InventoryType;
+import com.stardewValley.models.ObjectsRegistry;
+import com.stardewValley.models.Player;
+import com.stardewValley.models.Recipe;
+import com.stardewValley.models.Result;
+import com.stardewValley.models.enums.InventoryType;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,7 +35,7 @@ public class Shop extends Building {
         return products;
     }
 
-    public Result purchase(User currentuser, String name, int count) {
+    public Result purchase(Player currentuser, String name, int count) {
         if (name.equals("large pack")) {
             if (!(currentuser.getInventory().getType() == InventoryType.BIG)) {
                 if (currentuser.getMoney() >= 2000) {

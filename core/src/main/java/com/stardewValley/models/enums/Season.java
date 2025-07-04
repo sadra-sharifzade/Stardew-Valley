@@ -1,4 +1,4 @@
-package models.enums;
+package com.stardewValley.models.enums;
 
 public enum Season {
     SPRING,

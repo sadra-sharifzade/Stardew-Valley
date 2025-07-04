@@ -1,11 +1,11 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.App;
-import models.GameObject;
-import models.Ground;
-import models.buildings.Greenhouse;
-import models.enums.Season;
-import models.enums.Weather;
+import com.stardewValley.models.App;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.Ground;
+import com.stardewValley.models.buildings.Greenhouse;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;

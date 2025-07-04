@@ -1,7 +1,7 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.Result;
-import models.User;
+import com.stardewValley.models.Player;
+import com.stardewValley.models.Result;
 
 public class TrashCan {
     private ToolLevel toolLevel;
@@ -12,7 +12,7 @@ public class TrashCan {
         this.refundRate = 0.0;
     }
 
-    public Result upgrade(User user) {
+    public Result upgrade(Player player) {
         if (toolLevel == ToolLevel.IRIDIUM) {
             return new Result(false, "Trash Can is already at max level!");
         }
@@ -20,15 +20,15 @@ public class TrashCan {
         int cost = getUpgradeCost();
         String oreName = getRequiredOre();
 
-        if (user.getMoney() < cost || !user.getInventory().hasItem(oreName, 5)) {
+        if (player.getMoney() < cost || !player.getInventory().hasItem(oreName, 5)) {
             return new Result(false, "You don't have enough money or materials to upgrade the Trash Can!");
         }
 
-        user.setMoney(user.getMoney() - cost);
-        user.getInventory().removeFromInventory(oreName, 5);
+        player.setMoney(player.getMoney() - cost);
+        player.getInventory().removeFromInventory(oreName, 5);
         toolLevel = toolLevel.next();
         updateRefundRate();
-        user.setUpgradedToolToday(true);
+        player.setUpgradedToolToday(true);
 
         return new Result(true,
                           "Trash Can upgraded to " + toolLevel + ". Refund rate is now " + (int) (refundRate * 100) +

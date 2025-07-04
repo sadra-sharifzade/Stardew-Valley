@@ -1,4 +1,4 @@
-package models.enums;
+package com.stardewValley.models.enums;
 
 public enum InventoryType {
     NORMAL(12),

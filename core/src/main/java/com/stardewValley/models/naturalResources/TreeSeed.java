@@ -1,6 +1,6 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.GameObject;
+import com.stardewValley.models.GameObject;
 
 public class TreeSeed extends GameObject implements Seed {
     String plantName;

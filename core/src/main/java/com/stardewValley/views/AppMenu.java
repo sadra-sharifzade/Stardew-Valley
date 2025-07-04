@@ -1,6 +1,6 @@
-package views;
+package com.stardewValley.views;
 
-import models.Result;
+import com.stardewValley.models.Result;
 
 import java.util.Scanner;
 

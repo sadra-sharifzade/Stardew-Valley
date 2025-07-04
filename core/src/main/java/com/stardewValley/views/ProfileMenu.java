@@ -1,8 +1,8 @@
-package views;
+package com.stardewValley.views;
 
-import controllers.ProfileMenuController;
-import models.Result;
-import models.enums.ProfileMenuCommands;
+import com.stardewValley.controllers.ProfileMenuController;
+import com.stardewValley.models.Result;
+import com.stardewValley.models.enums.ProfileMenuCommands;
 
 import java.util.Scanner;
 import java.util.regex.Matcher;

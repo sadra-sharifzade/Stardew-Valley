@@ -1,6 +1,6 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.User;
+import com.stardewValley.models.Player;
 
 public class TrainingRod extends FishingPole {
     public TrainingRod() {
@@ -10,8 +10,8 @@ public class TrainingRod extends FishingPole {
 
 
     @Override
-    public int getEnergy(User user) {
-        if (user.getFishingExperience() == 4) {
+    public int getEnergy(Player player) {
+        if (player.getFishingExperience() == 4) {
             return 7;
         }
         return 8;

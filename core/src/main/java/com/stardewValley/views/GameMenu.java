@@ -1,9 +1,9 @@
-package views;
+package com.stardewValley.views;
 
-import controllers.GameMenuController;
-import models.App;
-import models.Result;
-import models.enums.GameMenuCommands;
+import com.stardewValley.controllers.GameMenuController;
+import com.stardewValley.models.App;
+import com.stardewValley.models.Result;
+import com.stardewValley.models.enums.GameMenuCommands;
 
 import java.util.Scanner;
 import java.util.regex.Matcher;

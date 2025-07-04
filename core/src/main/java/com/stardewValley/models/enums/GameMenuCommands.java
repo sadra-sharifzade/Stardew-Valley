@@ -1,4 +1,4 @@
-package models.enums;
+package com.stardewValley.models.enums;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

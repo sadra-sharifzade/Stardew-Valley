@@ -1,13 +1,13 @@
-package models.enums;
+package com.stardewValley.models.enums;
 
-import models.Result;
-import views.*;
+import com.stardewValley.models.Result;
+import com.stardewValley.views.*;
 
 import java.util.Scanner;
 
 public enum Menu {
-    REGISTER_LOGIN_MENU(new RegisterLoginMenu()),
-    MAIN_MENU(new MainMenu()),
+    REGISTER_LOGIN_MENU(new GameMenu()),
+    MAIN_MENU(new GameMenu()),
     GAME_MENU(new GameMenu()),
     PROFILE_MENU(new ProfileMenu()),
     EXIT_MENU(new ExitMenu());

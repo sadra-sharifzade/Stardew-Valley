@@ -1,8 +1,8 @@
-package models.livingThing;
+package com.stardewValley.models.livingThing;
 
-import models.App;
-import models.Updatable;
-import models.User;
+import com.stardewValley.models.App;
+import com.stardewValley.models.Player;
+import com.stardewValley.models.Updatable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -177,8 +177,8 @@ public enum NPC implements Updatable {
     public void update() {
         daysToThirdQuest--;
         if (daysToThirdQuest == 0) {
-            for (User user : App.getCurrentGame().getPlayers()) {
-                user.getActiveQuests().add(name.toLowerCase() + " third quest");
+            for (Player player : App.getCurrentGame().getPlayers()) {
+                player.getActiveQuests().add(name.toLowerCase() + " third quest");
             }
         }
     }

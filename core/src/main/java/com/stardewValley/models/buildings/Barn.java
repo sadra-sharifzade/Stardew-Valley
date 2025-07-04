@@ -1,4 +1,4 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
 public class Barn extends AnimalHolder {
     public Barn(int x, int y, int width, int height, String name) {

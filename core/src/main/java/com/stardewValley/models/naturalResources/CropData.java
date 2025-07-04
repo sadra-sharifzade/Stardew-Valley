@@ -1,6 +1,6 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.enums.Season;
+import com.stardewValley.models.enums.Season;
 
 import java.util.ArrayList;
 

@@ -1,8 +1,8 @@
-package models;
+package com.stardewValley.models;
 
-import models.buildings.Area;
-import models.buildings.Building;
-import models.buildings.Farm;
+import com.stardewValley.models.buildings.Area;
+import com.stardewValley.models.buildings.Building;
+import com.stardewValley.models.buildings.Farm;
 
 import java.util.ArrayList;
 

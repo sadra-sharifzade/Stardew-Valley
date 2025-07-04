@@ -1,8 +1,8 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
-import models.naturalResources.Crop;
-import models.naturalResources.Tree;
+import com.stardewValley.models.*;
+import com.stardewValley.models.naturalResources.Crop;
+import com.stardewValley.models.naturalResources.Tree;
 
 public class WateringCan extends Tool {
     int amountOfUsed;
@@ -19,10 +19,10 @@ public class WateringCan extends Tool {
         }
 
         Game game = App.getCurrentGame();
-        User user = game.getCurrentPlayer();
-        Tile tile = user.getTile(direction);
+        Player player = game.getCurrentPlayer();
+        Tile tile = player.getTile(direction);
 
-        if (user.getEnergy() < getEnergy(user)) {
+        if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "You don't have enough energy!");
         }
 
@@ -48,7 +48,7 @@ public class WateringCan extends Tool {
         }
 
         GameObject object = tile.getGameObject();
-        if (!user.increaseEnergy(-getEnergy(user)))
+        if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
 
         if (object instanceof Tree tree) {
@@ -69,7 +69,7 @@ public class WateringCan extends Tool {
     }
 
     @Override
-    public int getEnergy(User user) {
+    public int getEnergy(Player player) {
         int energyCost = 0;
         if (toolLevel == ToolLevel.BASIC) {
             energyCost = 5;
@@ -83,7 +83,7 @@ public class WateringCan extends Tool {
             energyCost = 1;
         }
 
-        if (user.getFarmLevel() == 4) {
+        if (player.getFarmLevel() == 4) {
             energyCost -= 1;
         }
         return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * energyCost);

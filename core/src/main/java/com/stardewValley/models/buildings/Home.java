@@ -1,4 +1,4 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
 public class Home extends Building {
     public Home(int x, int y) {

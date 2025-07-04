@@ -1,6 +1,6 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
+import com.stardewValley.models.*;
 
 public class Hoe extends Tool {
     public Hoe() {
@@ -15,20 +15,20 @@ public class Hoe extends Tool {
         }
 
         Game game = App.getCurrentGame();
-        User user = game.getCurrentPlayer();
-        Tile tile = user.getTile(direction);
+        Player player = game.getCurrentPlayer();
+        Tile tile = player.getTile(direction);
         Ground ground = tile.getGround();
 
         if (tile == null) {
             return new Result(false, "out of map!");
         }
 
-        if (user.getEnergy() < getEnergy(user)) {
+        if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "you don't have enough energy !");
         }
 
         //energy decrease anyway
-        if (!user.increaseEnergy(-getEnergy(user)))
+        if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
 
         //should be simple ground and outside of buildings
@@ -43,7 +43,7 @@ public class Hoe extends Tool {
     }
 
     @Override
-    public int getEnergy(User user) {
+    public int getEnergy(Player player) {
         int energyCost = 0;
         if (toolLevel == ToolLevel.BASIC) {
             energyCost = 5;
@@ -57,7 +57,7 @@ public class Hoe extends Tool {
             energyCost = 1;
         }
 
-        if (user.getFarmLevel() == 4) {
+        if (player.getFarmLevel() == 4) {
             energyCost -= 1;
         }
         return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * energyCost);

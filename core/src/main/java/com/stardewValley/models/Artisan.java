@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -73,7 +73,7 @@ public class Artisan extends GameObject implements Updatable {
 
     @Override
     public void update() {
-        for (Artisan.artisanItem item : items) {
+        for (artisanItem item : items) {
             if (item.outputGameObjectName.equals(outputObject.getName())) {
                 item.remainingTime--;
                 if (item.remainingTime <= 0) {

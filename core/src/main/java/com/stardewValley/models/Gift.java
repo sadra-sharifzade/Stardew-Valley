@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 public class Gift {
     private final String name;

@@ -1,54 +1,52 @@
-package controllers;
+package com.stardewValley.controllers;
 
-import models.App;
-import models.Result;
-import models.User;
+import com.stardewValley.models.Result;
 
 public class ProfileMenuController {
     public static Result changeUsername(String newUsername) {
-        User user = App.getCurrentUser();
+        /*Player player = App.getCurrentUser();
         if (!newUsername.matches("^[a-zA-Z0-9-]+$")) {
             return new Result(false, "Invalid username. Only letters, numbers and underscore are allowed.");
         }
 
-        if (newUsername.equals(user.getUsername())) {
+        if (newUsername.equals(player.getUsername())) {
             return new Result(false, "username must be different.");
         }
         if (App.getUser(newUsername) != null) return new Result(false, "username exist.");
-        user.setUsername(newUsername);
+        player.setUsername(newUsername);*/
 
         return new Result(true, "Username Changed Successfully.");
     }
 
     public static Result changeNickname(String newNickName) {
-        User user = App.getCurrentUser();
+        /*Player player = App.getCurrentUser();
 
-        if (newNickName.equals(user.getNickName())) {
+        if (newNickName.equals(player.getNickName())) {
             return new Result(false, "nickname must be different.");
         }
 
-        user.setNickName(newNickName);
+        player.setNickName(newNickName);*/
         return new Result(true, "nickName Changed Successfully.");
     }
 
     public static Result changeEmail(String newEmail) {
-        User user = App.getCurrentUser();
+        /*Player player = App.getCurrentUser();
 
         if (!newEmail.matches(
                 "^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") ||
                 newEmail.contains("..")) {
             return new Result(false, "Invalid email format.");
         }
-        if (newEmail.equals(user.getEmail())) {
+        if (newEmail.equals(player.getEmail())) {
             return new Result(false, "email must be different.");
         }
 
-        user.setEmail(newEmail);
+        player.setEmail(newEmail);*/
         return new Result(true, "email Changed Successfully.");
     }
 
     public static Result changePassword(String newPassword, String oldPassword) {
-        User user = App.getCurrentUser();
+        /*Player player = App.getCurrentUser();
 
         if (newPassword.length() < 8) {
             return new Result(false, "Password must be at least 8 characters long");
@@ -84,7 +82,7 @@ public class ProfileMenuController {
                     "one number, one special character, and be at least 8 characters long.");
         }
 
-        if (!user.checkPassword(oldPassword)) {
+        if (!player.checkPassword(oldPassword)) {
             return new Result(false, "password is incorrect.");
         }
 
@@ -93,24 +91,24 @@ public class ProfileMenuController {
             return new Result(false, "Password must be different.");
         }
 
-        user.setPassword(newPassword);
+        player.setPassword(newPassword);*/
 
         return new Result(true, "password Changed Successfully.");
     }
 
     public static Result showUserInfo() {
-        User user = App.getCurrentUser();
+        /*Player player = App.getCurrentUser();
 
-        if (user == null) {
+        if (player == null) {
             return new Result(false, "User not found.");
         }
         //TODO
         String message = "=== User Profile ===\n"
-                + "Username: " + user.getUsername() + "\n"
-                + "Nickname: " + user.getNickName() + "\n"
-                + "Highest Money Earned: $" + user.getMaxMoney() + "\n"
-                + "Number of Games Played: " + user.getGamesPlayed();
+                + "Username: " + player.getUsername() + "\n"
+                + "Nickname: " + player.getNickName() + "\n"
+                + "Highest Money Earned: $" + player.getMaxMoney() + "\n"
+                + "Number of Games Played: " + player.getGamesPlayed();*/
 
-        return new Result(true, message);
+        return new Result(true, "message");
     }
 }

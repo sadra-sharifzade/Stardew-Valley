@@ -1,7 +1,7 @@
-package models.livingThing;
+package com.stardewValley.models.livingThing;
 
-import models.*;
-import models.buildings.AnimalHolder;
+import com.stardewValley.models.*;
+import com.stardewValley.models.buildings.AnimalHolder;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Animal extends GameObject implements Updatable {
-    private final User owner;
+    private final Player owner;
     private List<String> products = new ArrayList<String>();
     private String givenName;
     private String requiredBuilding;
@@ -17,7 +17,7 @@ public class Animal extends GameObject implements Updatable {
     private boolean isPetted;
     private HashMap<GameObject, String> currentProductQualities = new HashMap<>();
 
-    public Animal(String name, String givenName, User owner) {
+    public Animal(String name, String givenName, Player owner) {
         super(0, 0, 0, "\u001B[36m" + name.substring(0, 2).toUpperCase() + "\u001B[30m", name);
         switch (name) {
             case "chicken" -> {

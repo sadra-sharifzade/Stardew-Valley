@@ -1,4 +1,4 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
 public class Coop extends AnimalHolder {
     public Coop(int x, int y, int width, int height, String name) {

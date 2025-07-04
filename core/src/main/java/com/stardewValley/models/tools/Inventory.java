@@ -1,8 +1,8 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.GameObject;
-import models.ObjectsRegistry;
-import models.enums.InventoryType;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.ObjectsRegistry;
+import com.stardewValley.models.enums.InventoryType;
 
 import java.util.HashMap;
 

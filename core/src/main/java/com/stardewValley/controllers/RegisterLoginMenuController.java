@@ -1,13 +1,17 @@
-package controllers;
+package com.stardewValley.controllers;
 
-import models.App;
-import models.Result;
-import models.User;
-import models.enums.Menu;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.models.User;
+import com.stardewValley.util.PasswordUtil;
+import com.stardewValley.models.Result;
+import com.stardewValley.models.commands.clientCommands.RegisterUser;
+import com.stardewValley.models.commands.serverCommands.LoginStatus;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.Map;
-import java.util.Scanner;
 
 public class RegisterLoginMenuController {
 
@@ -19,89 +23,58 @@ public class RegisterLoginMenuController {
             "What was your childhood nickname?"
     };
 
-    public static Result register(final String username, String password,
-                                  final String confirmPassword, final String nickname,
-                                  final String email, final String gender,
-                                  Scanner scanner) {
+    public static Result checkRegister(final String username, String password,
+                                       final String confirmPassword,
+                                       final String email) {
 
 
         if (!username.matches("^[a-zA-Z0-9-]+$")) {
             return new Result(false, "Invalid username. Only letters, numbers and underscore are allowed.");
         }
 
-        String finalUsername = username;
         if (isUsernameTaken(username)) {
-            System.out.println("Username '" + username + "' already exists.");
-
-            // Generate one random alternative
-            String suggestedUsername = username + new SecureRandom().nextInt(1000);
-            System.out.println("Suggested username: " + suggestedUsername);
-
-            System.out.print("Would you like to use this suggested username? (yes/no): ");
-            String choice = scanner.nextLine().trim().toLowerCase();
-
-            if (choice.equals("yes") || choice.equals("y")) {
-                finalUsername = suggestedUsername;
-            } else {
-                return new Result(false, "Registration cancelled. Please try again with a different username.");
-            }
+            return new Result(false, "Username is already taken.");
         }
 
-        String finalPassword = password;
-        if (password.equals("random")) {
-            while (true) {
-                String randomPass = generateRandomPassword();
-                System.out.println("your password is : " + randomPass +
-                                           " , do you take it? (a:another pass , b : yes , c: go to register menu)");
-                String choice = scanner.nextLine().trim().toLowerCase();
-                if (choice.equals("a")) {continue;} else if (choice.equals("b")) {
-                    finalPassword = randomPass;
-                    break;
-                } else {
-                    return new Result(false, "back to signup");
-                }
-            }
-        } else {
-
-            if (finalPassword.length() < 8) {
-                return new Result(false, "Password must be at least 8 characters long");
-            }
-
-            boolean hasUpper = false;
-            boolean hasLower = false;
-            boolean hasDigit = false;
-            boolean hasSpecial = false;
-
-            for (char c : finalPassword.toCharArray()) {
-                if (Character.isUpperCase(c)) hasUpper = true;
-                if (Character.isLowerCase(c)) hasLower = true;
-                if (Character.isDigit(c)) hasDigit = true;
-                if ("@#$%^&+=!".indexOf(c) >= 0) hasSpecial = true;
-            }
-
-            if (!hasUpper) {
-                return new Result(false, "Password must contain at least one uppercase letter");
-            }
-            if (!hasLower) {
-                return new Result(false, "Password must contain at least one lowercase letter");
-            }
-            if (!hasDigit) {
-                return new Result(false, "Password must contain at least one number");
-            }
-            if (!hasSpecial) {
-                return new Result(false, "Password must contain at least one special character (@#$%^&+=!)");
-            }
-
-            if (!finalPassword.matches("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$")) {
-                return new Result(false, "Password must contain at least one uppercase, one lowercase, " +
-                        "one number, one special character, and be at least 8 characters long.");
-            }
-
-
-            if (!finalPassword.equals(confirmPassword)) {
-                return new Result(false, "Password and confirmation do not match.");
-            }
+        if (password.length() < 8) {
+            return new Result(false, "Password must be at least 8 characters long");
         }
+
+        boolean hasUpper = false;
+        boolean hasLower = false;
+        boolean hasDigit = false;
+        boolean hasSpecial = false;
+
+        for (char c : password.toCharArray()) {
+            if (Character.isUpperCase(c)) hasUpper = true;
+            if (Character.isLowerCase(c)) hasLower = true;
+            if (Character.isDigit(c)) hasDigit = true;
+            if ("@#$%^&+=!".indexOf(c) >= 0) hasSpecial = true;
+        }
+
+        if (!hasUpper) {
+            return new Result(false, "Password must contain at least one uppercase letter");
+        }
+        if (!hasLower) {
+            return new Result(false, "Password must contain at least one lowercase letter");
+        }
+        if (!hasDigit) {
+            return new Result(false, "Password must contain at least one number");
+        }
+        if (!hasSpecial) {
+            return new Result(false, "Password must contain at least one special character (@#$%^&+=!)");
+        }
+
+        if (!password.matches("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$")) {
+            return new Result(false, "Password must contain at least one uppercase, one lowercase, " +
+                    "one number, one special character, and be at least 8 characters long.");
+        }
+
+
+        if (!password.equals(confirmPassword)) {
+            return new Result(false, "Password and confirmation do not match.");
+        }
+
 
         if (!email.matches(
                 "^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") ||
@@ -110,48 +83,6 @@ public class RegisterLoginMenuController {
         }
 
 
-        if (!gender.matches("^[MFmf]$")) {
-            return new Result(false, "Invalid gender. Please enter M, F.");
-        }
-
-
-        System.out.println("\nPlease select a security question:");
-        for (int i = 0; i < SECURITY_QUESTIONS.length; i++) {
-            System.out.println((i + 1) + ". " + SECURITY_QUESTIONS[i]);
-        }
-
-        int questionNum;
-        while (true) {
-            System.out.print("Enter question number (1-" + SECURITY_QUESTIONS.length + "): ");
-            try {
-                questionNum = Integer.parseInt(scanner.nextLine());
-                if (questionNum >= 1 && questionNum <= SECURITY_QUESTIONS.length) {
-                    break;
-                }
-                System.out.println("Invalid selection. Please try again.");
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Please enter a number.");
-            }
-        }
-
-        System.out.print("Enter your answer: ");
-        String answer = scanner.nextLine();
-
-        System.out.print("Confirm your answer: ");
-        String answerConfirm = scanner.nextLine();
-
-        if (!answer.equals(answerConfirm)) {
-            return new Result(false, "Security question answers do not match.");
-        }
-
-
-        Map.Entry<Integer, String> securityQA = Map.entry(questionNum - 1, answer);
-
-        // Create new user
-        boolean isMale = gender.equalsIgnoreCase("M");
-
-        User newUser = new User(finalUsername, finalPassword, nickname, email, isMale, securityQA);
-        App.addUser(newUser);
 
         return new Result(true, "Registration successful!");
     }
@@ -166,7 +97,6 @@ public class RegisterLoginMenuController {
         SecureRandom random = new SecureRandom();
         StringBuilder password = new StringBuilder();
 
-        // Ensure at least one character from each category
         password.append(upper.charAt(random.nextInt(upper.length())));
         password.append(lower.charAt(random.nextInt(lower.length())));
         password.append(digits.charAt(random.nextInt(digits.length())));
@@ -191,62 +121,79 @@ public class RegisterLoginMenuController {
 
 
     private static boolean isUsernameTaken(String username) {
-        for (User user : App.getUsers()) {
-            if (user.getUsername().equalsIgnoreCase(username)) {
-                return true;
-            }
-        }
-        return false;
+        return (boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",username,"isUsernameUnique").value;
     }
 
     public static Result login(String userName, String password, boolean stayLoggedIn) {
-        User user = App.getUser(userName);
-
-        if (user == null) {
-            return new Result(false, "Username not found.");
-        }
-
-        if (!user.checkPassword(password)) {
-            return new Result(false, "Incorrect password.");
-        }
-
-        App.setCurrentMenu(Menu.MAIN_MENU);
-        App.setCurrentUser(user);
-
+        LoginStatus x = (LoginStatus) GameClient.sendAndWaitForResponse("login", List.of(userName, password), "loginStatus").value;
+        if (!x.result.isSuccess()) return x.result;
+        RegisterUser reg = x.registerUser;
+        GameClient.setCurrentUser(new User(reg.id,reg.username,reg.passwordHash,reg.passwordSalt,reg.nickname,reg.email,reg.isMale,reg.securityQuestionIndex,reg.securityQuestionAnswer));
         if (stayLoggedIn) {
-            //implement stay logged in
-            //TODO
-            user.setLoggedIn(true);
+            try {
+                var t = new FileWriter("userdata/start.txt");
+                t.write(x.tokenCookie);
+                t.flush();
+                t.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
-
-        return new Result(true, "Login successful.");
+        return new Result(true, "Login successful!");
     }
 
-    public static Result forgetPassword(String username, Scanner scanner) {
-        User user = App.getUser(username);
+    public static boolean forgetPassword(String username, String answer) {
+        return (boolean)GameClient.sendAndWaitForResponse("forgetPassword",List.of(username,answer),"securityQuestionCheck").value;
+    }
 
-        if (user == null) {
-            return new Result(false, "Username not found.");
+    public static void register(final String username, String password,
+                                final String confirmPassword, final String nickname,
+                                final String email, final String gender,Map.Entry<Integer,String> security) {
+        String passwordSalt = PasswordUtil.generateSalt();
+        String passwordHash = PasswordUtil.hashPassword(password, passwordSalt);
+        int id = (int)GameClient.sendAndWaitForResponse(new RegisterUser(-1, username, passwordSalt, passwordHash, nickname, email,
+                                         gender.equalsIgnoreCase("Male"), security.getKey(), security.getValue()),"userIdAfterRegister").value;
+        GameClient.setCurrentUser(new User(id,username, passwordSalt, passwordHash, nickname, email,
+                                           gender.equalsIgnoreCase("Male"), security.getKey(), security.getValue()));
+    }
+
+    public static Result changePassword(String username, String newPassword) {
+        if (newPassword.length() < 8) {
+            return new Result(false, "Password must be at least 8 characters long");
         }
 
-        System.out.println("Please answer your security question:");
-        int number = user.getQuestions().getKey();
-        String givenAnswer = user.getQuestions().getValue();
-        System.out.println("Question: " + SECURITY_QUESTIONS[number]);
-        String answer = scanner.nextLine();
+        boolean hasUpper = false;
+        boolean hasLower = false;
+        boolean hasDigit = false;
+        boolean hasSpecial = false;
 
-        if (!givenAnswer.equals(answer)) {
-            App.setCurrentMenu(Menu.REGISTER_LOGIN_MENU);
-            return new Result(false, "Incorrect security answer.");
+        for (char c : newPassword.toCharArray()) {
+            if (Character.isUpperCase(c)) hasUpper = true;
+            if (Character.isLowerCase(c)) hasLower = true;
+            if (Character.isDigit(c)) hasDigit = true;
+            if ("@#$%^&+=!".indexOf(c) >= 0) hasSpecial = true;
         }
 
-        System.out.println("Security check passed. Please enter a new password:");
-        String newPassword = scanner.nextLine();
-        if (newPassword.equals("random")) {
-            newPassword = RegisterLoginMenuController.generateRandomPassword();
+        if (!hasUpper) {
+            return new Result(false, "Password must contain at least one uppercase letter");
         }
-        user.setPassword(newPassword);
+        if (!hasLower) {
+            return new Result(false, "Password must contain at least one lowercase letter");
+        }
+        if (!hasDigit) {
+            return new Result(false, "Password must contain at least one number");
+        }
+        if (!hasSpecial) {
+            return new Result(false, "Password must contain at least one special character (@#$%^&+=!)");
+        }
 
-        return new Result(true, "Password successfully changed to : " + newPassword + ".");
+        if (!newPassword.matches("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$")) {
+            return new Result(false, "Password must contain at least one uppercase, one lowercase, " +
+                    "one number, one special character, and be at least 8 characters long.");
+        }
+
+        GameClient.send("changePassword",List.of(username,newPassword));
+
+        return new Result(true, "password Changed Successfully.");
     }
 }

@@ -1,7 +1,7 @@
-package models;
+package com.stardewValley.models;
 
-import models.enums.Weather;
-import models.livingThing.NPC;
+import com.stardewValley.models.enums.Weather;
+import com.stardewValley.models.livingThing.NPC;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
@@ -11,15 +11,15 @@ public class Game {
     private final int id;
     private final ArrayList<Updatable> updateByTimeObjects = new ArrayList<>();
     private final ArrayList<Updatable> updateByDayObjects = new ArrayList<>();
-    private User owner = null;
-    private ArrayList<User> players = new ArrayList<>();
+    private Player owner = null;
+    private ArrayList<Player> players = new ArrayList<>();
     private GameMap gameMap = new GameMap();
     private int turn;//0 up to number of players
     private DateAndTime dateAndTime = new DateAndTime();
     private Weather currentWeather = Weather.SUNNY;
     private Weather nextDayWeather = Weather.SUNNY;
     private boolean gameDeletion;
-    public Game(ArrayList<User> players) {
+    public Game(ArrayList<Player> players) {
         this.players = players;
         id = idCounter++;
     }
@@ -38,9 +38,9 @@ public class Game {
 
     public int getId() {return id;}
 
-    public User getOwner() {return owner;}
+    public Player getOwner() {return owner;}
 
-    public void setOwner(User owner) {this.owner = owner;}
+    public void setOwner(Player owner) {this.owner = owner;}
 
     private void thor() {
         if (currentWeather == Weather.STORMY) {
@@ -48,11 +48,11 @@ public class Game {
         }
     }
 
-    public User getCurrentPlayer() {
+    public Player getCurrentPlayer() {
         return players.get(turn);
     }
 
-    public ArrayList<User> getPlayers() {return players;}
+    public ArrayList<Player> getPlayers() {return players;}
 
     public GameMap getGameMap() {return gameMap;}
 
@@ -66,14 +66,14 @@ public class Game {
 
     public void updateByDay() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (User user : players) {
-            user.setEnergy(user.getIsPassedOut() ? 150 : 200);
-            user.setIsPassedOut(false);
-            user.setTurnEnergy(0);
-            user.setUpgradedToolToday(false);
-            for (NPC npc : user.getNpcGiveGift().keySet()) {
-                if (random.nextBoolean() && user.getNpcGiveGift().get(npc)) {
-                    user.getInventory().addToInventory(npc.getFavorites().get(0), 1);
+        for (Player player : players) {
+            player.setEnergy(player.getIsPassedOut() ? 150 : 200);
+            player.setIsPassedOut(false);
+            player.setTurnEnergy(0);
+            player.setUpgradedToolToday(false);
+            for (NPC npc : player.getNpcGiveGift().keySet()) {
+                if (random.nextBoolean() && player.getNpcGiveGift().get(npc)) {
+                    player.getInventory().addToInventory(npc.getFavorites().get(0), 1);
                 }
             }
         }
@@ -95,8 +95,8 @@ public class Game {
     public void setCurrentWeather(Weather currentWeather) {this.currentWeather = currentWeather;}
 
 
-    public User getUserByUsername(String username) {
-        for (User player : players) {
+    public Player getUserByUsername(String username) {
+        for (Player player : players) {
             if (player.getUsername().equals(username)) {
                 return player;
             }

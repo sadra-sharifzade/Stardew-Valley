@@ -1,11 +1,11 @@
-package models;
+package com.stardewValley.models;
 
 import com.opencsv.CSVReader;
-import models.buildings.ShippingBin;
-import models.enums.Season;
-import models.livingThing.Fish;
-import models.naturalResources.*;
-import models.tools.*;
+import com.stardewValley.models.buildings.ShippingBin;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.livingThing.Fish;
+import com.stardewValley.models.naturalResources.*;
+import com.stardewValley.models.tools.*;
 
 import java.io.FileInputStream;
 import java.io.FileReader;
@@ -233,14 +233,14 @@ public class ObjectsRegistry {
         }
     }
 
-    public static Fish getRandomFish(Season season, User user) {
+    public static Fish getRandomFish(Season season, Player player) {
         ArrayList<Fish> fishes = new ArrayList<>();
         for (GameObject o : registry.values()) {
             if (o instanceof Fish && ((Fish) o).getSeason().equals(season)) {
                 fishes.add((Fish) o);
             }
         }
-        if (user.getFishingLevel() < 4) fishes.remove(switch (season) {
+        if (player.getFishingLevel() < 4) fishes.remove(switch (season) {
             case SPRING -> registry.get("legend");
             case SUMMER -> registry.get("crimsonfish");
             case WINTER -> registry.get("glacierfish");

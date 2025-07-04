@@ -1,6 +1,6 @@
-package models;
+package com.stardewValley.models;
 
-import models.buildings.Farm;
+import com.stardewValley.models.buildings.Farm;
 
 public class GameObject implements Cloneable {
     protected boolean walkable = false;
@@ -21,13 +21,13 @@ public class GameObject implements Cloneable {
         this.name = name;
     }
 
-    public boolean isWalkable(User user) {
+    public boolean isWalkable(Player player) {
         if (name.equalsIgnoreCase("fence")) {
-            Farm farm = user.getFarm();
-            User user2 = null;
+            Farm farm = player.getFarm();
+            Player player2 = null;
             return (farm.getX() + farm.getWidth() > x && farm.getY() + farm.getHeight() > y) ||
-                    ((user2 = user.getSpouse()) != null && user2.getFarm().getX() + user2.getFarm().getWidth() > x &&
-                            user2.getFarm().getY() + user2.getFarm().getHeight() > y);
+                    ((player2 = player.getSpouse()) != null && player2.getFarm().getX() + player2.getFarm().getWidth() > x &&
+                            player2.getFarm().getY() + player2.getFarm().getHeight() > y);
         } else return name.equalsIgnoreCase("empty");
     }
 

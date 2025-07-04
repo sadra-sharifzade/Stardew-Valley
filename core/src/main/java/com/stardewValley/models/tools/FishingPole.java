@@ -1,8 +1,8 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
-import models.enums.Season;
-import models.livingThing.Fish;
+import com.stardewValley.models.*;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.livingThing.Fish;
 
 public abstract class FishingPole extends GameObject {
     double poleCoefficient;
@@ -11,10 +11,10 @@ public abstract class FishingPole extends GameObject {
         super(shopPrice, sellPrice, energy, representation, name);
     }
 
-    public Result use(User user) {
+    public Result use(Player player) {
         Season season = App.getCurrentGame().getDateAndTime().getCurrentSeason();
 
-        Fish fish = ObjectsRegistry.getRandomFish(season, user);
+        Fish fish = ObjectsRegistry.getRandomFish(season, player);
 
         double M = 0;
         switch (App.getCurrentGame().getCurrentWeather()) {
@@ -24,9 +24,9 @@ public abstract class FishingPole extends GameObject {
             default -> M = 1;
         }
 
-        int amount = (int) (Math.random() * M * (user.getFishingExperience() + 2));
+        int amount = (int) (Math.random() * M * (player.getFishingExperience() + 2));
 
-        double quality = (Math.random() * (user.getFishingExperience() + 2) * poleCoefficient) / (7 - M);
+        double quality = (Math.random() * (player.getFishingExperience() + 2) * poleCoefficient) / (7 - M);
 
         double priceFactor = 0;
 
@@ -44,12 +44,12 @@ public abstract class FishingPole extends GameObject {
 
         fish.setSellPrice(newPrice);
 
-        if (!user.getInventory().addToInventory(fish.getName(), amount)) {
+        if (!player.getInventory().addToInventory(fish.getName(), amount)) {
             return new Result(false, "inventory is full!");
         }
 
         return new Result(true, "you fish " + amount + " of " + fish.getName() + " with quality of " + priceFactor);
     }
 
-    public abstract int getEnergy(User user);
+    public abstract int getEnergy(Player player);
 }

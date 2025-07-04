@@ -1,9 +1,9 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
-import models.naturalResources.Crop;
-import models.naturalResources.ForagingCrops;
-import models.naturalResources.Tree;
+import com.stardewValley.models.*;
+import com.stardewValley.models.naturalResources.Crop;
+import com.stardewValley.models.naturalResources.ForagingCrops;
+import com.stardewValley.models.naturalResources.Tree;
 
 public class Scythe extends Tool {
     public Scythe() {
@@ -17,19 +17,19 @@ public class Scythe extends Tool {
         }
 
         Game game = App.getCurrentGame();
-        User user = game.getCurrentPlayer();
-        Tile tile = user.getTile(direction);
+        Player player = game.getCurrentPlayer();
+        Tile tile = player.getTile(direction);
 
         if (tile == null) {
             return new Result(false, "out of map!");
         }
 
-        if (user.getEnergy() < getEnergy(user)) {
+        if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "you don't have enough energy !");
         }
 
         //energy decrease anyway
-        if (!user.increaseEnergy(-getEnergy(user)))
+        if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
 
         GameObject gameObject = tile.getGameObject();
@@ -45,7 +45,7 @@ public class Scythe extends Tool {
 
         if (gameObject.getName().equals("fiber")) {
             tile.setGameObject(ObjectsRegistry.create("empty"));
-            boolean isSuccessful = user.getInventory().addToInventory("fiber", 1);
+            boolean isSuccessful = player.getInventory().addToInventory("fiber", 1);
 
             if (!isSuccessful) {
                 return new Result(false, "the inventory is full!");
@@ -54,33 +54,33 @@ public class Scythe extends Tool {
         }
         if (gameObject instanceof Crop crop) {
             if (crop.getCurrentStage() == 0) {
-                user.increaseFarmExperience(5);
+                player.increaseFarmExperience(5);
                 if (!crop.getCropData().isOneTime()) {
                     if (crop.getRemainingRegrowthTime() > 0) return new Result(false, "this crop give fruit in " +
                             crop.getRemainingRegrowthTime() + " days");
-                    if (!user.getInventory().addToInventory(crop, 1)) return new Result(false, "inventory is full!");
+                    if (!player.getInventory().addToInventory(crop, 1)) return new Result(false, "inventory is full!");
                     crop.setRemainingRegrowthTime(crop.getRegrowthTime());
                     crop.setStages(crop.getCropData().getStages());
                     return new Result(true, "you got " + crop.getName());
                 } else {
-                    if (!user.getInventory().addToInventory(crop, 1)) return new Result(false, "inventory is full!");
+                    if (!player.getInventory().addToInventory(crop, 1)) return new Result(false, "inventory is full!");
                     tile.setGameObject(ObjectsRegistry.create("empty"));
                     return new Result(true, "you got " + crop.getName());
                 }
             } else return new Result(false, "this crop is not fully grown");
         } else if (gameObject instanceof Tree crop) {
             if (crop.getCurrentStage() == 0) {
-                user.increaseFarmExperience(5);
+                player.increaseFarmExperience(5);
                 if (crop.getRemainingRegrowthTime() > 0)
                     return new Result(false, "this crop give fruit in " + crop.getRemainingRegrowthTime() + " days");
-                if (!user.getInventory().addToInventory(crop.getFruit(), 1))
+                if (!player.getInventory().addToInventory(crop.getFruit(), 1))
                     return new Result(false, "inventory is full!");
                 crop.setRemainingRegrowthTime(crop.getRegrowthTime());
                 return new Result(true, "you got " + crop.getFruit());
             } else return new Result(false, "this crop is not fully grown");
         } else if (gameObject instanceof ForagingCrops crop) {
-            user.increaseForagingExperience(10);
-            if (!user.getInventory().addToInventory(crop.getName(), 1)) return new Result(false, "inventory is full!");
+            player.increaseForagingExperience(10);
+            if (!player.getInventory().addToInventory(crop.getName(), 1)) return new Result(false, "inventory is full!");
             tile.setGameObject(ObjectsRegistry.create("empty"));
             return new Result(false, "you got " + crop.getName());
         }
@@ -88,7 +88,7 @@ public class Scythe extends Tool {
     }
 
     @Override
-    public int getEnergy(User user) {
+    public int getEnergy(Player player) {
         return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * 2);
     }
 }

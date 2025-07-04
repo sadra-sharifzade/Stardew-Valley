@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 import java.util.Arrays;
 import java.util.Map;

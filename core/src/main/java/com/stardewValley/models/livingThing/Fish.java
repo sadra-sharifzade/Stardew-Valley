@@ -1,7 +1,7 @@
-package models.livingThing;
+package com.stardewValley.models.livingThing;
 
-import models.GameObject;
-import models.enums.Season;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.enums.Season;
 
 public class Fish extends GameObject {
     private Season season;

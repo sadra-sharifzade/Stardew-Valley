@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 public class Placeable extends GameObject {
     public Placeable(int shopPrice, int sellPrice, int energy, String representation, String name) {

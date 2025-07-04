@@ -1,6 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.Ground;
+import com.stardewValley.models.Ground;
 
 public class Quarry extends Area {
     public Quarry(int x, int y, int width, int height) {

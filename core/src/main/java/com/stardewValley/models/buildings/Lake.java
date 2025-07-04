@@ -1,6 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.Ground;
+import com.stardewValley.models.Ground;
 
 public class Lake extends Area {
     public Lake(int x, int y, int width, int height) {

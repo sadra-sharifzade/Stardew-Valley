@@ -1,6 +1,6 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
+import com.stardewValley.models.*;
 
 public class Pickaxe extends Tool {
     public Pickaxe() {
@@ -15,18 +15,18 @@ public class Pickaxe extends Tool {
         }
 
         Game game = App.getCurrentGame();
-        User user = game.getCurrentPlayer();
-        Tile tile = user.getTile(direction);
+        Player player = game.getCurrentPlayer();
+        Tile tile = player.getTile(direction);
         Ground ground = tile.getGround();
 
         // Energy check
-        if (user.getEnergy() < getEnergy(user)) {
+        if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "You don't have enough energy!");
         }
 
         // Remove plowed ground marks
         if (ground == Ground.PLOWED_SOIL) {
-            if (!user.increaseEnergy(-getEnergy(user)))
+            if (!player.increaseEnergy(-getEnergy(player)))
                 return new Result(false, "you don't have enough energy! use next turn");
             tile.setGround(Ground.SOIL);
             return new Result(true, "Removed plowed ground marks.");
@@ -46,15 +46,15 @@ public class Pickaxe extends Tool {
                 case "quartz":
                 case "earth crystal":
                 case "frozen tear":
-                    return handleMineralMining(user, tile, objectName);
+                    return handleMineralMining(player, tile, objectName);
 
                 // Copper-level minerals
                 case "copper ore":
-                    return handleMineralMining(user, tile, objectName, ToolLevel.BASIC);
+                    return handleMineralMining(player, tile, objectName, ToolLevel.BASIC);
 
                 // Iron-level minerals
                 case "iron ore":
-                    return handleMineralMining(user, tile, objectName, ToolLevel.COPPER);
+                    return handleMineralMining(player, tile, objectName, ToolLevel.COPPER);
 
                 // Gold-level minerals
                 case "fire quartz":
@@ -67,93 +67,93 @@ public class Pickaxe extends Tool {
                 case "gold ore":
                 case "prismatic shard":
                 case "diamond":
-                    return handleMineralMining(user, tile, objectName, ToolLevel.IRON);
+                    return handleMineralMining(player, tile, objectName, ToolLevel.IRON);
 
                 // Iridium-level minerals
                 case "iridium ore":
-                    return handleMineralMining(user, tile, objectName, ToolLevel.GOLD);
+                    return handleMineralMining(player, tile, objectName, ToolLevel.GOLD);
 
                 default:
                     // For other objects
-                    if (!user.increaseEnergy(-getEnergy(user)))
+                    if (!player.increaseEnergy(-getEnergy(player)))
                         return new Result(false, "you don't have enough energy! use next turn");
-                    boolean isSuccessful = user.getInventory().addToInventory(objectName, 1);
+                    boolean isSuccessful = player.getInventory().addToInventory(objectName, 1);
 
                     if (!isSuccessful) {
                         return new Result(false, "the inventory is full!");
                     }
                     tile.setGameObject(ObjectsRegistry.create("empty"));
-                    user.increaseMiningExperience(10);
+                    player.increaseMiningExperience(10);
                     return new Result(true, "Removed " + objectName + " from the ground. and added to the inventory!");
             }
         }
 
         // If nothing to break
-        if (!user.increaseEnergy(-getFailedEnergy(user)))
+        if (!player.increaseEnergy(-getFailedEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
         return new Result(false, "Nothing to break here!");
     }
 
     @Override
-    public int getEnergy(User user) {
+    public int getEnergy(Player player) {
         int energyCost = 5 - toolLevel.getLevel(); // Basic:5, Copper:4, Iron:3, Gold:2, Iridium:1
 
         // Apply mining skill reduction
-        if (user.getMineLevel() == 4) {
+        if (player.getMineLevel() == 4) {
             energyCost = Math.max(energyCost - 1, 0);
         }
 
         return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
     }
 
-    private Result handleMineralMining(User user, Tile tile, String itemName) {
-        if (!user.increaseEnergy(-getEnergy(user)))
+    private Result handleMineralMining(Player player, Tile tile, String itemName) {
+        if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
         tile.setGameObject(ObjectsRegistry.create("empty"));
         int randomAmount = (int) (Math.random() * 4) + 1;
-        boolean isSuccessful = user.getInventory().addToInventory(itemName, randomAmount);
+        boolean isSuccessful = player.getInventory().addToInventory(itemName, randomAmount);
 
         if (!isSuccessful) {
             return new Result(false, "the inventory is full!");
         }
         String add = "";
-        if (user.getMineLevel() > 1) {
+        if (player.getMineLevel() > 1) {
             GameObject object = ObjectsRegistry.getRandomForagingMineral();
-            user.getInventory().addToInventory(object, 6 - randomAmount);
+            player.getInventory().addToInventory(object, 6 - randomAmount);
             add = " you also got " + object.getName() + " becuase your mine level is greater than 2";
         }
 
-        user.increaseMiningExperience(10);
+        player.increaseMiningExperience(10);
         return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory." + add);
     }
 
-    private Result handleMineralMining(User user, Tile tile, String itemName, ToolLevel requiredLevel) {
+    private Result handleMineralMining(Player player, Tile tile, String itemName, ToolLevel requiredLevel) {
         if (this.toolLevel.getLevel() >= requiredLevel.getLevel()) {
-            if (!user.increaseEnergy(-getEnergy(user)))
+            if (!player.increaseEnergy(-getEnergy(player)))
                 return new Result(false, "you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
             int randomAmount = (int) (Math.random() * 4) + 1;
-            boolean isSuccessful = user.getInventory().addToInventory(itemName, randomAmount);
+            boolean isSuccessful = player.getInventory().addToInventory(itemName, randomAmount);
 
             if (!isSuccessful) {
                 return new Result(false, "the inventory is full!");
             }
             String add = "";
-            if (user.getMineLevel() > 1) {
+            if (player.getMineLevel() > 1) {
                 GameObject object = ObjectsRegistry.getRandomForagingMineral();
-                user.getInventory().addToInventory(object, 6 - randomAmount);
+                player.getInventory().addToInventory(object, 6 - randomAmount);
                 add = " you also got " + object.getName() + " becuase your mine level is greater than 2";
             }
-            user.increaseMiningExperience(10);
+            player.increaseMiningExperience(10);
             return new Result(true, "Mined " + randomAmount + " of " + itemName + " and added to inventory." + add);
         }
-        if (!user.increaseEnergy(-getFailedEnergy(user)))
+        if (!player.increaseEnergy(-getFailedEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
         return new Result(false, "Your pickaxe isn't strong enough to mine this " + itemName + "!");
     }
 
-    public int getFailedEnergy(User user) {
+    public int getFailedEnergy(Player player) {
         return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() *
-                Math.max(getEnergy(user) - 1, 0));
+                Math.max(getEnergy(player) - 1, 0));
     }
 }

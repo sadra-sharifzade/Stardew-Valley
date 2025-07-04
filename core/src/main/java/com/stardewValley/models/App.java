@@ -1,15 +1,15 @@
-package models;
+package com.stardewValley.models;
 
-import models.enums.Menu;
+import com.stardewValley.models.enums.Menu;
 
 import java.util.ArrayList;
 
 public class App {
-    private static final ArrayList<User> users = new ArrayList<>();
+    private static final ArrayList<Player> PLAYERS = new ArrayList<>();
     private static Menu currentMenu = Menu.REGISTER_LOGIN_MENU;
     private static Game game;
     private static boolean isGameStarted = false;
-    private static User currentUser;
+    private static Player currentPlayer;
 
     public static Game getCurrentGame() {
         return game;
@@ -23,15 +23,15 @@ public class App {
 
     public static void setCurrentMenu(Menu currentMenu) {App.currentMenu = currentMenu;}
 
-    public static ArrayList<User> getUsers() {return users;}
+    public static ArrayList<Player> getUsers() {return PLAYERS;}
 
-    public static void addUser(User user) {
-        App.users.add(user);
+    public static void addUser(Player player) {
+        App.PLAYERS.add(player);
     }
 
-    public static User getUser(String username) {
-        for (User user : App.users) {
-            if (user.getUsername().equals(username)) return user;
+    public static Player getUser(String username) {
+        for (Player player : App.PLAYERS) {
+            if (player.getUsername().equals(username)) return player;
         }
         return null;
     }
@@ -44,16 +44,16 @@ public class App {
         App.isGameStarted = isGameStarted;
     }
 
-    public static User getCurrentUser() {
-        return currentUser;
+    public static Player getCurrentUser() {
+        return currentPlayer;
     }
 
-    public static void setCurrentUser(User currentUser) {
-        App.currentUser = currentUser;
+    public static void setCurrentUser(Player currentPlayer) {
+        App.currentPlayer = currentPlayer;
     }
 
     public static void clearUsers() {
-        users.clear();
+        PLAYERS.clear();
     }
 
     private void importUsers() {}

@@ -1,4 +1,4 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
 import java.util.ArrayList;
 import java.util.List;

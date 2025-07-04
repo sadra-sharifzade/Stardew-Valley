@@ -1,4 +1,4 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
 public class Greenhouse extends Building {
     private boolean isFixed;

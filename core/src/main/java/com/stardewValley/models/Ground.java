@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 public enum Ground {
     SOIL("\u001B[42m", "SO"),
