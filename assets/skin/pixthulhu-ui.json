@@ -150,7 +150,7 @@
     },
     "com.badlogic.gdx.scenes.scene2d.ui.List$ListStyle": {
         "default": {
-            "font": "subtitle",
+            "font": "font",
             "fontColorSelected": "white",
             "fontColorUnselected": "field",
             "selection": "field",
@@ -181,7 +181,14 @@
             "hScrollKnob": "scrollbar-horizontal-knob",
             "vScroll": "scrollbar-vertical",
             "vScrollKnob": "scrollbar-vertical-knob"
-        }
+        },
+      "boxed": {
+        "background": "textfield",
+        "hScroll": "scrollbar-horizontal",
+        "hScrollKnob": "scrollbar-horizontal-knob",
+        "vScroll": "scrollbar-vertical",
+        "vScrollKnob": "scrollbar-vertical-knob"
+      }
     },
     "com.badlogic.gdx.scenes.scene2d.ui.SelectBox$SelectBoxStyle": {
         "default": {

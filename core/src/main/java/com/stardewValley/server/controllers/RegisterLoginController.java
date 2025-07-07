@@ -1,8 +1,11 @@
 package com.stardewValley.server.controllers;
 
+import com.esotericsoftware.kryonet.Connection;
 import com.stardewValley.models.Result;
+import com.stardewValley.models.User;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
+import com.stardewValley.server.MainServer;
 import com.stardewValley.util.PasswordUtil;
 import com.stardewValley.util.RandomGenerator;
 
@@ -23,39 +26,46 @@ public class RegisterLoginController {
         }
     }
 
-    public static int registerUser(RegisterUser registerUser) {
+    public static int registerUser(RegisterUser reg, Connection connection) {
         try (java.sql.Connection conn = DriverManager.getConnection("jdbc:sqlite:game.db")) {
             PreparedStatement stmt = conn.prepareStatement(
                 "INSERT INTO users (username, passwordHash,passwordSalt,nickName,email,isMale,maxMoney,gamesPlayed," +
                     "gameIds,questionId,questionText,tokenCookie) VALUES (?, ?,?,?,?,?,0,0,\"\",?,?,\"\")");
-            stmt.setString(1, registerUser.username);
-            stmt.setString(2, registerUser.passwordHash);
-            stmt.setString(3, registerUser.passwordSalt);
-            stmt.setString(4, registerUser.nickname);
-            stmt.setString(5, registerUser.email);
-            stmt.setInt(6, registerUser.isMale ? 1 : 0);
-            stmt.setInt(7, registerUser.securityQuestionIndex);
-            stmt.setString(8, registerUser.securityQuestionAnswer);
+            stmt.setString(1, reg.username);
+            stmt.setString(2, reg.passwordHash);
+            stmt.setString(3, reg.passwordSalt);
+            stmt.setString(4, reg.nickname);
+            stmt.setString(5, reg.email);
+            stmt.setInt(6, reg.isMale ? 1 : 0);
+            stmt.setInt(7, reg.securityQuestionIndex);
+            stmt.setString(8, reg.securityQuestionAnswer);
             stmt.executeUpdate();
-            return conn.prepareStatement("SELECT * FROM users WHERE username = "+registerUser.username).executeQuery().getInt(0);
+            MainServer.addUser(
+                new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale,
+                         reg.securityQuestionIndex, reg.securityQuestionAnswer), connection.getID());
+            return conn.prepareStatement("SELECT * FROM users WHERE username = " + reg.username).executeQuery().getInt(
+                0);
         } catch (SQLException e) {
             return -1;
         }
     }
 
-    public static LoginStatus login(String username, String password) {
+    public static LoginStatus login(String username, String password, Connection connection) {
         try (java.sql.Connection conn = DriverManager.getConnection("jdbc:sqlite:game.db")) {
             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE username = ?");
-            stmt.setString(1,username);
+            stmt.setString(1, username);
             ResultSet rs = stmt.executeQuery();
             String passwordHash = rs.getString("passwordHash");
             String passwordSalt = rs.getString("passwordSalt");
             if (PasswordUtil.hashPassword(password, passwordSalt).equals(passwordHash)) {
-                return new LoginStatus(new Result(true, ""), generateToken(username, conn),
-                                       new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3),
-                                                        rs.getString(5),
-                                                        rs.getString(6), rs.getBoolean(7), rs.getInt(8),
-                                                        rs.getString(9)));
+                RegisterUser reg = new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3),
+                                                    rs.getString(5),
+                                                    rs.getString(6), rs.getBoolean(7), rs.getInt(8),
+                                                    rs.getString(9));
+                MainServer.addUser(
+                    new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email,
+                             reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer), connection.getID());
+                return new LoginStatus(new Result(true, ""), generateToken(username, conn), reg);
             } else {
                 return new LoginStatus(new Result(false, "Wrong password!"), "", null);
             }
@@ -96,20 +106,23 @@ public class RegisterLoginController {
             PreparedStatement stmt = conn.prepareStatement("UPDATE users SET password = ? WHERE username = ?");
             stmt.setString(1, newPassword);
             stmt.setString(2, username);
-        } catch (SQLException _) {
+        } catch (SQLException e) {
         }
     }
 
-    public static RegisterUser checkToken(String token) {
+    public static RegisterUser checkToken(String token, Connection connection) {
         try (java.sql.Connection conn = DriverManager.getConnection("jdbc:sqlite:game.db")) {
-            System.out.println("hey");
             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE tokenCookie = ?");
             stmt.setString(1, token);
             ResultSet rs = stmt.executeQuery();
-            return new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3), rs.getString(5),
-                                    rs.getString(6), rs.getBoolean(7), rs.getInt(8), rs.getString(9));
+            RegisterUser reg =
+                new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3), rs.getString(5),
+                                 rs.getString(6), rs.getBoolean(7), rs.getInt(8), rs.getString(9));
+            MainServer.addUser(
+                new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale,
+                         reg.securityQuestionIndex, reg.securityQuestionAnswer), connection.getID());
+            return reg;
         } catch (SQLException e) {
-            e.printStackTrace();
             return null;
         }
     }

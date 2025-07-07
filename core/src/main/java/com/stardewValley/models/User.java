@@ -3,6 +3,7 @@ package com.stardewValley.models;
 import com.stardewValley.util.PasswordUtil;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public class User {
@@ -18,7 +19,8 @@ public class User {
     private boolean isLoggedIn;
     private int maxMoney;
     private int gamesPlayed;
-    private ArrayList<Integer> gameIds;
+    private Lobby currentLobby = new Lobby();
+    private List<Integer> gameIds;
     public User(int id,String username, String passwordHash,String passwordSalt, String nickName, String email, boolean isMale,
                   Map.Entry<Integer, String> question) {
         this.id = id;
@@ -52,6 +54,24 @@ public class User {
         this.passwordSalt = PasswordUtil.generateSalt();
         this.passwordHash = PasswordUtil.hashPassword(password, passwordSalt);
     }
+
+    public int getSecurityQuestionId() {return securityQuestionId;}
+
+    public String getSecurityQuestionAnswer() {return securityQuestionAnswer;}
+
+    public String getPasswordHash() {return passwordHash;}
+
+    public void setPasswordHash(String passwordHash) {this.passwordHash = passwordHash;}
+
+    public String getPasswordSalt() {return passwordSalt;}
+
+    public void setPasswordSalt(String passwordSalt) {this.passwordSalt = passwordSalt;}
+
+    public Lobby getCurrentLobby() {return currentLobby;}
+
+    public void setCurrentLobby(Lobby currentLobby) {this.currentLobby = currentLobby;}
+
+
 
     public String getNickName() {return nickName;}
 

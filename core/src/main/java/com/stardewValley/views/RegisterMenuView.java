@@ -109,7 +109,7 @@ public class RegisterMenuView implements Screen {
                                                          Map.entry(securityQuestionBox.getSelectedIndex(),
                                                               securityQuestionField.getText()));
                 }
-
+                GameClient.getInstance().setScreen(new MainMenuView());
                 RegisterMenuView.this.dispose();
             }
         });
@@ -151,7 +151,7 @@ public class RegisterMenuView implements Screen {
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
-        table.add(new Label("Register Menu", skin,"title")).colspan(3).center().row();
+        table.add(new Label("Register Menu", skin)).colspan(3).center().row();
         table.add(new Label("Username", skin)).left().pad(10);
         table.add(usernameField).expandX().fillX().pad(10).row();
         table.add(new Label("Password", skin)).left().pad(10);

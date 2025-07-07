@@ -4,26 +4,98 @@ import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.kryonet.Server;
 import com.stardewValley.models.Game;
+import com.stardewValley.models.Lobby;
 import com.stardewValley.models.Result;
 import com.stardewValley.models.User;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleObject;
-import com.stardewValley.models.commands.SimpleSerialized;
+import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
+import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
+import com.stardewValley.server.controllers.LobbyController;
 import com.stardewValley.server.controllers.RegisterLoginController;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MainServer {
     private Server server;
     private static MainServer instance;
-    private ArrayList<User> onlineUser;
-    private ConcurrentHashMap<Integer, Game> activeGames;
+    private ConcurrentHashMap<Integer, Game> activeGamesById = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Integer, User> onlineUsersByConnectionId = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Integer, User> onlineUsersById = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Integer, Integer> onlineUserIdsByConnectionId = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<String,Lobby> activeLobbiesById = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Integer,String> playerCurrentLobbyIdByUserId = new ConcurrentHashMap<>();
+    public static void addUser(final User user, final int connId) {
+        instance.onlineUsersByConnectionId.put(connId, user);
+        instance.onlineUsersById.put(user.getId(), user);
+        instance.onlineUserIdsByConnectionId.put(connId, user.getId());
+        sendUpdatedPlayers();
+    }
 
+    public static ConcurrentHashMap<String, Lobby> getActiveLobbiesById() {return instance.activeLobbiesById;}
+
+    public static Lobby getLobby(final String lobbyId) {return instance.activeLobbiesById.get(lobbyId);}
+    public static Connection getConnectionByUserId(final int userId) {
+        for (Map.Entry<Integer, Integer> entry : instance.onlineUserIdsByConnectionId.entrySet()) {
+            if (entry.getValue() == userId) return getConnectionById(entry.getKey());
+        }
+        return null;
+    }
+    public static Connection getConnectionById(final int connectionId) {
+        for (Connection connection : instance.server.getConnections()) {
+            if (connectionId == connection.getID()) return connection;
+        }
+        return null;
+    }
+    public static int getUserIdByConnectionId(final int connId) {return instance.onlineUserIdsByConnectionId.get(connId);}
+    public static void addLobby(final Lobby lobby) {
+        instance.activeLobbiesById.put(lobby.getId(),lobby);
+    }
+    public static void removeLobby(final Lobby lobby) {
+        instance.activeLobbiesById.remove(lobby.getId());
+    }
+    public static void joinLobby(Integer userId, String lobbyId) {
+        instance.playerCurrentLobbyIdByUserId.put(userId, lobbyId);
+        Lobby lobby = instance.activeLobbiesById.get(lobbyId);
+        instance.onlineUsersById.get(userId).setCurrentLobby(lobby);
+        if(lobby.getAdminId()!=userId)lobby.addPlayerId(userId);
+        sendUpdatedLobby(lobby.getAdminId());
+        for (int i:lobby.getPlayerIds()) {
+            sendUpdatedLobby(i);
+        }
+        sendUpdatedPlayers();
+    }
+
+    public static void sendUpdatedLobby(int userId) {
+        send(getConnectionByUserId(userId),"updateLobby",new LobbyWrapper(getUserById(userId).getCurrentLobby()));
+    }
+
+    public static User getUserById(int id){
+        return instance.onlineUsersById.get(id);
+    }
+    public static void sendUpdatedPlayers() {
+        List<String> playersAndCurrentLobbies = new ArrayList<>();
+        for (User u : instance.onlineUsersByConnectionId.values()) {
+            playersAndCurrentLobbies.add(u.getUsername());
+            playersAndCurrentLobbies.add(u.getCurrentLobby().getNickName());
+        }
+        for (Connection c :instance.server.getConnections()){
+            c.sendTCP(new SimpleList(playersAndCurrentLobbies, "updateOnlinePlayers"));
+        }
+    }
+
+    public static void removeUser(final int connId) {
+        instance.onlineUsersByConnectionId.remove(connId);
+        instance.onlineUsersById.remove(instance.onlineUserIdsByConnectionId.get(connId));
+        instance.onlineUserIdsByConnectionId.remove(connId);
+        sendUpdatedPlayers();
+    }
     public MainServer() throws IOException {
         server = new Server();
         instance = this;
@@ -42,6 +114,7 @@ public class MainServer {
 
             public void disconnected(Connection connection) {
                 //TODO start timer
+               removeUser(connection.getID());
             }
         });
 
@@ -61,19 +134,30 @@ public class MainServer {
                 if (user != null) send(connection, "userSecurityQuestionIndex", user.getQuestion().getKey());
                 else send(connection, "userSecurityQuestionIndex", -1);
             } else if (simpleObject.requestType.equals("defaultLogin")) {
-                send(connection, "loginNow", RegisterLoginController.checkToken((String)simpleObject.value));
+                send(connection, "loginNow", RegisterLoginController.checkToken((String)simpleObject.value,connection));
+            } else if (simpleObject.requestType.equals("logout")) {
+                removeUser(connection.getID());
+            } else if (simpleObject.requestType.equals("leaveLobby")) {
+                LobbyController.leaveLobby(connection);
+            } else if (simpleObject.requestType.equals("joinLobby")) {
+                LobbyController.joinLobby(connection,(String)simpleObject.value);
+            } else if (simpleObject.requestType.equals("getAllLobbies")) {
+                sendNormal(connection,"allLobbiesInfo",LobbyController.getAllLobbiesInfo());
             }
-        } else if (object instanceof RegisterUser) send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object));
-        else if (object instanceof SimpleSerialized) {
-            SimpleSerialized simpleObject = (SimpleSerialized) object;
+        } else if (object instanceof SimpleList) {
+            SimpleList simpleObject = (SimpleList) object;
             List objs = (List) simpleObject.deserialize();
             if (simpleObject.requestType.equals("forgetPassword")){
                 send(connection, "securityQuestionCheck", RegisterLoginController.checkSecurityQuestion((String) objs.get(0), (String) objs.get(1)));
             }  else if (simpleObject.requestType.equals("changePassword")) {
                 RegisterLoginController.changePassword((String) objs.get(0), (String) objs.get(1));
             } else if (simpleObject.requestType.equals("login")) {
-                send(connection, "loginStatus", RegisterLoginController.login((String)objs.get(0),(String)objs.get(1)));
+                send(connection, "loginStatus", RegisterLoginController.login((String)objs.get(0),(String)objs.get(1),connection));
+            } else if (simpleObject.requestType.equals("createLobby")) {
+                LobbyController.createLobby(connection,(List<String>) objs);
             }
+        } else if (object instanceof RegisterUser) {
+            send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));
         }
     }
 
@@ -82,9 +166,12 @@ public class MainServer {
         kryo.register(SimpleObject.class);
         kryo.register(RegisterUser.class);
         kryo.register(LoginStatus.class);
-        kryo.register(SimpleSerialized.class);
+        kryo.register(SimpleList.class);
         kryo.register(byte[].class);
         kryo.register(Result.class);
+        kryo.register(LobbyWrapper.class);
+        kryo.register(List.class);
+        kryo.register(ArrayList.class);
     }
 
     public static void main(String[] args) throws IOException {
@@ -94,6 +181,11 @@ public class MainServer {
     public static void send(Connection connection, Command command) {connection.sendTCP(command);}
 
     public static void send(Connection connection, String requestType, Object object) {
+        if (object instanceof List) {
+            connection.sendTCP(new SimpleList(object, requestType));
+        } else connection.sendTCP(new SimpleObject(requestType, object));
+    }
+    public static void sendNormal(Connection connection, String requestType, Object object) {
         connection.sendTCP(new SimpleObject(requestType, object));
     }
 

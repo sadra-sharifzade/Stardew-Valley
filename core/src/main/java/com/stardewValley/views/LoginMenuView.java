@@ -129,7 +129,7 @@ public class LoginMenuView implements Screen {
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
-        table.add(new Label("Login Menu", skin,"title")).colspan(2).center().row();
+        table.add(new Label("Login Menu", skin)).colspan(2).center().row();
         table.add(new Label("Username", skin)).left().pad(10);
         table.add(usernameField).expandX().fillX().pad(10).row();
 
