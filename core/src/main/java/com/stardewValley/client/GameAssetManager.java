@@ -1,11 +1,42 @@
 package com.stardewValley.client;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public class GameAssetManager {
     private static GameAssetManager instance = new GameAssetManager();
     private Skin skin = new Skin(Gdx.files.internal("assets/skin/pixthulhu-ui.json"));
     public static GameAssetManager getInstance() {return instance;}
     public Skin getSkin() {return skin;}
+    public HashMap<String,Texture> textures = new HashMap<>();
+    private Texture playerTexture = new Texture(Gdx.files.internal("assets/textures/player_1.png"));
+    GameAssetManager(){
+        textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
+    }
+    public List<Image> getMapImages() {
+        List<Image> images = new ArrayList<Image>();
+        images.add(new Image(new Texture(Gdx.files.internal("assets/maps/1.png"))));
+        images.add(new Image(new Texture(Gdx.files.internal("assets/maps/2.png"))));
+        images.add(new Image(new Texture(Gdx.files.internal("assets/maps/3.png"))));
+        images.add(new Image(new Texture(Gdx.files.internal("assets/maps/4.png"))));
+        return images;
+    }
+    public void addTexture(String fileName){
+        textures.put(fileName,new Texture(Gdx.files.internal("assets/textures/"+fileName+".png")));
+    }
+
+    public Texture getTexture(String representation) {
+        return textures.get(representation);
+    }
+
+    public Texture getPlayerTexture() {
+        return playerTexture;
+    }
 }

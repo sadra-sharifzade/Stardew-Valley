@@ -21,6 +21,7 @@ public class Tree extends GameObject implements Plantable {
     boolean isFertilized = false;
     String fertilizerName;
     private int remainingRegrowthTime;
+    String texturePath;
 
 
     public Tree(String representation, String name, Season season,
@@ -36,6 +37,7 @@ public class Tree extends GameObject implements Plantable {
         stages.add(7);
         stages.add(7);
         this.source = source;
+        texturePath = representation;
     }
 
     public int getRemainingRegrowthTime() {return remainingRegrowthTime;}
@@ -46,7 +48,7 @@ public class Tree extends GameObject implements Plantable {
 
     @Override
     public GameObject clone() {
-        Tree cloned = new Tree(this.representation, this.name, this.season, this.fruit, this.regrowthTime, this.source);
+        Tree cloned = new Tree(this.texturePath, this.name, this.season, this.fruit, this.regrowthTime, this.source);
         cloned.isWatered = this.isWatered;
         cloned.isFertilized = this.isFertilized;
         cloned.fertilizerName = this.fertilizerName;

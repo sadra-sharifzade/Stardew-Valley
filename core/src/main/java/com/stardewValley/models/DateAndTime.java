@@ -1,6 +1,6 @@
 package com.stardewValley.models;
 
-import com.stardewValley.controllers.GameMenuController;
+import com.stardewValley.client.controllers.GameMenuController;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Quarry;
@@ -109,7 +109,7 @@ public class DateAndTime {
         return dayOfWeek;
     }
 
-    private enum DayOfWeek {
+    public enum DayOfWeek {
         MONDAY,
         TUESDAY,
         WEDNESDAY,

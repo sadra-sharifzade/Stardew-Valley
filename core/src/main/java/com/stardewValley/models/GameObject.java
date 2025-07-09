@@ -1,5 +1,9 @@
 package com.stardewValley.models;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.models.buildings.Farm;
 
 public class GameObject implements Cloneable {
@@ -10,14 +14,15 @@ public class GameObject implements Cloneable {
     protected int sellPrice;
     protected int amount;
     protected int energy;
-    protected String representation = "";
+    protected transient Sprite sprite;
     protected String name;
-
+    protected String texturePath;
+    public GameObject() {}
     public GameObject(int shopPrice, int sellPrice, int energy, String representation, String name) {
         this.shopPrice = shopPrice;
         this.sellPrice = sellPrice;
         this.energy = energy;
-        this.representation = representation;
+        texturePath = representation;
         this.name = name;
     }
 
@@ -60,12 +65,9 @@ public class GameObject implements Cloneable {
     }
 
     public String getRepresentation() {
-        return representation;
+        return "";
     }
 
-    public void setRepresentation(String representation) {
-        this.representation = representation;
-    }
 
     public int getAmount() {
         return amount;
@@ -97,4 +99,22 @@ public class GameObject implements Cloneable {
 
     public void setY(int y) {this.y = y;}
 
+    public Sprite getSprite() {
+        if (sprite == null) {
+            if(!texturePath.equals("")){
+                Texture tex =GameAssetManager.getInstance().getTexture(texturePath);
+                if (tex!=null)sprite = new Sprite(tex);
+                else {
+                    try {
+                        GameAssetManager.getInstance().addTexture(texturePath);
+                        sprite = new Sprite(GameAssetManager.getInstance().getTexture(texturePath));
+                    } catch (Exception e) {
+                        sprite = new Sprite(GameAssetManager.getInstance().getTexture("general"));
+                    }
+                }
+                sprite.setSize(32,32);
+            }
+        }
+        return sprite;
+    }
 }

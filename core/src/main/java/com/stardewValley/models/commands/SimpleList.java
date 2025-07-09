@@ -7,7 +7,7 @@ public class SimpleList {
     public byte[] data;
     public String requestType;
     private static Fury fury = Fury.builder().withLanguage(Language.JAVA)
-        .requireClassRegistration(false)
+        .requireClassRegistration(false).withRefTracking(true)
         .build();
     public SimpleList() {}
     public SimpleList(Object obj, String requestType) {

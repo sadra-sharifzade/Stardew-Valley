@@ -1,4 +1,4 @@
-package com.stardewValley.views;
+package com.stardewValley.client.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -11,7 +11,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
-import com.stardewValley.controllers.RegisterLoginMenuController;
+import com.stardewValley.client.controllers.RegisterLoginMenuController;
 import com.stardewValley.models.Result;
 
 

@@ -1,4 +1,4 @@
-package com.stardewValley.controllers;
+package com.stardewValley.client.controllers;
 
 import com.stardewValley.models.Result;
 

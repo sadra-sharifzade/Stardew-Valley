@@ -1,17 +1,34 @@
 package com.stardewValley.models;
 
-public enum Ground {
-    SOIL("\u001B[42m", "SO"),
-    PLOWED_SOIL("\u001B[43m", "PS"),
-    MOSAIC("\u001B[47m", "MO"),
-    ROCK("\u001B[40m", "RO"),
-    WATER("\u001B[44m", "WA");
-    private final String representation;
-    private final String color;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 
-    Ground(String color, String representation) {
-        this.color = color;
-        this.representation = representation;
+public enum Ground {
+    SOIL("soil.png"),
+    PLOWED_SOIL("plowed_soil.png"),
+    MOSAIC("mosaic.png"),
+    ROCK("rock.png"),
+    WATER("water.png"),
+    ;
+    private String representation;
+    private String color;
+    private transient Sprite sprite;
+
+    Ground() {}
+
+    Ground(String path) {
+        this.representation = path;
+    }
+
+    public void loadSprite() {
+        sprite = new Sprite(new Texture(Gdx.files.internal("assets/textures/ground/" + representation)));
+        sprite.setSize(32, 32);
+    }
+
+    public Sprite getSprite() {
+        if (sprite == null) loadSprite();
+        return sprite;
     }
 
     public String getRepresentation() {return representation;}

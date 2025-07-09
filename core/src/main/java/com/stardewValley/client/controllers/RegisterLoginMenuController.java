@@ -1,4 +1,4 @@
-package com.stardewValley.controllers;
+package com.stardewValley.client.controllers;
 
 import com.stardewValley.client.GameClient;
 import com.stardewValley.models.User;
@@ -9,6 +9,8 @@ import com.stardewValley.models.commands.serverCommands.LoginStatus;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Map;
@@ -131,6 +133,7 @@ public class RegisterLoginMenuController {
         GameClient.setCurrentUser(new User(reg.id,reg.username,reg.passwordHash,reg.passwordSalt,reg.nickname,reg.email,reg.isMale,reg.securityQuestionIndex,reg.securityQuestionAnswer));
         if (stayLoggedIn) {
             try {
+                Files.createDirectories(Paths.get("userdata"));
                 var t = new FileWriter("userdata/start.txt");
                 t.write(x.tokenCookie);
                 t.flush();

@@ -1,5 +1,7 @@
 package com.stardewValley.models;
 
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.livingThing.Animal;
@@ -21,14 +23,14 @@ public class Player {
     private final HashMap<Player, ArrayList<Trade>> tradesHistory = new HashMap<>();
     private final HashMap<Player, ArrayList<Trade>> activeTrades = new HashMap<>();
     private final HashMap<GameObject, Integer> refrigerator = new HashMap<>();
-    private final Map<Player, String> pendingMarriageRequests = new HashMap<>();
-    private final Set<Player> sentFlowers = new HashSet<>();
+    private final HashMap<Player, String> pendingMarriageRequests = new HashMap<>();
+    private final HashSet<Player> sentFlowers = new HashSet<>();
     private final HashMap<NPC, Integer> npcFriendships = new HashMap<>();
     private final HashMap<NPC, Integer> npcFriendshipCoefficient = new HashMap<>();
     private final HashMap<NPC, Boolean> npcGiveGift = new HashMap<>();
     private final ArrayList<String> activeQuests = new ArrayList<>();
-    private final Set<Recipe> gainedCraftingRecipes;
-    private final Set<Recipe> gainedCookingRecipes;
+    private final HashSet<Recipe> gainedCraftingRecipes;
+    private final HashSet<Recipe> gainedCookingRecipes;
     private GameObject currentItem;
     private int energy = 200;
     private int turnEnergy = 0;
@@ -55,17 +57,19 @@ public class Player {
     private long halfEnergyUntil = 0;
     private boolean isPassedOut;
     private boolean upgradedToolToday = false;
+    private transient Sprite sprite;
 
-    public Player(String username,String nickname,boolean isMale) {
-        this.username = username;
-        this.nickname = nickname;
-        this.isMale = isMale;
+    public Player(User user) {
+        this.username = user.getUsername();
+        this.nickname = user.getNickName();
+        this.isMale = user.isMale();
         for (NPC npc : NPC.values()) {
             npcFriendships.put(npc, 0);
             npcFriendshipCoefficient.put(npc, 1);
             activeQuests.add(npc.getName().toLowerCase() + " first quest");
             npcGiveGift.put(npc, false);
         }
+
         inventory.addToInventory("hoe", 1);
         inventory.addToInventory("pickaxe", 1);
         inventory.addToInventory("axe", 1);
@@ -79,6 +83,16 @@ public class Player {
         gainedCookingRecipes.add(Recipe.FRIED_EGG);
         gainedCookingRecipes.add(Recipe.BAKED_FISH);
         gainedCookingRecipes.add(Recipe.SALAD);
+    }
+
+    public Sprite getSprite() {
+        if (sprite == null) {
+            sprite = new Sprite(GameAssetManager.getInstance().getPlayerTexture());
+            sprite.setY(y);
+            sprite.setX(x);
+            sprite.setSize(32, 32);
+        }
+        return sprite;
     }
 
     public String getNickname() {return nickname;}
@@ -170,7 +184,7 @@ public class Player {
         int[] dx = {-1, 0, 1, -1, 0, 1, -1, 0, 1};
         int[] dy = {-1, -1, -1, 0, 0, 0, 1, 1, 1};
         GameMap gameMap = App.getCurrentGame().getGameMap();
-        return gameMap.getTile(x + dx[direction - 1], y + dy[direction - 1]);
+        return gameMap.getTile((int) x + dx[direction - 1], (int) y + dy[direction - 1]);
     }
 
     public GameObject getCurrentItem() {
@@ -206,7 +220,6 @@ public class Player {
     public HashMap<NPC, Integer> getNpcFriendships() {return npcFriendships;}
 
     public ArrayList<String> getActiveQuests() {return activeQuests;}
-
 
 
     public int getEnergy() {return energy;}
@@ -245,8 +258,8 @@ public class Player {
 
 
     public Building getCurrentBuilding() {
-        if (App.getCurrentGame().getGameMap().getTile(x, y).getArea() instanceof Building) {
-            return (Building) App.getCurrentGame().getGameMap().getTile(x, y).getArea();
+        if (App.getCurrentGame().getGameMap().getTile((int) x, (int) y).getArea() instanceof Building) {
+            return (Building) App.getCurrentGame().getGameMap().getTile((int) x, (int) y).getArea();
         }
         return null;
     }
@@ -360,11 +373,17 @@ public class Player {
 
     public int getY() {return y;}
 
-    public void setY(int y) {this.y = y;}
+    public void setY(int y) {
+        this.y = y;
+        if (sprite != null) sprite.setY(y);
+    }
 
     public int getX() {return x;}
 
-    public void setX(int x) {this.x = x;}
+    public void setX(int x) {
+        this.x = x;
+        if(sprite!=null)sprite.setX(x);
+    }
 
     public boolean isAgreedToDelete() {return isAgreedToDelete;}
 

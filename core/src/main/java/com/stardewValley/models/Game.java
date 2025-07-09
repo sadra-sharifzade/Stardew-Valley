@@ -4,25 +4,43 @@ import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.livingThing.NPC;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Game {
     private static int idCounter = 1;
-    private final int id;
+    private int id;
     private final ArrayList<Updatable> updateByTimeObjects = new ArrayList<>();
     private final ArrayList<Updatable> updateByDayObjects = new ArrayList<>();
     private Player owner = null;
     private ArrayList<Player> players = new ArrayList<>();
+    private HashMap<Integer,Player> playersByConnectionId = new HashMap<>();
     private GameMap gameMap = new GameMap();
     private int turn;//0 up to number of players
     private DateAndTime dateAndTime = new DateAndTime();
     private Weather currentWeather = Weather.SUNNY;
     private Weather nextDayWeather = Weather.SUNNY;
     private boolean gameDeletion;
-    public Game(ArrayList<Player> players) {
-        this.players = players;
+    private transient Set<Integer> remainingConnectionsToChooseMap = new HashSet<>();
+    public Game() {}
+    public Game(HashMap<Integer,Player> playersByConnectionId) {
+        for (Player player : playersByConnectionId.values()){
+            players.add(player);
+        };
+        this.playersByConnectionId = playersByConnectionId;
+        for (Integer id : playersByConnectionId.keySet()){
+            remainingConnectionsToChooseMap.add(id.intValue());
+        }
         id = idCounter++;
     }
+    public Set<Integer> getRemainingConnectionsToChooseMap() {
+        return remainingConnectionsToChooseMap;
+    }
+    public Player getPlayerByConnectionId(int connectionId) {return playersByConnectionId.get(connectionId);}
+
+    public HashMap<Integer, Player> getPlayersByConnectionId() {return playersByConnectionId;}
 
     public Weather getNextDayWeather() {return nextDayWeather;}
 

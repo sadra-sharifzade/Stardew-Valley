@@ -1,4 +1,4 @@
-package com.stardewValley.views;
+package com.stardewValley.client.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -74,7 +74,9 @@ public class LobbyView implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (!canStartGame) return;
-                //TODO go to choose map
+                GameClient.send("startGame","");
+                GameClient.getInstance().setScreen(new ChooseMapView());
+                LobbyView.this.dispose();
             }
         });
         leaveLobbyButton.addListener(new ClickListener() {

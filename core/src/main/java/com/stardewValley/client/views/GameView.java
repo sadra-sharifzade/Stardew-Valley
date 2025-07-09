@@ -1,0 +1,126 @@
+package com.stardewValley.client.views;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.stardewValley.client.GameAssetManager;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.models.Game;
+import com.stardewValley.models.GameMap;
+import com.stardewValley.models.Player;
+
+public class GameView implements Screen, InputProcessor {
+    public static SpriteBatch batch;
+    private Stage stage;
+    private Skin skin =  GameAssetManager.getInstance().getSkin();;
+    private Game game;
+    private Player player;
+    private GameMap gameMap;
+    private OrthographicCamera camera;
+    private ScreenViewport viewport;
+    public ClientGameController controller;
+    static final int TILE_SIZE = 32;
+
+    public GameView(Game game) {
+        this.game = game;
+        batch = new SpriteBatch();
+        gameMap = game.getGameMap();
+        player = game.getPlayerByConnectionId(GameClient.getInstance().getClient().getID());
+        controller = new ClientGameController(game, player);
+        GameClient.setController(controller);
+    }
+    @Override
+    public void show() {
+        stage = new Stage(viewport=new ScreenViewport(camera = new OrthographicCamera()));
+        Gdx.input.setInputProcessor(this);
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        //camera.zoom = 0.5f;
+
+    }
+
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        viewport.apply();
+        camera.position.x = player.getX();
+        camera.position.y = player.getY();
+        camera.update();
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        controller.update(delta);
+        batch.end();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void pause() {}
+
+    @Override
+    public void resume() {}
+
+    @Override
+    public void hide() {}
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+    }
+
+    @Override
+    public boolean keyDown(int keycode) {
+        controller.handleKeyPress(keycode);
+        return true;
+    }
+
+    @Override
+    public boolean keyUp(int keycode) {
+        return false;
+    }
+
+    @Override
+    public boolean keyTyped(char character) {
+        return false;
+    }
+
+    @Override
+    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+    @Override
+    public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+    @Override
+    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+    @Override
+    public boolean touchDragged(int screenX, int screenY, int pointer) {
+        return false;
+    }
+
+    @Override
+    public boolean mouseMoved(int screenX, int screenY) {
+        return false;
+    }
+
+    @Override
+    public boolean scrolled(float amountX, float amountY) {
+        return false;
+    }
+}

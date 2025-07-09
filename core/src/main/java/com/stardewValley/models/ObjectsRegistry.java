@@ -1,12 +1,14 @@
 package com.stardewValley.models;
 
 import com.opencsv.CSVReader;
+import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.models.buildings.ShippingBin;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.livingThing.Fish;
 import com.stardewValley.models.naturalResources.*;
 import com.stardewValley.models.tools.*;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.InputStreamReader;
@@ -37,37 +39,36 @@ public class ObjectsRegistry {
 
     public static void loadObjects() {
         try (CSVReader reader = new CSVReader(
-                new InputStreamReader(new FileInputStream("src/main/java/models/allObjects.csv"),
+                new InputStreamReader(new FileInputStream("core\\src\\main\\java\\com\\stardewValley\\models\\allObjects.csv"),
                                       StandardCharsets.UTF_8))) {
             String[] nextLine;
             reader.readNext();
-
             while ((nextLine = reader.readNext()) != null) {
                 String name = nextLine[0].toLowerCase();
                 String type = nextLine[1].toLowerCase();
                 int shopPrice = Integer.parseInt(nextLine[2]);
                 int sellPrice = Integer.parseInt(nextLine[3]);
                 int energy = Integer.parseInt(nextLine[4]);
-                String representation = nextLine[5];
-
+                String texturePath = nextLine[5];
+                if (texturePath.equals("")) texturePath = "general";
                 GameObject obj = switch (type) {
-                    case "fishes" -> new Fish(shopPrice, sellPrice, energy, representation, name,
+                    case "fishes" -> new Fish(shopPrice, sellPrice, energy, texturePath, name,
                                               Season.valueOf(nextLine[6].toUpperCase()));
-                    case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, representation, name,
+                    case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, texturePath, name,
                                                               Season.valueOf(nextLine[6].toUpperCase()));
                     case "foraging minerals" -> new ForagingMinerals(shopPrice, sellPrice, energy,
-                                                                     "\u001B[34m" + representation + "\u001B[30m",
+                                                                     "\u001B[34m" + texturePath + "\u001B[30m",
                                                                      name);
-                    case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, representation, name,
+                    case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, texturePath, name,
                                                              Season.valueOf(nextLine[6].trim().toUpperCase()));
                     case "foraging tree" ->
-                            new ForagingTrees(shopPrice, sellPrice, energy, representation, name, nextLine[7]);
-                    case "tree seed" -> new TreeSeed(shopPrice, sellPrice, energy, representation, name,
+                            new ForagingTrees(shopPrice, sellPrice, energy, texturePath, name, nextLine[7]);
+                    case "tree seed" -> new TreeSeed(shopPrice, sellPrice, energy, texturePath, name,
                                                      name.replace("sapling", "tree"));
-                    case "simple" -> new GameObject(shopPrice, sellPrice, energy, representation, name);
-                    case "placeable" -> new Placeable(shopPrice, sellPrice, energy, representation, name);
+                    case "simple" -> new GameObject(shopPrice, sellPrice, energy, texturePath, name);
+                    case "placeable" -> new Placeable(shopPrice, sellPrice, energy, texturePath, name);
                     case "tree" ->
-                            new Tree(representation, name, Season.valueOf(nextLine[6].toUpperCase()), nextLine[7],
+                            new Tree(texturePath, name, Season.valueOf(nextLine[6].toUpperCase()), nextLine[7],
                                      Integer.parseInt(nextLine[8]), nextLine[9]);
                     default -> null;
                 };
@@ -77,7 +78,7 @@ public class ObjectsRegistry {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        try (CSVReader reader = new CSVReader(new FileReader("src/main/java/models/allCrops.csv"))) {
+        try (CSVReader reader = new CSVReader(new FileReader("core\\src\\main\\java\\com\\stardewValley\\models\\allCrops.csv"))) {
             String[] nextLine;
             reader.readNext();
             while ((nextLine = reader.readNext()) != null) {
@@ -103,7 +104,7 @@ public class ObjectsRegistry {
                 }
 
 
-                GameObject obj = new Crop(0, sellPrice, energy, "CR", name,
+                GameObject obj = new Crop(0, sellPrice, energy, "general", name,
                                           new CropData(source, numbers, totalHarvestTime, isOneTime, regrowthTime,
                                                        seasons, canBecomeGiant));
 
@@ -138,7 +139,7 @@ public class ObjectsRegistry {
         registry.put("watering can", new WateringCan());
 
         //empty
-        registry.put("empty", new GameObject(0, 0, 0, "  ", "empty"));
+        registry.put("empty", new GameObject(0, 0, 0, "", "empty"));
         //shipping bin
         registry.put("shipping bin", new ShippingBin());
 

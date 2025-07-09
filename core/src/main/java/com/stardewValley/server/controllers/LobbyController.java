@@ -62,7 +62,11 @@ public class LobbyController {
     public static List<LobbyWrapper> getAllLobbiesInfo() {
         List<LobbyWrapper> lobbies = new ArrayList<LobbyWrapper>();
         for (Lobby l: MainServer.getActiveLobbiesById().values()){
-            lobbies.add(new LobbyWrapper(l));
+            try {
+                lobbies.add(new LobbyWrapper(l));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
         return lobbies;
     }

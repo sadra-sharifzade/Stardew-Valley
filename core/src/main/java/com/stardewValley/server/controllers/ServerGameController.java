@@ -1,0 +1,197 @@
+package com.stardewValley.server.controllers;
+
+import com.esotericsoftware.kryonet.Connection;
+import com.stardewValley.models.*;
+import com.stardewValley.models.buildings.*;
+import com.stardewValley.models.commands.SimpleList;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.livingThing.NPC;
+import com.stardewValley.models.naturalResources.Crop;
+import com.stardewValley.models.naturalResources.Tree;
+import com.stardewValley.server.MainServer;
+
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+
+public class ServerGameController {
+    public static void startGame(int connectionId) {
+        HashMap<Integer, Player> playersByConnectionId = new HashMap<>();
+        Lobby lobby = MainServer.getUserById(MainServer.getUserIdByConnectionId(connectionId)).getCurrentLobby();
+        playersByConnectionId.put(connectionId, new Player(MainServer.getUserById(lobby.getAdminId())));
+        ArrayList<Integer> cons = new ArrayList<>();
+        for (int i : lobby.getPlayerIds()) {
+            cons.add(MainServer.getConnectionByUserId(i).getID());
+            playersByConnectionId.put(MainServer.getConnectionByUserId(i).getID(), new Player(MainServer.getUserById(i)));
+            MainServer.send(MainServer.getConnectionByUserId(i),"chooseMap","");
+        }
+        MainServer.addPlayerConnection(connectionId, new Game(playersByConnectionId));
+        Game game = MainServer.getGameByConnectionId(connectionId);
+        MainServer.addGameById(game.getId(), game);
+        for (Integer i : cons) {
+            MainServer.addPlayerConnection(i,game);
+        }
+        for (Player player : game.getPlayers()) {
+            player.setCurrentGameId(game.getId());
+            for (Player player1 : game.getPlayers()) {
+                player1.getFriendshipWithOtherUsers().put(player, 0);
+                player1.getTalkHistory().put(player, "");
+                player1.getReceivedGifts().put(player, new ArrayList<>());
+                player1.getGaveGifts().put(player, new ArrayList<>());
+                player1.getTradesHistory().put(player, new ArrayList<>());
+                player1.getActiveTrades().put(player, new ArrayList<>());
+            }
+        }
+        game.setOwner(App.getCurrentUser());
+        for (NPC npc : NPC.values()) {
+            game.addToUpdateByDayObjects(npc);
+        }
+    }
+
+    public static void selectFarm(int connId, int mapIndex) {
+        Game game = MainServer.getGameByConnectionId(connId);
+        game.getRemainingConnectionsToChooseMap().remove(connId);
+        Player player = game.getPlayerByConnectionId(connId);
+        ArrayList<Player> playerList = game.getPlayers();
+        int i = playerList.indexOf(player);
+        player.setFarm(switch (mapIndex + 1) {
+            case 1 -> Farm.getInstance1();
+            case 2 -> Farm.getInstance2();
+            case 3 -> Farm.getInstance3();
+            case 4 -> Farm.getInstance4();
+            default -> null;
+        });
+        player.getFarm().setPosition((i % 2) * 70, (i / 2) * 75);
+        game.getGameMap().addFarm(player.getFarm());
+        int xx = (i % 2) * 70;
+        int yy = (i / 2) * 75;
+        for (int f = 0; f < 30; f++) {
+            game.getGameMap().setGameObject(xx + f, yy, "fence");
+            game.getGameMap().setGameObject(xx + f, yy + 24, "fence");
+        }
+        for (int f = 0; f < 25; f++) {
+            game.getGameMap().setGameObject(xx, yy + f, "fence");
+            game.getGameMap().setGameObject(xx + 29, yy + f, "fence");
+        }
+        if(game.getRemainingConnectionsToChooseMap().isEmpty()) generateMap(game);
+    }
+    public static void generateMap(Game game) {
+        var map = game.getGameMap();
+        map.addBuilding(FishShop.getInstance());
+        map.addBuilding(JojoMart.getInstance());
+        map.addBuilding(PierreGeneralStore.getInstance());
+        map.addBuilding(StarDropSaloon.getInstance());
+        map.addBuilding(MarnieRanch.getInstance());
+        map.addBuilding(CarpenterShop.getInstance());
+        map.addBuilding(Blacksmith.getInstance());
+        map.addBuilding(new NPCHome(35, 0, 8, 8));
+        map.addBuilding(new NPCHome(0, 35, 10, 23));
+        map.addBuilding(new NPCHome(43, 44, 11, 10));
+        map.addBuilding(new NPCHome(89, 41, 11, 11));
+        map.addBuilding(new NPCHome(43, 90, 14, 10));
+        map.addArea(new Lake(46, 0, 7, 23));
+        map.addArea(new Quarry(30, 96, 13, 4));
+        map.addArea(new Quarry(57, 96, 13, 4));
+
+        map.getAreas().forEach(area -> fillArea(map, area));
+        map.getBuildings().forEach(building -> fillArea(map, building));
+        for (Farm farm : map.getFarms()) {
+            fillArea(map, farm.getHome());
+            fillArea(map, farm.getGreenhouse());
+            farm.getLakes().forEach(lake -> fillArea(map, lake));
+            farm.getQuarries().forEach(quarry -> fillArea(map, quarry));
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (Player player : game.getPlayers()) {
+            while (true) {
+                int rnd = random.nextInt(1, 29);
+                int rnd1 = random.nextInt(1, 24);
+                int userX = player.getFarm().getX() + rnd;
+                int userY = player.getFarm().getY() + rnd1;
+                if (map.getGround(userX, userY).equals(Ground.SOIL)) {
+                    player.setX(userX);
+                    player.setY(userY);
+                    break;
+                }
+            }
+        }
+        for (int i = 0; i < 70; i++) {
+            int random1 = random.nextInt(0, 100);
+            int random2 = random.nextInt(0, 100);
+            if (map.getGameObject(random1, random2).equals("empty") &&
+                Objects.equals(map.getGround(random1, random2).getRepresentation(), "SO")) {
+                map.setGameObject(random1, random2, "grass");
+            }
+            random1 = random.nextInt(0, 100);
+            random2 = random.nextInt(0, 100);
+            if (map.getGameObject(random1, random2).equals("empty") &&
+                Objects.equals(map.getGround(random1, random2).getRepresentation(), "SO")) {
+                map.setGameObject(random1, random2, "fiber");
+            }
+            random1 = random.nextInt(0, 100);
+            random2 = random.nextInt(0, 100);
+            if (map.getGameObject(random1, random2).equals("empty") &&
+                Objects.equals(map.getGround(random1, random2).getRepresentation(), "SO")) {
+                map.setGameObject(random1, random2, "stone");
+            }
+        }
+        for (Farm farm : map.getFarms()) {
+            int x = farm.getX();
+            int y = farm.getY();
+            for (int k = 0; k < 40; k++) {
+                int random1 = random.nextInt(0, 30);
+                int random2 = random.nextInt(0, 25);
+                if (map.getGameObject(x + random1, y + random2).equals("empty") &&
+                    Objects.equals(map.getGround(x + random1, y + random2).getRepresentation(), "SO")) {
+                    Crop object = ObjectsRegistry.getRandomCrop(Season.SPRING);
+                    game.addToUpdateByDayObjects(object);
+                    map.setGameObject(x + random1, y + random2, object);
+                }
+                random1 = random.nextInt(0, 30);
+                random2 = random.nextInt(0, 25);
+                if (map.getGameObject(x + random1, y + random2).equals("empty") &&
+                    Objects.equals(map.getGround(x + random1, y + random2).getRepresentation(), "SO")) {
+                    map.setGameObject(x + random1, y + random2, ObjectsRegistry.getRandomForagingCrop(Season.SPRING));
+                }
+                random1 = random.nextInt(0, 30);
+                random2 = random.nextInt(0, 25);
+                if (map.getGameObject(x + random1, y + random2).equals("empty") &&
+                    Objects.equals(map.getGround(x + random1, y + random2).getRepresentation(), "SO")) {
+                    Tree tree = ObjectsRegistry.getRandomTree(Season.SPRING);
+                    game.addToUpdateByDayObjects(tree);
+                    map.setGameObject(x + random1, y + random2, tree);
+                }
+            }
+            for (Quarry quarry : farm.getQuarries()) {
+                for (int k = 0; k < quarry.getHeight() * quarry.getWidth() / 5; k++) {
+                    int random1 = random.nextInt(0, quarry.getWidth());
+                    int random2 = random.nextInt(0, quarry.getHeight());
+                    if (map.getGameObject(quarry.getX() + random1, quarry.getY() + random2).equals("empty")) {
+                        map.setGameObject(quarry.getX() + random1, quarry.getY() + random2,
+                                          ObjectsRegistry.getRandomForagingMineral());
+                    }
+                }
+            }
+        }
+        for (int connId:game.getPlayersByConnectionId().keySet()) {
+            MainServer.send(MainServer.getConnectionById(connId),"gameGenerated",new SimpleList(game,"hello"));
+        }
+    }
+    public static void fillArea(GameMap map, Area area) {
+        for (int i = 0; i < area.getWidth(); i++) {
+            for (int j = 0; j < area.getHeight(); j++) {
+                map.setBuilding(i + area.getX(), j + area.getY(), area);
+                map.setGround(i + area.getX(), j + area.getY(), area.getDefaultGround());
+            }
+        }
+    }
+
+    public static void playerMoved(Connection connection, List<Integer> objs) {
+        Game game = MainServer.getGameByConnectionId(connection.getID());
+        Player player = game.getPlayerByConnectionId(connection.getID());
+        player.setX(objs.get(0));
+        player.setY(objs.get(1));
+        for (int e:game.getPlayersByConnectionId().keySet()) {
+            MainServer.send(e,"playerMoved",List.of(connection.getID(),player.getX(),player.getY()));
+        }
+    }
+}

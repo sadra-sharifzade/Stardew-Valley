@@ -2,29 +2,35 @@ package com.stardewValley.client;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.FrameworkMessage;
 import com.esotericsoftware.kryonet.Listener;
-import com.stardewValley.models.Result;
-import com.stardewValley.models.User;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.views.*;
+import com.stardewValley.models.*;
+import com.stardewValley.models.buildings.Area;
+import com.stardewValley.models.buildings.Building;
+import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.commands.Command;
-import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.SimpleList;
+import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
-import com.stardewValley.views.LobbyView;
-import com.stardewValley.views.MainMenuView;
-import com.stardewValley.views.RegisterMenuView;
+import com.stardewValley.models.enums.InventoryType;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
+import com.stardewValley.models.livingThing.Animal;
+import com.stardewValley.models.livingThing.NPC;
+import com.stardewValley.models.tools.Inventory;
+import com.stardewValley.models.tools.TrashCan;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -35,10 +41,17 @@ public class GameClient extends Game {
     private static GameClient instance;
     private static User currentUser;
     private static Music currentMusic;
+    private static ClientGameController controller;
     BlockingQueue<Object> responseQueue = new ArrayBlockingQueue<>(10);
 
 
     public Client getClient() {return client;}
+
+    public static ClientGameController getController() {return controller;}
+
+    public static void setController(ClientGameController controller) {
+        GameClient.controller = controller;
+    }
 
     public static SpriteBatch getBatch() {return batch;}
 
@@ -141,9 +154,9 @@ public class GameClient extends Game {
     public void create() {
         batch = new SpriteBatch();
         instance = this;
-        client = new Client();
+        client = new Client(20 * 1024 * 1024, 20 * 1024 * 1024);
         registerClasses(client.getKryo());
-
+        ObjectsRegistry.loadObjects();
         client.addListener(new Listener() {
             public void received(Connection connection, Object object) {
                 handleCommand(connection, object);
@@ -166,7 +179,7 @@ public class GameClient extends Game {
         //TODO if(object instanceof command)...
         if (object instanceof SimpleList) {
             String requestType = ((SimpleList) object).requestType;
-            List objects = (List)((SimpleList)object).deserialize();
+            List objects = (List) ((SimpleList) object).deserialize();
             if (requestType.equals("updateOnlinePlayers")) {
                 Gdx.app.postRunnable(new Runnable() {
                     public void run() {
@@ -174,9 +187,13 @@ public class GameClient extends Game {
                         while (!(instance.getScreen() instanceof MainMenuView) && tries < 10000000) {
                             tries++;
                         }
-                        if ((instance.getScreen() instanceof MainMenuView)) ((MainMenuView) instance.getScreen()).updateOnlinePlayers((List<String>) objects);
+                        if ((instance.getScreen() instanceof MainMenuView))
+                            ((MainMenuView) instance.getScreen()).updateOnlinePlayers((List<String>) objects);
                     }
                 });
+                return;
+            } else if (requestType.equals("playerMoved")) {
+                controller.playerMoved((List<Integer>)objects);
                 return;
             }
         } else if (object instanceof SimpleObject) {
@@ -188,10 +205,33 @@ public class GameClient extends Game {
                         while (!(instance.getScreen() instanceof LobbyView) && tries < 10000000) {
                             tries++;
                         }
-                        if ((instance.getScreen() instanceof LobbyView)) ((LobbyView)instance.getScreen()).updateInfo((LobbyWrapper) simpleObject.value);
+                        if ((instance.getScreen() instanceof LobbyView))
+                            ((LobbyView) instance.getScreen()).updateInfo((LobbyWrapper) simpleObject.value);
                     }
                 });
                 return;
+            } else if (simpleObject.requestType.equals("gameGenerated")) {
+                Gdx.app.postRunnable(new Runnable() {
+                    public void run() {
+                        int tries = 0;
+                        while (!(instance.getScreen() instanceof WaitMenuView) && tries < 10000000) {
+                            tries++;
+                        }
+                        if ((instance.getScreen() instanceof WaitMenuView)) ((WaitMenuView) instance.getScreen()).end(
+                            (com.stardewValley.models.Game) ((SimpleList) simpleObject.value).deserialize());
+                    }
+                });
+                return;
+            } else if (simpleObject.requestType.equals("chooseMap")) {
+                Gdx.app.postRunnable(new Runnable() {
+                    public void run() {
+                        Screen screen = instance.getScreen();
+                        instance.setScreen(new ChooseMapView());
+                        screen.dispose();
+                    }
+                });
+                return;
+
             }
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);
@@ -208,6 +248,31 @@ public class GameClient extends Game {
         kryo.register(LobbyWrapper.class);
         kryo.register(List.class);
         kryo.register(ArrayList.class);
+        kryo.register(HashMap.class);
+        kryo.register(HashSet.class);
+        kryo.register(com.stardewValley.models.Game.class);
+        kryo.register(Player.class);
+        kryo.register(GameMap.class);
+        kryo.register(DateAndTime.class);
+        kryo.register(Weather.class);
+        kryo.register(Tile.class);
+        kryo.register(Area.class);
+        kryo.register(Building.class);
+        kryo.register(Farm.class);
+        kryo.register(GameObject.class);
+        kryo.register(Ground.class);
+        kryo.register(InventoryType.class);
+        kryo.register(Inventory.class);
+        kryo.register(Animal.class);
+        kryo.register(TrashCan.class);
+        kryo.register(Trade.class);
+        kryo.register(NPC.class);
+        kryo.register(Recipe.class);
+        kryo.register(Gift.class);
+        kryo.register(Season.class);
+        kryo.register(DateAndTime.DayOfWeek.class);
+        kryo.register(Tile[][].class);
+        kryo.register(Tile[].class);
     }
 
     @Override

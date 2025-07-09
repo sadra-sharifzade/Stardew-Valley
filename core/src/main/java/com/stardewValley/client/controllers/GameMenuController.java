@@ -1,4 +1,4 @@
-package com.stardewValley.controllers;
+package com.stardewValley.client.controllers;
 
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.*;
@@ -98,7 +98,6 @@ public class GameMenuController {
             playerList.add(user);
         }
         playerList.add(App.getCurrentUser());
-        App.setCurrentGame(new Game(playerList));
         game = App.getCurrentGame();
         for (Player player : game.getPlayers()) {
             player.setCurrentGameId(game.getId());
@@ -404,7 +403,7 @@ public class GameMenuController {
     }
 
     public static Result walk(int x, int y, Scanner scanner) {
-        Player player = game.getCurrentPlayer();
+        /*Player player = game.getCurrentPlayer();
         int startX = player.getX();
         int startY = player.getY();
         int energy = player.getEnergy();
@@ -447,13 +446,13 @@ public class GameMenuController {
             return new Result(true, "Successfully walked to destination.");
         } else if (answer.equals("no")) {
             return new Result(false, "You will stay here.");
-        }
+        }*/
 
         return new Result(false, "Invalid answer.");
     }
     public static int findEnergy(List<int[]> path){
         int numTurns = 0;
-        for (int i = 1; i < path.size()-1; i++) {
+        /*for (int i = 1; i < path.size()-1; i++) {
             int x1,x2,x3,y1,y2,y3;
             x1 = path.get(i-1)[0];
             y1 = path.get(i-1)[1];
@@ -462,10 +461,10 @@ public class GameMenuController {
             x3 = path.get(i+1)[0];
             y3 = path.get(i+1)[1];
             if ((x2-x1)*(y3-y2)!=(x3-x2)*(y2-y1) || ((x2 - x1) == 0 && (x3 - x2) != 0) || ((x3 - x2) == 0 && (x2 - x1) != 0)) numTurns++;
-        }
+        }*/
         return (path.size() + 10 * numTurns)/20;
     }
-    public static List<int[]> findPath(int startX, int startY, int goalX, int goalY) {
+    /*public static List<int[]> findPath(int startX, int startY, int goalX, int goalY) {
         GameMap map = App.getCurrentGame().getGameMap();
         boolean[][] visited = new boolean[100][100];
         int[][][] parent = new int[100][100][2];
@@ -542,7 +541,7 @@ public class GameMenuController {
 
         Collections.reverse(path);
         return path;
-    }
+    }*/
 
     private static int heuristic(int y, int x, int goalY, int goalX) {
         int dy = Math.abs(y - goalY);
@@ -570,7 +569,7 @@ public class GameMenuController {
         if (x + size > 100 || y + size > 100) return new Result(false, "You are out of bounds!");
         System.out.print("\u001B[30m");
         boolean t = false;
-        for (int i = 0; i < size; i++) {
+        /*for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
                 Tile tile = tiles[y + i][x + j];
                 t = false;
@@ -597,7 +596,7 @@ public class GameMenuController {
                                                                                                        "\u001B"));
             }
             System.out.println("\u001B[0m\u001B[30m");
-        }
+        }*/
         return new Result(true, "\u001B[0m");
     }
 
@@ -2358,7 +2357,7 @@ public class GameMenuController {
 
     public static Result printAround(int number) {
         Player player = game.getCurrentPlayer();
-        return printMap(player.getX() - number, player.getY() - number, 2 * number + 1);
+        return printMap((int)player.getX() - number, (int)player.getY() - number, 2 * number + 1);
     }
 
     public static Result buildingLocations() {

@@ -3,29 +3,36 @@ package com.stardewValley.server;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.kryonet.Server;
-import com.stardewValley.models.Game;
-import com.stardewValley.models.Lobby;
-import com.stardewValley.models.Result;
-import com.stardewValley.models.User;
+import com.stardewValley.models.*;
+import com.stardewValley.models.buildings.Area;
+import com.stardewValley.models.buildings.Building;
+import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
+import com.stardewValley.models.enums.InventoryType;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
+import com.stardewValley.models.livingThing.Animal;
+import com.stardewValley.models.livingThing.NPC;
+import com.stardewValley.models.tools.Inventory;
+import com.stardewValley.models.tools.TrashCan;
+import com.stardewValley.server.controllers.ServerGameController;
 import com.stardewValley.server.controllers.LobbyController;
 import com.stardewValley.server.controllers.RegisterLoginController;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MainServer {
     private Server server;
     private static MainServer instance;
     private ConcurrentHashMap<Integer, Game> activeGamesById = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Integer, Game> activeGamesByPlayerConnectionId = new ConcurrentHashMap<>();
     private ConcurrentHashMap<Integer, User> onlineUsersByConnectionId = new ConcurrentHashMap<>();
     private ConcurrentHashMap<Integer, User> onlineUsersById = new ConcurrentHashMap<>();
     private ConcurrentHashMap<Integer, Integer> onlineUserIdsByConnectionId = new ConcurrentHashMap<>();
@@ -37,7 +44,18 @@ public class MainServer {
         instance.onlineUserIdsByConnectionId.put(connId, user.getId());
         sendUpdatedPlayers();
     }
-
+    public static void addPlayerConnection(final int connId,Game game) {
+        instance.activeGamesByPlayerConnectionId.put(connId, game);
+    }
+    public static Game getGameByConnectionId(final int connId) {
+        return instance.activeGamesByPlayerConnectionId.get(connId);
+    }
+    public static void addGameById(final int gameId, final Game game) {
+        instance.activeGamesById.put(gameId, game);
+    }
+    public static Game getGameById(final int gameId) {
+        return instance.activeGamesById.get(gameId);
+    }
     public static ConcurrentHashMap<String, Lobby> getActiveLobbiesById() {return instance.activeLobbiesById;}
 
     public static Lobby getLobby(final String lobbyId) {return instance.activeLobbiesById.get(lobbyId);}
@@ -97,8 +115,9 @@ public class MainServer {
         sendUpdatedPlayers();
     }
     public MainServer() throws IOException {
-        server = new Server();
+        server = new Server(20 * 1024 * 1024, 20 * 1024 * 1024);
         instance = this;
+        ObjectsRegistry.loadObjects();
         DBHelper.initializeDatabase();
         registerClasses(server.getKryo());
         server.addListener(new Listener() {
@@ -143,6 +162,10 @@ public class MainServer {
                 LobbyController.joinLobby(connection,(String)simpleObject.value);
             } else if (simpleObject.requestType.equals("getAllLobbies")) {
                 sendNormal(connection,"allLobbiesInfo",LobbyController.getAllLobbiesInfo());
+            } else if (simpleObject.requestType.equals("startGame")) {
+                ServerGameController.startGame(connection.getID());
+            } else if (simpleObject.requestType.equals("mapChoose")) {
+                ServerGameController.selectFarm(connection.getID(), (int)simpleObject.value);
             }
         } else if (object instanceof SimpleList) {
             SimpleList simpleObject = (SimpleList) object;
@@ -155,6 +178,8 @@ public class MainServer {
                 send(connection, "loginStatus", RegisterLoginController.login((String)objs.get(0),(String)objs.get(1),connection));
             } else if (simpleObject.requestType.equals("createLobby")) {
                 LobbyController.createLobby(connection,(List<String>) objs);
+            } else if (simpleObject.requestType.equals("playerMoved")) {
+                ServerGameController.playerMoved(connection, (List<Integer>) objs);
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));
@@ -172,6 +197,31 @@ public class MainServer {
         kryo.register(LobbyWrapper.class);
         kryo.register(List.class);
         kryo.register(ArrayList.class);
+        kryo.register(HashMap.class);
+        kryo.register(HashSet.class);
+        kryo.register(Game.class);
+        kryo.register(Player.class);
+        kryo.register(GameMap.class);
+        kryo.register(DateAndTime.class);
+        kryo.register(Weather.class);
+        kryo.register(Tile.class);
+        kryo.register(Area.class);
+        kryo.register(Building.class);
+        kryo.register(Farm.class);
+        kryo.register(GameObject.class);
+        kryo.register(Ground.class);
+        kryo.register(InventoryType.class);
+        kryo.register(Inventory.class);
+        kryo.register(Animal.class);
+        kryo.register(TrashCan.class);
+        kryo.register(Trade.class);
+        kryo.register(NPC.class);
+        kryo.register(Recipe.class);
+        kryo.register(Gift.class);
+        kryo.register(Season.class);
+        kryo.register(DateAndTime.DayOfWeek.class);
+        kryo.register(Tile[][].class);
+        kryo.register(Tile[].class);
     }
 
     public static void main(String[] args) throws IOException {
@@ -184,6 +234,16 @@ public class MainServer {
         if (object instanceof List) {
             connection.sendTCP(new SimpleList(object, requestType));
         } else connection.sendTCP(new SimpleObject(requestType, object));
+    }
+    public static void send(int connectionId, String requestType, Object object) {
+        try {
+            Connection connection = getConnectionById(connectionId);
+            if (object instanceof List) {
+                connection.sendTCP(new SimpleList(object, requestType));
+            } else connection.sendTCP(new SimpleObject(requestType, object));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
     public static void sendNormal(Connection connection, String requestType, Object object) {
         connection.sendTCP(new SimpleObject(requestType, object));

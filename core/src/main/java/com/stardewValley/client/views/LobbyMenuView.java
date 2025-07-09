@@ -1,4 +1,4 @@
-package com.stardewValley.views;
+package com.stardewValley.client.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;

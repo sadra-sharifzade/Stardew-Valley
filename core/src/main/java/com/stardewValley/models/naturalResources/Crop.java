@@ -18,17 +18,19 @@ public class Crop extends GameObject implements Plantable {
     short notWateredCount;
     int remainingRegrowthTime = 0;
     ArrayList<Integer> stages;
+    String texturePath;
 
     public Crop(int shopPrice, int sellPrice, int energy, String representation, String name, CropData cropData) {
         super(shopPrice, sellPrice, energy, representation, name);
         this.cropData = cropData;
         this.stages = cropData.getStages();
+        texturePath = representation;
     }
 
     @Override
     public GameObject clone() {
         Crop cloned =
-                new Crop(this.shopPrice, this.sellPrice, this.energy, this.representation, this.name, this.cropData);
+                new Crop(this.shopPrice, this.sellPrice, this.energy, this.texturePath, this.name, this.cropData);
         cloned.isWatered = this.isWatered;
         cloned.isFertilized = this.isFertilized;
         cloned.fertilizerName = this.fertilizerName;
