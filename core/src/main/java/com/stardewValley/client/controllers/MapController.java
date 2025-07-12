@@ -13,7 +13,7 @@ public class MapController {
     public Game game;
     public Player player;
     public GameMap gameMap;
-    public static int TILE_SIZE = 32;
+    public static int TILE_SIZE = 64;
     public MapController(Game game, Player player) {
         this.game = game;
         this.player = player;

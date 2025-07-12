@@ -114,8 +114,8 @@ public class MainServer {
         instance.onlineUserIdsByConnectionId.remove(connId);
         sendUpdatedPlayers();
     }
-    public MainServer() throws IOException {
-        server = new Server(20 * 1024 * 1024, 20 * 1024 * 1024);
+    public MainServer(String[] args) throws IOException {
+        server = new Server(32*10*1024,10*1024*1024);
         instance = this;
         ObjectsRegistry.loadObjects();
         DBHelper.initializeDatabase();
@@ -140,12 +140,19 @@ public class MainServer {
         server.bind(54555, 54777);
         server.start();
         System.out.println("Server started.");
+        while(server.getConnections().size() < 2) {}
+        if (args[0]=="hello"){
+            RegisterLoginController.login("1","1",getConnectionById(1));
+            RegisterLoginController.login("2","2",getConnectionById(2));
+
+        }
     }
 
     private void handleCommand(Connection connection, Object object) {
         //TODO if (object instanceof command) ...
         if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
+            System.out.println(simpleObject.requestType);
             if (simpleObject.requestType.equals("checkUsernameUnique")){
                 send(connection, "isUsernameUnique", RegisterLoginController.checkUsernameUnique((String)simpleObject.value));
             } else if (simpleObject.requestType.equals("getUserSecurityQuestion")) {
@@ -166,10 +173,13 @@ public class MainServer {
                 ServerGameController.startGame(connection.getID());
             } else if (simpleObject.requestType.equals("mapChoose")) {
                 ServerGameController.selectFarm(connection.getID(), (int)simpleObject.value);
+            } else if (simpleObject.requestType.equals("startWalking")) {
+                ServerGameController.startWalk(connection.getID(), (int)simpleObject.value);
             }
         } else if (object instanceof SimpleList) {
             SimpleList simpleObject = (SimpleList) object;
             List objs = (List) simpleObject.deserialize();
+            System.out.println(simpleObject.requestType);
             if (simpleObject.requestType.equals("forgetPassword")){
                 send(connection, "securityQuestionCheck", RegisterLoginController.checkSecurityQuestion((String) objs.get(0), (String) objs.get(1)));
             }  else if (simpleObject.requestType.equals("changePassword")) {
@@ -178,8 +188,8 @@ public class MainServer {
                 send(connection, "loginStatus", RegisterLoginController.login((String)objs.get(0),(String)objs.get(1),connection));
             } else if (simpleObject.requestType.equals("createLobby")) {
                 LobbyController.createLobby(connection,(List<String>) objs);
-            } else if (simpleObject.requestType.equals("playerMoved")) {
-                ServerGameController.playerMoved(connection, (List<Integer>) objs);
+            } else if (simpleObject.requestType.equals("stopWalking")) {
+                ServerGameController.stopWalk(connection.getID(),(List<Float>) objs);
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));
@@ -225,7 +235,7 @@ public class MainServer {
     }
 
     public static void main(String[] args) throws IOException {
-        new MainServer();
+        new MainServer(args);
     }
 
     public static void send(Connection connection, Command command) {connection.sendTCP(command);}

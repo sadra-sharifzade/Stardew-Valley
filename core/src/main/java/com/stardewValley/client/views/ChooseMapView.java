@@ -45,8 +45,10 @@ public class ChooseMapView implements Screen {
                 ChooseMapView.this.dispose();
             }
         });
-        SplitPane splitPane = new SplitPane(mapNames,imageContainer,false, skin);
-
+        Table layout = new Table();
+        layout.add(mapNames).height(Gdx.graphics.getHeight()/2).width(Gdx.graphics.getWidth()/2-50);
+        SplitPane splitPane = new SplitPane(layout,imageContainer,false, skin);
+        splitPane.setFillParent(true);
         stage.addActor(splitPane);
     }
 

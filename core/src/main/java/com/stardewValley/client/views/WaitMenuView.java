@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
@@ -22,7 +23,10 @@ public class WaitMenuView implements Screen {
     public void show() {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
-        stage.addActor(new Label("Waiting For Other Players To Join...", skin));
+        Label title = new Label("Waiting For Other Players To Join And Creating The Game...", skin);
+        title.setFillParent(true);
+        title.setAlignment(Align.center);
+        stage.addActor(title);
     }
 
     @Override

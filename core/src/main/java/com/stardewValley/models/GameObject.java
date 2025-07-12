@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.models.buildings.Farm;
 
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
+
 public class GameObject implements Cloneable {
     protected boolean walkable = false;
     protected int x = 0, y = 0;
@@ -112,7 +114,7 @@ public class GameObject implements Cloneable {
                         sprite = new Sprite(GameAssetManager.getInstance().getTexture("general"));
                     }
                 }
-                sprite.setSize(32,32);
+                sprite.setSize(TILE_SIZE,TILE_SIZE);
             }
         }
         return sprite;

@@ -1,7 +1,13 @@
 package com.stardewValley.models;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.stardewValley.client.GameAssetManager;
+import com.stardewValley.client.GameClient;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.livingThing.Animal;
@@ -10,6 +16,9 @@ import com.stardewValley.models.tools.Inventory;
 import com.stardewValley.models.tools.TrashCan;
 
 import java.util.*;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
+import static com.stardewValley.client.controllers.PlayerController.getDirection;
 
 public class Player {
     private String username;
@@ -57,12 +66,22 @@ public class Player {
     private long halfEnergyUntil = 0;
     private boolean isPassedOut;
     private boolean upgradedToolToday = false;
+    private boolean isWalking;
     private transient Sprite sprite;
+    private transient Animation<TextureRegion> animationWalkUp;
+    private transient Animation<TextureRegion> animationWalkDown;
+    private transient Animation<TextureRegion> animationWalkRight;
+    private transient Animation<TextureRegion> animationWalkLeft;
+    private transient float walkingTime = 0;
+    private int lastDirection = 0;
+    private int connectionId;
+    private boolean isCurrent;
 
-    public Player(User user) {
+    public Player(User user, int connectionId) {
         this.username = user.getUsername();
         this.nickname = user.getNickName();
         this.isMale = user.isMale();
+        this.connectionId = connectionId;
         for (NPC npc : NPC.values()) {
             npcFriendships.put(npc, 0);
             npcFriendshipCoefficient.put(npc, 1);
@@ -85,12 +104,17 @@ public class Player {
         gainedCookingRecipes.add(Recipe.SALAD);
     }
 
+    public void setCurrent(boolean current) {isCurrent = current;}
+
+    public int getConnectionId() {return connectionId;}
+
     public Sprite getSprite() {
         if (sprite == null) {
-            sprite = new Sprite(GameAssetManager.getInstance().getPlayerTexture());
-            sprite.setY(y);
-            sprite.setX(x);
-            sprite.setSize(32, 32);
+            walkingTime = 0;
+            sprite = new Sprite(getAnimationKeyFrame(8));
+            sprite.setY(y*TILE_SIZE);
+            sprite.setX(x*TILE_SIZE);
+            sprite.setSize(TILE_SIZE, TILE_SIZE * 1.5f);
         }
         return sprite;
     }
@@ -153,6 +177,9 @@ public class Player {
 
     public void showTrade() {}
 
+    public void afterLoad() {
+        lastDirection = -1;
+    }
 
     public void increaseNPCFriendship(NPC npc, int amount) {
         int level = npcFriendships.get(npc) / 200;
@@ -373,16 +400,36 @@ public class Player {
 
     public int getY() {return y;}
 
-    public void setY(int y) {
-        this.y = y;
-        if (sprite != null) sprite.setY(y);
+    public void setY(float y) {
+        this.y = Math.round(y);
+        if (sprite != null) sprite.setY(y * TILE_SIZE);
     }
 
-    public int getX() {return x;}
+    public int getX() {
+        return x;
+    }
 
     public void setX(int x) {
         this.x = x;
-        if(sprite!=null)sprite.setX(x);
+        if (sprite != null) sprite.setX(x * TILE_SIZE);
+    }
+
+    public void setFloatX(float x) {
+        this.x = MathUtils.clamp(Math.round(x / TILE_SIZE), 0, 99);
+        if (sprite != null) sprite.setX(MathUtils.clamp(x, 0, 99 * TILE_SIZE));
+    }
+
+    public void setFloatY(float y) {
+        this.y = MathUtils.clamp(Math.round(y / TILE_SIZE), 0, 99);
+        if (sprite != null) sprite.setY(MathUtils.clamp(y, 0, 99 * TILE_SIZE));
+    }
+
+    public float getFloatX() {
+        return sprite == null ? 0 : sprite.getX();
+    }
+
+    public float getFloatY() {
+        return sprite == null ? 0 : sprite.getY();
     }
 
     public boolean isAgreedToDelete() {return isAgreedToDelete;}
@@ -500,4 +547,78 @@ public class Player {
     }
 
 
+    public void update(float delta) {
+        float speed = 200 * delta;
+        float dx = 0, dy = 0;
+        if (isCurrent) {
+            if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed;
+            else if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed;
+            else if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed;
+            else if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed;
+            setFloatX(getFloatX() + dx);
+            setFloatY(getFloatY() + dy);
+            walkingTime += delta;
+            if (dx != 0 || dy != 0) sprite.setRegion(getAnimationKeyFrame(getDirection(dx, dy)));
+            if (!isWalking && (dx != 0 || dy != 0)) {
+                GameClient.send("startWalking", getDirection(dx, dy));
+            } else if (isWalking && (dx == 0 && dy == 0)) {
+                walkingTime = 0;
+                GameClient.send("stopWalking", List.of(getFloatX(), getFloatY()));
+            } else if (isWalking && lastDirection!=getDirection(dx, dy)) {
+                GameClient.send("startWalking", getDirection(dx, dy));
+            }
+            isWalking = (dx != 0 || dy != 0);
+            lastDirection = getDirection(dx, dy);
+        } else if (lastDirection > 0) {
+            switch (lastDirection) {
+                case 2:
+                    dy += speed;
+                    break;
+                case 4:
+                    dx -= speed;
+                    break;
+                case 6:
+                    dx += speed;
+                    break;
+                case 8:
+                    dy -= speed;
+                    break;
+            }
+            setFloatX(getFloatX() + dx);
+            setFloatY(getFloatY() + dy);
+            walkingTime += delta;
+            sprite.setRegion(getAnimationKeyFrame(lastDirection));
+        }
+    }
+
+    public TextureRegion getAnimationKeyFrame(int direction) {
+        if (animationWalkUp == null) {
+            animationWalkUp = GameAssetManager.getInstance().getCharacterAnimation("walkUp");
+            animationWalkDown = GameAssetManager.getInstance().getCharacterAnimation("walkDown");
+            animationWalkRight = GameAssetManager.getInstance().getCharacterAnimation("walkRight");
+            animationWalkLeft = GameAssetManager.getInstance().getCharacterAnimation("walkLeft");
+        }
+        switch (direction) {
+            case 2:
+                return animationWalkUp.getKeyFrame(walkingTime, true);
+            case 4:
+                return animationWalkLeft.getKeyFrame(walkingTime, true);
+            case 6:
+                return animationWalkRight.getKeyFrame(walkingTime, true);
+            default:
+                return animationWalkDown.getKeyFrame(walkingTime, true);
+        }
+    }
+
+    public void startWalking(int direction) {
+        lastDirection = direction;
+        walkingTime = 0;
+    }
+
+    public void stopWalking(float x, float y) {
+        lastDirection = 0;
+        walkingTime = 0;
+        setFloatX(x);
+        setFloatY(y);
+    }
 }

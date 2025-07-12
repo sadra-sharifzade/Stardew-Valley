@@ -30,7 +30,7 @@ public enum GameMenuCommands implements Command {
     BUILD_GREENHOUSE("^\\s*greenhouse\\s+build\\s*$"),
     SHOW_POSITION("^show\\s*position\\s*$"),
     SHOW_MONEY("^show\\s*money\\s*$"),
-    WALK("^\\s*walk\\s+-l\\s+(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*$"),
+    WALK("^\\s*startWalk\\s+-l\\s+(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s*$"),
     PRINT_MAP("^\\s*print\\s+map\\s+-l\\s+(?<x>\\d+)\\s*,\\s*(?<y>\\d+)\\s+-s\\s+(?<size>\\d+)\\s*$"),
     HELP_READING_MAP("^\\s*help\\s+reading\\s+map\\s*$"),
     SHOW_ENERGY("^\\s*energy\\s+show\\s*$"),

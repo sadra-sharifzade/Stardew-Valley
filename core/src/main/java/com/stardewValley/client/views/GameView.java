@@ -6,6 +6,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -15,6 +16,8 @@ import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class GameView implements Screen, InputProcessor {
     public static SpriteBatch batch;
@@ -26,7 +29,6 @@ public class GameView implements Screen, InputProcessor {
     private OrthographicCamera camera;
     private ScreenViewport viewport;
     public ClientGameController controller;
-    static final int TILE_SIZE = 32;
 
     public GameView(Game game) {
         this.game = game;
@@ -41,7 +43,6 @@ public class GameView implements Screen, InputProcessor {
         stage = new Stage(viewport=new ScreenViewport(camera = new OrthographicCamera()));
         Gdx.input.setInputProcessor(this);
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        //camera.zoom = 0.5f;
 
     }
 
@@ -50,8 +51,12 @@ public class GameView implements Screen, InputProcessor {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         viewport.apply();
-        camera.position.x = player.getX();
-        camera.position.y = player.getY();
+        camera.position.x = player.getFloatX();
+        camera.position.y = player.getFloatY();
+        float halfWidth = camera.viewportWidth / 2f;
+        float halfHeight = camera.viewportHeight / 2f;
+        camera.position.x = MathUtils.clamp(camera.position.x, halfWidth, 100 * TILE_SIZE - halfWidth);
+        camera.position.y = MathUtils.clamp(camera.position.y, halfHeight, 100 * TILE_SIZE - halfHeight);
         camera.update();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();

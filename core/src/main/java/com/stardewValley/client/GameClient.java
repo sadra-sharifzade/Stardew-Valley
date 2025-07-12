@@ -154,7 +154,7 @@ public class GameClient extends Game {
     public void create() {
         batch = new SpriteBatch();
         instance = this;
-        client = new Client(20 * 1024 * 1024, 20 * 1024 * 1024);
+        client = new Client(32*10*1024,10*1024*1024);
         registerClasses(client.getKryo());
         ObjectsRegistry.loadObjects();
         client.addListener(new Listener() {
@@ -162,11 +162,23 @@ public class GameClient extends Game {
                 handleCommand(connection, object);
             }
         });
+//        client.addListener(new Listener() {
+//            @Override
+//            public void disconnected(Connection connection) {
+//                new Thread(() -> {
+//                    try {
+//                        client.connect(5000, "localhost", 54555, 54777);
+//                    } catch (IOException e) {
+//                        e.printStackTrace();
+//                    }
+//                }).start();
+//            }
+//        });
 
         client.start();
         new Thread(() -> {
             try {
-                client.connect(5000, "localhost", 54555, 54777);
+                client.connect(15000, "localhost", 54555, 54777);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -192,8 +204,11 @@ public class GameClient extends Game {
                     }
                 });
                 return;
-            } else if (requestType.equals("playerMoved")) {
-                controller.playerMoved((List<Integer>)objects);
+            } else if (requestType.equals("startWalking")) {
+                controller.startWalk((List<Integer>) objects);
+                return;
+            } else if (requestType.equals("stopWalking")) {
+                controller.stopWalking((List<Float>)objects);
                 return;
             }
         } else if (object instanceof SimpleObject) {

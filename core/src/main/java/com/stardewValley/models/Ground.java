@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
+
 public enum Ground {
     SOIL("soil.png"),
     PLOWED_SOIL("plowed_soil.png"),
@@ -23,7 +25,7 @@ public enum Ground {
 
     public void loadSprite() {
         sprite = new Sprite(new Texture(Gdx.files.internal("assets/textures/ground/" + representation)));
-        sprite.setSize(32, 32);
+        sprite.setSize(TILE_SIZE,TILE_SIZE);
     }
 
     public Sprite getSprite() {

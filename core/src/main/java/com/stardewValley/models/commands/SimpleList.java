@@ -15,6 +15,8 @@ public class SimpleList {
         this.requestType = requestType;
     }
     public Object deserialize() {
-        return fury.deserialize(data);
+        Object x = fury.deserialize(data);
+        fury.resetBuffer();
+        return x;
     }
 }

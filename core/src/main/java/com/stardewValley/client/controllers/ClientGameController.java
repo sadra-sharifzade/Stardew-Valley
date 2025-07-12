@@ -1,11 +1,14 @@
 package com.stardewValley.client.controllers;
 
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.math.MathUtils;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.Player;
 
 import java.util.List;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class ClientGameController {
     public Game game;
@@ -24,31 +27,15 @@ public class ClientGameController {
     }
 
     public void handleKeyPress(int keycode) {
-        boolean moved = false;
-        if (keycode == Input.Keys.W) {
-            player.setY(player.getY() + 10);
-            moved = true;
-        }
-        if (keycode == Input.Keys.S) {
-            player.setY(player.getY() - 10);
-            moved = true;
-        }
-        if (keycode == Input.Keys.A) {
-            player.setX(player.getX() - 10);
-            moved = true;
-        }
-        if (keycode == Input.Keys.D) {
-            player.setX(player.getX() + 10);
-            moved = true;
-        }
-        if (moved) {
-            GameClient.send("playerMoved", List.of(player.getX(), player.getY()));
-        }
+
     }
 
-    public void playerMoved(List<Integer> objects) {
-        Player p = game.getPlayerByConnectionId(objects.get(0));
-        p.setX(objects.get(1));
-        p.setY(objects.get(2));
+
+    public void startWalk(List<Integer> objects) {
+        game.getPlayerByConnectionId(objects.get(0)).startWalking(objects.get(1));
+    }
+
+    public void stopWalking(List<Float> objects) {
+        game.getPlayerByConnectionId(objects.get(0).intValue()).stopWalking(objects.get(1),objects.get(2));
     }
 }

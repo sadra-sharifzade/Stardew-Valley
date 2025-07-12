@@ -1,6 +1,5 @@
 package com.stardewValley.server.controllers;
 
-import com.esotericsoftware.kryonet.Connection;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.commands.SimpleList;
@@ -10,25 +9,30 @@ import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Tree;
 import com.stardewValley.server.MainServer;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ServerGameController {
     public static void startGame(int connectionId) {
         HashMap<Integer, Player> playersByConnectionId = new HashMap<>();
         Lobby lobby = MainServer.getUserById(MainServer.getUserIdByConnectionId(connectionId)).getCurrentLobby();
-        playersByConnectionId.put(connectionId, new Player(MainServer.getUserById(lobby.getAdminId())));
+        playersByConnectionId.put(connectionId, new Player(MainServer.getUserById(lobby.getAdminId()), connectionId));
         ArrayList<Integer> cons = new ArrayList<>();
         for (int i : lobby.getPlayerIds()) {
             cons.add(MainServer.getConnectionByUserId(i).getID());
-            playersByConnectionId.put(MainServer.getConnectionByUserId(i).getID(), new Player(MainServer.getUserById(i)));
-            MainServer.send(MainServer.getConnectionByUserId(i),"chooseMap","");
+            playersByConnectionId.put(MainServer.getConnectionByUserId(i).getID(), new Player(MainServer.getUserById(i),
+                                                                                              MainServer.getConnectionByUserId(
+                                                                                                  i).getID()));
+            MainServer.send(MainServer.getConnectionByUserId(i), "chooseMap", "");
         }
         MainServer.addPlayerConnection(connectionId, new Game(playersByConnectionId));
         Game game = MainServer.getGameByConnectionId(connectionId);
         MainServer.addGameById(game.getId(), game);
         for (Integer i : cons) {
-            MainServer.addPlayerConnection(i,game);
+            MainServer.addPlayerConnection(i, game);
         }
         for (Player player : game.getPlayers()) {
             player.setCurrentGameId(game.getId());
@@ -72,8 +76,9 @@ public class ServerGameController {
             game.getGameMap().setGameObject(xx, yy + f, "fence");
             game.getGameMap().setGameObject(xx + 29, yy + f, "fence");
         }
-        if(game.getRemainingConnectionsToChooseMap().isEmpty()) generateMap(game);
+        if (game.getRemainingConnectionsToChooseMap().isEmpty()) generateMap(game);
     }
+
     public static void generateMap(Game game) {
         var map = game.getGameMap();
         map.addBuilding(FishShop.getInstance());
@@ -172,10 +177,11 @@ public class ServerGameController {
                 }
             }
         }
-        for (int connId:game.getPlayersByConnectionId().keySet()) {
-            MainServer.send(MainServer.getConnectionById(connId),"gameGenerated",new SimpleList(game,"hello"));
+        for (int connId : game.getPlayersByConnectionId().keySet()) {
+            MainServer.send(MainServer.getConnectionById(connId), "gameGenerated", new SimpleList(game, "hello"));
         }
     }
+
     public static void fillArea(GameMap map, Area area) {
         for (int i = 0; i < area.getWidth(); i++) {
             for (int j = 0; j < area.getHeight(); j++) {
@@ -185,13 +191,24 @@ public class ServerGameController {
         }
     }
 
-    public static void playerMoved(Connection connection, List<Integer> objs) {
-        Game game = MainServer.getGameByConnectionId(connection.getID());
-        Player player = game.getPlayerByConnectionId(connection.getID());
-        player.setX(objs.get(0));
-        player.setY(objs.get(1));
-        for (int e:game.getPlayersByConnectionId().keySet()) {
-            MainServer.send(e,"playerMoved",List.of(connection.getID(),player.getX(),player.getY()));
+
+    public static void startWalk(int connectionId, int direction) {
+        Game game = MainServer.getGameByConnectionId(connectionId);
+        game.getPlayerByConnectionId(connectionId).startWalking(direction);
+        for (int connId : game.getPlayersByConnectionId().keySet()) {
+            if (connId != connectionId) {
+                MainServer.send(connId, "startWalking", List.of(connectionId, direction));
+            }
+        }
+    }
+
+    public static void stopWalk(int connectionId,List<Float> objs) {
+        Game game = MainServer.getGameByConnectionId(connectionId);
+        game.getPlayerByConnectionId(connectionId).stopWalking(objs.get(0),objs.get(1));
+        for (int connId : game.getPlayersByConnectionId().keySet()) {
+            if (connId != connectionId) {
+                MainServer.send(connId, "stopWalking", List.of((float)connectionId,objs.get(0), objs.get(1)));
+            }
         }
     }
 }
