@@ -39,7 +39,7 @@ public class ObjectsRegistry {
 
     public static void loadObjects() {
         try (CSVReader reader = new CSVReader(
-                new InputStreamReader(new FileInputStream("core\\src\\main\\java\\com\\stardewValley\\models\\allObjects.csv"),
+                new InputStreamReader(new FileInputStream("core/src/main/java/com/stardewValley/models/allObjects.csv"),
                                       StandardCharsets.UTF_8))) {
             String[] nextLine;
             reader.readNext();
@@ -78,7 +78,7 @@ public class ObjectsRegistry {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        try (CSVReader reader = new CSVReader(new FileReader("core\\src\\main\\java\\com\\stardewValley\\models\\allCrops.csv"))) {
+        try (CSVReader reader = new CSVReader(new FileReader("core/src/main/java/com/stardewValley/models/allCrops.csv"))) {
             String[] nextLine;
             reader.readNext();
             while ((nextLine = reader.readNext()) != null) {

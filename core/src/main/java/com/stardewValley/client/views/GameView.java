@@ -1,6 +1,7 @@
 package com.stardewValley.client.views;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
@@ -29,6 +30,9 @@ public class GameView implements Screen, InputProcessor {
     private OrthographicCamera camera;
     private ScreenViewport viewport;
     public ClientGameController controller;
+
+    //for thunder
+    private final LightningEffect lightningEffect = new LightningEffect();
 
     public GameView(Game game) {
         this.game = game;
@@ -62,6 +66,15 @@ public class GameView implements Screen, InputProcessor {
         batch.begin();
         controller.update(delta);
         batch.end();
+
+        //for thunder
+        lightningEffect.update(delta);
+        lightningEffect.render();
+    }
+
+    //todo call this to show thunder
+    public void triggerLightning(float screenX, float screenY) {
+        lightningEffect.trigger(screenX, screenY);
     }
 
     @Override
@@ -81,12 +94,22 @@ public class GameView implements Screen, InputProcessor {
     @Override
     public void dispose() {
         stage.dispose();
-    }
+        lightningEffect.dispose();    }
 
     @Override
     public boolean keyDown(int keycode) {
+        //testing thunder
+        if(keycode ==  Input.Keys.SPACE) {
+            triggerLightning(
+                MathUtils.random(Gdx.graphics.getWidth()),
+                MathUtils.random(Gdx.graphics.getHeight()/2)
+            );
+            return true;
+        }
+
         controller.handleKeyPress(keycode);
         return true;
+
     }
 
     @Override
