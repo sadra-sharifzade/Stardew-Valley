@@ -7,8 +7,9 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
@@ -21,8 +22,10 @@ import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class GameView implements Screen, InputProcessor {
     public static SpriteBatch batch;
-    private Stage stage;
-    private Skin skin =  GameAssetManager.getInstance().getSkin();;
+    public static Stage stage;
+    public static boolean pauseGame = false;
+    private Skin skin = GameAssetManager.getInstance().getSkin();
+    ;
     private Game game;
     private Player player;
     private GameMap gameMap;
@@ -38,11 +41,13 @@ public class GameView implements Screen, InputProcessor {
         controller = new ClientGameController(game, player);
         GameClient.setController(controller);
     }
+
     @Override
     public void show() {
-        stage = new Stage(viewport=new ScreenViewport(camera = new OrthographicCamera()));
+        stage = new Stage(viewport = new ScreenViewport(camera = new OrthographicCamera()));
         Gdx.input.setInputProcessor(this);
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        //camera.zoom = 4f;
 
     }
 
@@ -60,8 +65,18 @@ public class GameView implements Screen, InputProcessor {
         camera.update();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        controller.update(delta);
+        controller.draw();
+        if (!pauseGame) {
+            controller.update(delta);
+            if (Gdx.input.justTouched()) {
+                float x, y;
+                camera.unproject(new Vector3(x = Gdx.input.getX(), y = Gdx.input.getY(), 0));
+                controller.touched(x + camera.position.x - Gdx.graphics.getWidth() / 2,
+                                   camera.position.y + Gdx.graphics.getHeight() / 2 - y);
+            }
+        }
         batch.end();
+        stage.draw();
     }
 
     @Override

@@ -20,7 +20,7 @@ public class MapController {
         gameMap = game.getGameMap();
     }
     public void update(float delta) {
-        draw();
+
     }
     public void draw(){
         SpriteBatch batch = GameView.batch;

@@ -11,7 +11,7 @@ public class StarDropSaloon extends Shop {
     private static StarDropSaloon instance;
 
     private StarDropSaloon() {
-        super(22, 36, 16, 12, 12, 24, "stardrop saloon");
+        super(22, 36, 12, 12, 12, 24, "stardrop saloon");
         reset();
         //this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.OMELET);

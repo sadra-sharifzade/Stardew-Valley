@@ -82,14 +82,14 @@ public class ServerGameController {
     public static void generateMap(Game game) {
         var map = game.getGameMap();
         map.addBuilding(FishShop.getInstance());
-        map.addBuilding(JojoMart.getInstance());
+        map.addBuilding(JojaMart.getInstance());
         map.addBuilding(PierreGeneralStore.getInstance());
         map.addBuilding(StarDropSaloon.getInstance());
         map.addBuilding(MarnieRanch.getInstance());
         map.addBuilding(CarpenterShop.getInstance());
         map.addBuilding(Blacksmith.getInstance());
         map.addBuilding(new NPCHome(35, 0, 8, 8));
-        map.addBuilding(new NPCHome(0, 35, 10, 23));
+        map.addBuilding(new NPCHome(0, 35, 10, 12));
         map.addBuilding(new NPCHome(43, 44, 11, 10));
         map.addBuilding(new NPCHome(89, 41, 11, 11));
         map.addBuilding(new NPCHome(43, 90, 14, 10));
@@ -104,6 +104,18 @@ public class ServerGameController {
             fillArea(map, farm.getGreenhouse());
             farm.getLakes().forEach(lake -> fillArea(map, lake));
             farm.getQuarries().forEach(quarry -> fillArea(map, quarry));
+        }
+        for (int i = 12; i < 17; i++) {
+            map.setGameObject(i, 24, "empty");
+            map.setGameObject(i + 70, 24, "empty");
+            map.setGameObject(i, 75, "empty");
+            map.setGameObject(i + 70, 75, "empty");
+        }
+        for (int i = 7; i < 12; i++) {
+            map.setGameObject(29, i, "empty");
+            map.setGameObject(29, i + 75, "empty");
+            map.setGameObject(70, i, "empty");
+            map.setGameObject(70, i + 75, "empty");
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (Player player : game.getPlayers()) {
@@ -123,19 +135,19 @@ public class ServerGameController {
             int random1 = random.nextInt(0, 100);
             int random2 = random.nextInt(0, 100);
             if (map.getGameObject(random1, random2).equals("empty") &&
-                Objects.equals(map.getGround(random1, random2).getRepresentation(), "SO")) {
+                map.getGround(random1, random2).equals(Ground.SOIL)) {
                 map.setGameObject(random1, random2, "grass");
             }
             random1 = random.nextInt(0, 100);
             random2 = random.nextInt(0, 100);
             if (map.getGameObject(random1, random2).equals("empty") &&
-                Objects.equals(map.getGround(random1, random2).getRepresentation(), "SO")) {
+                map.getGround(random1, random2).equals(Ground.SOIL)) {
                 map.setGameObject(random1, random2, "fiber");
             }
             random1 = random.nextInt(0, 100);
             random2 = random.nextInt(0, 100);
             if (map.getGameObject(random1, random2).equals("empty") &&
-                Objects.equals(map.getGround(random1, random2).getRepresentation(), "SO")) {
+                map.getGround(random1, random2).equals(Ground.SOIL)) {
                 map.setGameObject(random1, random2, "stone");
             }
         }
@@ -146,7 +158,7 @@ public class ServerGameController {
                 int random1 = random.nextInt(0, 30);
                 int random2 = random.nextInt(0, 25);
                 if (map.getGameObject(x + random1, y + random2).equals("empty") &&
-                    Objects.equals(map.getGround(x + random1, y + random2).getRepresentation(), "SO")) {
+                    map.getGround(random1, random2).equals(Ground.SOIL)) {
                     Crop object = ObjectsRegistry.getRandomCrop(Season.SPRING);
                     game.addToUpdateByDayObjects(object);
                     map.setGameObject(x + random1, y + random2, object);
@@ -154,13 +166,13 @@ public class ServerGameController {
                 random1 = random.nextInt(0, 30);
                 random2 = random.nextInt(0, 25);
                 if (map.getGameObject(x + random1, y + random2).equals("empty") &&
-                    Objects.equals(map.getGround(x + random1, y + random2).getRepresentation(), "SO")) {
+                    map.getGround(random1, random2).equals(Ground.SOIL)) {
                     map.setGameObject(x + random1, y + random2, ObjectsRegistry.getRandomForagingCrop(Season.SPRING));
                 }
                 random1 = random.nextInt(0, 30);
                 random2 = random.nextInt(0, 25);
                 if (map.getGameObject(x + random1, y + random2).equals("empty") &&
-                    Objects.equals(map.getGround(x + random1, y + random2).getRepresentation(), "SO")) {
+                    map.getGround(random1, random2).equals(Ground.SOIL)) {
                     Tree tree = ObjectsRegistry.getRandomTree(Season.SPRING);
                     game.addToUpdateByDayObjects(tree);
                     map.setGameObject(x + random1, y + random2, tree);
@@ -176,6 +188,9 @@ public class ServerGameController {
                     }
                 }
             }
+        }
+        for (Player player : game.getPlayers()) {
+            System.out.println(player.getX() + " " + player.getY());
         }
         for (int connId : game.getPlayersByConnectionId().keySet()) {
             MainServer.send(MainServer.getConnectionById(connId), "gameGenerated", new SimpleList(game, "hello"));

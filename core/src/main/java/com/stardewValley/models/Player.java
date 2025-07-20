@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.livingThing.Animal;
@@ -110,6 +111,7 @@ public class Player {
 
     public Sprite getSprite() {
         if (sprite == null) {
+            System.out.println(x + "," + y );
             walkingTime = 0;
             sprite = new Sprite(getAnimationKeyFrame(8));
             sprite.setY(y*TILE_SIZE);
@@ -400,8 +402,8 @@ public class Player {
 
     public int getY() {return y;}
 
-    public void setY(float y) {
-        this.y = Math.round(y);
+    public void setY(int y) {
+        this.y = y;
         if (sprite != null) sprite.setY(y * TILE_SIZE);
     }
 
@@ -415,13 +417,21 @@ public class Player {
     }
 
     public void setFloatX(float x) {
-        this.x = MathUtils.clamp(Math.round(x / TILE_SIZE), 0, 99);
-        if (sprite != null) sprite.setX(MathUtils.clamp(x, 0, 99 * TILE_SIZE));
+        int destX = MathUtils.clamp(Math.round(x / TILE_SIZE), 0, 99);
+        Tile tile = ClientGameController.game.getGameMap().getTile(destX,y);
+        if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
+            this.x = destX;
+            if (sprite != null) sprite.setX(MathUtils.clamp(x, 0, 99 * TILE_SIZE));
+        }
     }
 
     public void setFloatY(float y) {
-        this.y = MathUtils.clamp(Math.round(y / TILE_SIZE), 0, 99);
-        if (sprite != null) sprite.setY(MathUtils.clamp(y, 0, 99 * TILE_SIZE));
+        int destY = MathUtils.clamp(Math.round(y / TILE_SIZE), 0, 99);
+        Tile tile = ClientGameController.game.getGameMap().getTile(x,destY);
+        if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
+            this.y = destY;
+            if (sprite != null) sprite.setY(MathUtils.clamp(y, 0, 99 * TILE_SIZE));
+        }
     }
 
     public float getFloatX() {

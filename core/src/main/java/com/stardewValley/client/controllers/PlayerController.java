@@ -18,12 +18,14 @@ public class PlayerController {
         this.game = game;
         this.player = player;
         player.setCurrent(true);
+        for (Player p : game.getPlayers()) {
+            p.getSprite();
+        }
     }
     public void update(float delta) {
         for (Player p : game.getPlayers()) {
             p.update(delta);
         }
-        draw();
     }
     public static int getDirection(float dx, float dy) {
         if (dy>0){

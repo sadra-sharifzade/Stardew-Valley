@@ -18,7 +18,7 @@ public enum NPC implements Updatable {
     HARVEY("Harvey", "Carpenter", 14, 49, List.of("coffee", "pickles", "wine"),
            generateHarveyDialogs(), generateHarveyRequests(), 40),
 
-    LEAH("Leah", "Jojo Mart Seller", 85, 45, List.of("salad", "wine", "grape"),
+    LEAH("Leah", "Joja Mart Seller", 85, 45, List.of("salad", "wine", "grape"),
          generateLeahDialogs(), generateLeahRequests(), 50),
     ROBIN("Robin", "Seller", 49, 86, List.of("wood", "iron bar", "spaghetti"),
           generateRobinDialogs(), generateRobinRequests(), 60);

@@ -9,7 +9,7 @@ import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 public enum Ground {
     SOIL("soil.png"),
     PLOWED_SOIL("plowed_soil.png"),
-    MOSAIC("mosaic.png"),
+    MOSAIC("soil.png"),
     ROCK("rock.png"),
     WATER("water.png"),
     ;

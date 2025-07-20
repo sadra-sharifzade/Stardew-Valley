@@ -50,7 +50,7 @@ public class ObjectsRegistry {
                 int sellPrice = Integer.parseInt(nextLine[3]);
                 int energy = Integer.parseInt(nextLine[4]);
                 String texturePath = nextLine[5];
-                if (texturePath.equals("")) texturePath = "general";
+                if (texturePath.equals("")) texturePath = name;
                 GameObject obj = switch (type) {
                     case "fishes" -> new Fish(shopPrice, sellPrice, energy, texturePath, name,
                                               Season.valueOf(nextLine[6].toUpperCase()));

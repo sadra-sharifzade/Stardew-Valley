@@ -167,7 +167,7 @@ public class GameMenuController {
     public static void generateMap() {
         var map = game.getGameMap();
         map.addBuilding(FishShop.getInstance());
-        map.addBuilding(JojoMart.getInstance());
+        map.addBuilding(JojaMart.getInstance());
         map.addBuilding(PierreGeneralStore.getInstance());
         map.addBuilding(StarDropSaloon.getInstance());
         map.addBuilding(MarnieRanch.getInstance());

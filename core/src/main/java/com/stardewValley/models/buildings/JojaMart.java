@@ -1,20 +1,36 @@
 package com.stardewValley.models.buildings;
 
-public class JojoMart extends Shop {
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.GameAssetManager;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
+
+public class JojaMart extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;
 
-    private static JojoMart jojoMart;
+    private static JojaMart jojaMart;
 
-    private JojoMart() {
-        super(64, 35, 10, 31, 9, 23, "jojo mart");
+    private JojaMart() {
+        super(64, 35, 10, 31, 9, 23, "joja mart");
         reset();
     }
 
-    public static JojoMart getInstance() {
-        if (jojoMart == null) {
-            jojoMart = new JojoMart();
+    public static JojaMart getInstance() {
+        if (jojaMart == null) {
+            jojaMart = new JojaMart();
         }
-        return jojoMart;
+        return jojaMart;
+    }
+
+    @Override
+    public Sprite getSprite() {
+        if (sprite == null) {
+            sprite = new Sprite(GameAssetManager.getInstance().getBuildingTexture(name));
+            sprite.setPosition(x*TILE_SIZE, y*TILE_SIZE);
+            sprite.setSize(width*TILE_SIZE, height*TILE_SIZE);
+            sprite.rotate90(true);
+        }
+        return sprite;
     }
 
     @Override
@@ -22,7 +38,7 @@ public class JojoMart extends Shop {
         super.reset();
 
         // Non-seasonal items
-        products.put("jojo cola", UNLIMITED);
+        products.put("joja cola", UNLIMITED);
         products.put("ancient seeds", 1);
         products.put("grass starter", UNLIMITED);
         products.put("sugar", UNLIMITED);

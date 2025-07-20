@@ -58,7 +58,7 @@ public class Shop extends Building {
             }
             return new Result(false, "already have deluxe pack");
         }
-        double coefficient = this.getName().equals("jojo mart") ? 1.25 : 1;
+        double coefficient = this.getName().equals("joja mart") ? 1.25 : 1;
         if (currentuser.getInventory().getDaraiy().size() < currentuser.getInventory().getType().getSize()) {
             for (String product : products.keySet()) {
                 if (product.equals(name)) {
