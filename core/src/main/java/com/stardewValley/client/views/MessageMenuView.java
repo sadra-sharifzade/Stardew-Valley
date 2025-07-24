@@ -12,9 +12,13 @@ import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.models.Game;
 
-public class WaitMenuView implements Screen {
+public class MessageMenuView implements Screen {
     private Stage stage;
     private Skin skin = GameAssetManager.getInstance().getSkin();
+    private String message;
+    public MessageMenuView(String title) {
+        message = title;
+    }
     public void end(Game game) {
         GameClient.getInstance().setScreen(new GameView(game));
         this.dispose();
@@ -23,7 +27,7 @@ public class WaitMenuView implements Screen {
     public void show() {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
-        Label title = new Label("Waiting For Other Players To Join And Creating The Game...", skin);
+        Label title = new Label(message, skin);
         title.setFillParent(true);
         title.setAlignment(Align.center);
         stage.addActor(title);

@@ -2,11 +2,10 @@ package com.stardewValley.models;
 
 import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.livingThing.NPC;
+import com.stardewValley.server.MainServer;
+import com.sun.tools.javac.Main;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Game {
@@ -28,6 +27,7 @@ public class Game {
     public Game(HashMap<Integer,Player> playersByConnectionId) {
         for (Player player : playersByConnectionId.values()){
             players.add(player);
+            player.setGame(this);
         };
         this.playersByConnectionId = playersByConnectionId;
         for (Integer id : playersByConnectionId.keySet()){
@@ -130,4 +130,15 @@ public class Game {
 
     public void removeFromUpdateByDayObjects(Updatable updatable) {updateByDayObjects.remove(updatable);}
 
+    public void changePlayerConnectionId(int lastConnectionId, int id,boolean inServer) {
+        playersByConnectionId.put(id, getPlayerByConnectionId(lastConnectionId));
+        playersByConnectionId.get(id).setConnectionId(id);
+        if (inServer){
+            for (Player player : players) {
+                if (player.getConnectionId() != id) {
+                    MainServer.send(player.getConnectionId(), "changePlayerConnectionId", List.of(lastConnectionId,id));
+                }
+            }
+        }
+    }
 }

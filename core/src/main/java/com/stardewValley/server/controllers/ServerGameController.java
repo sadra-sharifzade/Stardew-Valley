@@ -12,7 +12,6 @@ import com.stardewValley.server.MainServer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ServerGameController {
@@ -226,4 +225,13 @@ public class ServerGameController {
             }
         }
     }
+
+    public static void broadcastPlayerLeft(String username, Game game) {
+        for (Player player : game.getPlayers()) {
+            if (!player.getUsername().equals(username)) {
+                MainServer.send(player.getConnectionId(),"playerLeft",username);
+            }
+        }
+    }
+
 }

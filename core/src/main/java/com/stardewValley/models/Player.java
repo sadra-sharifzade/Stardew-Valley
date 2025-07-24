@@ -77,6 +77,7 @@ public class Player {
     private int lastDirection = 0;
     private int connectionId;
     private boolean isCurrent;
+    private Game game;
 
     public Player(User user, int connectionId) {
         this.username = user.getUsername();
@@ -120,6 +121,10 @@ public class Player {
         }
         return sprite;
     }
+
+    public Game getGame() {return game;}
+
+    public void setGame(Game game) {this.game = game;}
 
     public String getNickname() {return nickname;}
 
@@ -400,6 +405,8 @@ public class Player {
 
     public void setAskedForMarriage(boolean askedForMarriage) {isAskedForMarriage = askedForMarriage;}
 
+    public void setConnectionId(int connectionId) {this.connectionId = connectionId;}
+
     public int getY() {return y;}
 
     public void setY(int y) {
@@ -418,7 +425,7 @@ public class Player {
 
     public void setFloatX(float x) {
         int destX = MathUtils.clamp(Math.round(x / TILE_SIZE), 0, 99);
-        Tile tile = ClientGameController.game.getGameMap().getTile(destX,y);
+        Tile tile = game.getGameMap().getTile(destX,y);
         if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
             this.x = destX;
             if (sprite != null) sprite.setX(MathUtils.clamp(x, 0, 99 * TILE_SIZE));
@@ -427,7 +434,7 @@ public class Player {
 
     public void setFloatY(float y) {
         int destY = MathUtils.clamp(Math.round(y / TILE_SIZE), 0, 99);
-        Tile tile = ClientGameController.game.getGameMap().getTile(x,destY);
+        Tile tile = game.getGameMap().getTile(x,destY);
         if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
             this.y = destY;
             if (sprite != null) sprite.setY(MathUtils.clamp(y, 0, 99 * TILE_SIZE));

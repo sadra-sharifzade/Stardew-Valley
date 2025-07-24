@@ -162,20 +162,45 @@ public class GameClient extends Game {
                 handleCommand(connection, object);
             }
         });
-//        client.addListener(new Listener() {
-//            @Override
-//            public void disconnected(Connection connection) {
-//                new Thread(() -> {
-//                    try {
-//                        client.connect(5000, "localhost", 54555, 54777);
-//                    } catch (IOException e) {
-//                        e.printStackTrace();
-//                    }
-//                }).start();
-//            }
-//        });
+        client.addListener(new Listener() {
+            @Override
+            public void disconnected(Connection connection) {
+                Gdx.app.postRunnable(new Runnable() {
+                    public void run() {
+                        Screen screen = instance.getScreen();
+                        instance.setScreen(new MessageMenuView("You got disconnected from the game! Trying to reconnect..."));
+                        screen.dispose();
+                    }
+                });
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(2000);
+                        client.connect(15000, "localhost", 54555, 54777);
+                        if (currentUser != null) send("reconnect",currentUser.getId());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                }).start();
+            }
+        });
 
         client.start();
+        new Thread(() -> {
+            while (true) {
+                try {
+                    client.update(250);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                try {
+                    Thread.sleep(10);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
+        }).start();
         new Thread(() -> {
             try {
                 client.connect(15000, "localhost", 54555, 54777);
@@ -183,8 +208,7 @@ public class GameClient extends Game {
                 e.printStackTrace();
             }
         }).start();
-        this.setScreen(new RegisterMenuView());
-
+        setScreen(new RegisterMenuView());
     }
 
     private void handleCommand(Connection connection, Object object) {
@@ -210,6 +234,9 @@ public class GameClient extends Game {
             } else if (requestType.equals("stopWalking")) {
                 controller.stopWalking((List<Float>)objects);
                 return;
+            } else if (requestType.equals("changePlayerConnectionId")) {
+                ClientGameController.game.changePlayerConnectionId((int)objects.get(0),(int)objects.get(1),false);
+                return;
             }
         } else if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
@@ -229,10 +256,10 @@ public class GameClient extends Game {
                 Gdx.app.postRunnable(new Runnable() {
                     public void run() {
                         int tries = 0;
-                        while (!(instance.getScreen() instanceof WaitMenuView) && tries < 10000000) {
+                        while (!(instance.getScreen() instanceof MessageMenuView) && tries < 10000000) {
                             tries++;
                         }
-                        if ((instance.getScreen() instanceof WaitMenuView)) ((WaitMenuView) instance.getScreen()).end(
+                        if ((instance.getScreen() instanceof MessageMenuView)) ((MessageMenuView) instance.getScreen()).end(
                             (com.stardewValley.models.Game) ((SimpleList) simpleObject.value).deserialize());
                     }
                 });
@@ -246,7 +273,15 @@ public class GameClient extends Game {
                     }
                 });
                 return;
-
+            } else if (simpleObject.requestType.equals("playerLeft")) {
+                Gdx.app.postRunnable(new Runnable() {
+                    public void run() {
+                        Screen screen = instance.getScreen();
+                        instance.setScreen(new MainMenuView());
+                        screen.dispose();
+                    }
+                });
+                return;
             }
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);

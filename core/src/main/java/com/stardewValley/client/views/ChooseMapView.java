@@ -41,7 +41,7 @@ public class ChooseMapView implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 GameClient.send("mapChoose", mapNames.getSelectedIndex());
-                GameClient.getInstance().setScreen(new WaitMenuView());
+                GameClient.getInstance().setScreen(new MessageMenuView("Waiting For Other Players To Join And Creating The Game..."));
                 ChooseMapView.this.dispose();
             }
         });
