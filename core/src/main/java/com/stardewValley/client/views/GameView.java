@@ -10,7 +10,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
@@ -22,35 +24,58 @@ import com.stardewValley.models.Player;
 import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class GameView implements Screen, InputProcessor {
-    public static SpriteBatch batch;
-    public static Stage stage;
+    public static SpriteBatch batch = new SpriteBatch();
+    public static Stage hudStage;
     public static boolean pauseGame = false;
+    private static GameView instance;
     private Skin skin = GameAssetManager.getInstance().getSkin();
-    ;
     private Game game;
     private Player player;
     private GameMap gameMap;
     private OrthographicCamera camera;
     private ScreenViewport viewport;
+    private ScreenViewport hudViewport;
     public ClientGameController controller;
 
     //for thunder
     private final LightningEffect lightningEffect = new LightningEffect();
-
-    public GameView(Game game) {
+    public static GameView getInstance() {
+        return instance;
+    }
+    public static Game getGame() {
+        return instance.game;
+    }
+    public static Player getPlayer() {
+        return instance.player;
+    }
+    private GameView(Game game) {
         this.game = game;
-        batch = new SpriteBatch();
         gameMap = game.getGameMap();
         player = game.getPlayerByConnectionId(GameClient.getInstance().getClient().getID());
         controller = new ClientGameController(game, player);
         GameClient.setController(controller);
     }
+
+    public static void init(Game game) {
+        instance = new GameView(game);
+    }
+
     @Override
     public void show() {
-        stage = new Stage(viewport = new ScreenViewport(camera = new OrthographicCamera()));
+        viewport = new ScreenViewport(camera = new OrthographicCamera());
+        viewport.apply();
         Gdx.input.setInputProcessor(this);
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         //camera.zoom = 4f;
+        hudViewport = new ScreenViewport();
+        hudStage = new Stage(hudViewport, batch);
+
+        //TODO Amir sample HUD
+        Label label = new Label("Hello", skin);
+        Table table = new Table();
+        table.setFillParent(true);
+        table.add(label).left();
+        hudStage.addActor(table);
 
     }
 
@@ -58,7 +83,6 @@ public class GameView implements Screen, InputProcessor {
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        viewport.apply();
         camera.position.x = player.getFloatX();
         camera.position.y = player.getFloatY();
         float halfWidth = camera.viewportWidth / 2f;
@@ -79,7 +103,8 @@ public class GameView implements Screen, InputProcessor {
             }
         }
         batch.end();
-        stage.draw();
+        hudStage.act(delta);
+        hudStage.draw();
 
         //for thunder
         lightningEffect.update(delta);
@@ -93,7 +118,8 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        viewport.update(width, height, true);
+        hudViewport.update(width, height, true);
     }
 
     @Override
@@ -107,7 +133,7 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public void dispose() {
-        stage.dispose();
+        hudStage.dispose();
         lightningEffect.dispose();
     }
 

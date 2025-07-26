@@ -20,7 +20,8 @@ public class MessageMenuView implements Screen {
         message = title;
     }
     public void end(Game game) {
-        GameClient.getInstance().setScreen(new GameView(game));
+        GameView.init(game);
+        GameClient.getInstance().setScreen(GameView.getInstance());
         this.dispose();
     }
     @Override

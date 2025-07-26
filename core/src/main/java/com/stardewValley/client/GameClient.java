@@ -187,7 +187,7 @@ public class GameClient extends Game {
         });
 
         client.start();
-        new Thread(() -> {
+        Thread update = new Thread(() -> {
             while (true) {
                 try {
                     client.update(250);
@@ -200,7 +200,9 @@ public class GameClient extends Game {
                     break;
                 }
             }
-        }).start();
+        });
+        update.setDaemon(true);
+        update.start();
         new Thread(() -> {
             try {
                 client.connect(15000, "localhost", 54555, 54777);
