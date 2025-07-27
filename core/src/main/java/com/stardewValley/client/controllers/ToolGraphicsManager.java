@@ -10,16 +10,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.models.*;
-import com.stardewValley.models.livingThing.Animal;
 import com.stardewValley.models.naturalResources.Tree;
-import com.stardewValley.models.naturalResources.Crop;
-import com.stardewValley.models.naturalResources.ForagingCrops;
 import com.stardewValley.models.tools.*;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.stardewValley.client.views.GameView.hudStage;
 
 public class ToolGraphicsManager {
     private static final ToolGraphicsManager instance = new ToolGraphicsManager();
@@ -81,7 +77,7 @@ public class ToolGraphicsManager {
         main.add(inventoryTable).left().row();
 
         main.add(new Label("Current Tool:", skin)).left().padTop(10).row();
-        currentToolImage = new Image(new Texture(Gdx.files.internal("textures/tools/none.png")));
+        currentToolImage = new Image(new Texture(Gdx.files.internal("textures/tools/hoe.png")));
         main.add(currentToolImage).size(64).pad(5).left();
 
         this.mainTable = main;
@@ -111,81 +107,12 @@ public class ToolGraphicsManager {
             used=result.isSuccess();
             showTooltip(result.getMessage());
         }
-//        if (tool instanceof Hoe hoe) {
-//            used = tryUseHoe(hoe, tile);
-//        } else if (tool instanceof Axe axe) {
-//            used = tryUseAxe(axe, tile);
-//        } else if (tool instanceof Pickaxe pickaxe) {
-//            used = tryUsePickaxe(pickaxe, tile);
-//        } else if (tool instanceof WateringCan can) {
-//            used = tryUseWateringCan(can, tile);
-//        } else if (tool instanceof MilkPail pail) {
-//            used = tryUseMilkPail(pail, tile);
-//        } else if (tool instanceof Shear shear) {
-//            used = tryUseShear(shear, tile);
-//        } else if (tool instanceof Scythe scythe) {
-//            used = tryUseScythe(scythe, tile);
-//        }
 
         if (used) {
             playToolAnimation(tool);
-            updateEnergyUI();
         }
     }
 
-    private boolean tryUseHoe(Hoe hoe, Tile tile) {
-        if (!tile.getGameObject().getName().equals("empty") || tile.getGround() != Ground.SOIL) {
-            showTooltip("Only usable on empty soil.");
-            return false;
-        }
-        if (!player.increaseEnergy(-hoe.getEnergy(player))) {
-            showTooltip("Not enough energy.");
-            return false;
-        }
-        tile.setGround(Ground.PLOWED_SOIL);
-        showTooltip("Plowed ground.");
-        return true;
-    }
-
-    private boolean tryUseAxe(Axe axe, Tile tile) {
-        GameObject obj = tile.getGameObject();
-        if (obj instanceof Tree) {
-            player.getInventory().addToInventory("wood", 3);
-            tile.setGameObject(ObjectsRegistry.create("empty"));
-            player.increaseForagingExperience(10);
-            player.increaseEnergy(-axe.getEnergy(player));
-            showTooltip("Chopped tree.");
-            return true;
-        }
-        showTooltip("Nothing to chop.");
-        player.increaseEnergy(-axe.getFailedEnergy(player));
-        return false;
-    }
-
-    private boolean tryUsePickaxe(Pickaxe pickaxe, Tile tile) {
-//        return pickaxe.use(player.getDirection()).isSuccess();
-        return false;
-    }
-
-    private boolean tryUseWateringCan(WateringCan can, Tile tile) {
-//        return can.use(player.getDirection()).isSuccess();
-        return false;
-    }
-
-    private boolean tryUseMilkPail(MilkPail pail, Tile tile) {
-//        return pail.use(player.getDirection()).isSuccess();
-        return false;
-    }
-
-    private boolean tryUseShear(Shear shear, Tile tile) {
-//        return shear.use(player.getDirection()).isSuccess();
-        return false;
-    }
-
-    private boolean tryUseScythe(Scythe scythe, Tile tile) {
-//        return scythe.use(player.getDirection()).isSuccess();
-        return false;
-    }
 
     private void showTooltip(String msg) {
         Label label = new Label(msg, skin);
@@ -217,11 +144,7 @@ public class ToolGraphicsManager {
 
 
     private void playToolAnimation(Tool tool) {
-        // TODO: Optional animation or sound
-    }
-
-    private void updateEnergyUI() {
-        // TODO: Hook your energy bar update here
+        // TODO: Optional animation
     }
 
     public boolean isClickOnToolUI(int screenX, int screenY) {
