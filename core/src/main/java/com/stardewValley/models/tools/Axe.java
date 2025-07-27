@@ -14,12 +14,7 @@ public class Axe extends Tool {
 
     @Override
     public Result use(int direction) {
-        if (direction < 1 || direction > 9 || direction == 5) {
-            return new Result(false, "Invalid direction!");
-        }
-
-        Game game = ClientGameController.game;
-        Player player = game.getCurrentPlayer();
+        Player player = ClientGameController.player;
         Tile tile = player.getTile(direction);
 
         if (player.getEnergy() < getEnergy(player)) {

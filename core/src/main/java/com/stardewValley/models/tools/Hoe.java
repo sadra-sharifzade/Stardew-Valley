@@ -10,19 +10,9 @@ public class Hoe extends Tool {
 
     @Override
     public Result use(int direction) {
-
-        if (direction < 1 || direction > 9 || direction == 5) {
-            return new Result(false, "invalid direction!");
-        }
-
-        Game game = ClientGameController.game;
-        Player player = game.getCurrentPlayer();
+        Player player = ClientGameController.player;
         Tile tile = player.getTile(direction);
         Ground ground = tile.getGround();
-
-        if (tile == null) {
-            return new Result(false, "out of map!");
-        }
 
         if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "you don't have enough energy !");

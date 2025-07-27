@@ -214,7 +214,6 @@ public class Player {
            4 5 6
            7 8 9
          */
-        if (direction == 5 || direction < 1 || direction > 9) throw new IndexOutOfBoundsException();
         int[] dx = {-1, 0, 1, -1, 0, 1, -1, 0, 1};
         int[] dy = {-1, -1, -1, 0, 0, 0, 1, 1, 1};
         GameMap gameMap = ClientGameController.game.getGameMap();

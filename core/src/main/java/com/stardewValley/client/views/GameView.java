@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.controllers.ToolGraphicsManager;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
@@ -70,11 +71,6 @@ public class GameView implements Screen, InputProcessor {
         hudViewport = new ScreenViewport();
         hudStage = new Stage(hudViewport, batch);
 
-        InputMultiplexer multiplexer = new InputMultiplexer();
-        multiplexer.addProcessor(hudStage);
-        multiplexer.addProcessor(this);
-        Gdx.input.setInputProcessor(multiplexer);
-
         //TODO Amir sample HUD
         Label label = new Label("Hello", skin);
         Table table = new Table();
@@ -82,9 +78,16 @@ public class GameView implements Screen, InputProcessor {
         table.add(label).left();
         hudStage.addActor(table);
 
+        InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(hudStage);
+        multiplexer.addProcessor(this);
+        Gdx.input.setInputProcessor(multiplexer);
+
+        ToolGraphicsManager.getInstance().init(hudStage, skin, player);
         menuWindow = new MenuWindow(player, skin);
         menuWindow.setVisible(false);
         hudStage.addActor(menuWindow);
+
 
     }
 
@@ -169,6 +172,12 @@ public class GameView implements Screen, InputProcessor {
             return true;
         }
 
+        if (keycode == Input.Keys.T) {
+            ToolGraphicsManager.getInstance().toggleToolMenu();
+            return true;
+        }
+
+
         controller.handleKeyPress(keycode);
         return true;
     }
@@ -185,8 +194,45 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        if (button == Input.Buttons.LEFT) {
+            if (ToolGraphicsManager.getInstance().isClickOnToolUI(screenX, screenY)) {
+                return false;
+            }
+
+            int dir = getDirectionFromMouse(screenX, screenY);
+            ToolGraphicsManager.getInstance().useTool(dir);
+            return true;
+        }
+
         return false;
     }
+
+    private int getDirectionFromMouse(int x, int y) {
+        int screenWidth = Gdx.graphics.getWidth();
+        int screenHeight = Gdx.graphics.getHeight();
+
+        if (x < screenWidth/3 && y < screenHeight/3) return 7;
+
+        if (x > screenWidth/3 && x < 2*screenWidth/3 && y < screenHeight/3) return 8;
+
+        if (x > 2*screenWidth/3 && y < screenHeight/3) return 9;
+
+        if (x < screenWidth/3 && y > screenHeight/3 && y < 2*screenHeight/3) return 4;
+
+        if (x > screenWidth/3 && x < 2*screenWidth/3 &&
+            y > screenHeight/3 && y < 2*screenHeight/3) return 5;
+
+        if (x > 2*screenWidth/3 && y > screenHeight/3 && y < 2*screenHeight/3) return 6;
+
+        if (x < screenWidth/3 && y > 2*screenHeight/3) return 1;
+
+        if (x > screenWidth/3 && x < 2*screenWidth/3 && y > 2*screenHeight/3) return 2;
+
+        if (x > 2*screenWidth/3 && y > 2*screenHeight/3) return 3;
+
+        return 5;
+    }
+
 
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {

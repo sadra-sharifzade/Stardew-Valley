@@ -207,11 +207,16 @@ public class GameClient extends Game {
         new Thread(() -> {
             try {
                 client.connect(15000, "localhost", 54555, 54777);
+                Gdx.app.postRunnable(new Runnable() {
+                    public void run() {
+                        setScreen(new RegisterMenuView());
+                    }
+                });
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }).start();
-        setScreen(new RegisterMenuView());
+
     }
 
     private void handleCommand(Connection connection, Object object) {
