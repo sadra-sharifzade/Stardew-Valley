@@ -54,7 +54,6 @@ public class BuildingController {
                 shopWindow.add(closeButton).pad(10).row();
 
                 hudStage.addActor(table);
-                Gdx.input.setInputProcessor(hudStage);
                 pauseGame = true;
             }
         }

@@ -45,9 +45,7 @@ public class ServerGameController {
             }
         }
         game.setOwner(App.getCurrentUser());
-        for (NPC npc : NPC.values()) {
-            game.addToUpdateByDayObjects(npc);
-        }
+
     }
 
     public static void selectFarm(int connId, int mapIndex) {

@@ -1,185 +1,149 @@
 package com.stardewValley.models.livingThing;
-
-import com.stardewValley.models.App;
-import com.stardewValley.models.Player;
-import com.stardewValley.models.Updatable;
-
-import java.util.ArrayList;
-import java.util.HashMap;
+import com.stardewValley.util.LocalLLMClient;
+import java.io.IOException;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
-public enum NPC implements Updatable {
-    SEBASTIAN("Sebastian", "Blacksmith", 48, 56, List.of("wool", "pumpkin pie", "pizza"),
-              generateSebastianDialogs(), generateSebastianRequests(), 20),
+public final class NPC {
+    public static final NPC SEBASTIAN = new NPC("Sebastian", "Blacksmith", 48, 56,
+                                                List.of("wool", "pumpkin pie", "pizza"), 20);
+    public static final NPC ABIGAIL = new NPC("Abigail", "Fisher", 38, 9,
+                                              List.of("stone", "iron ore", "coffee"), 30);
+    public static final NPC HARVEY = new NPC("Harvey", "Carpenter", 14, 49,
+                                             List.of("coffee", "pickles", "wine"), 40);
+    public static final NPC LEAH = new NPC("Leah", "Joja Mart Seller", 85, 45,
+                                           List.of("salad", "wine", "grape"), 50);
+    public static final NPC ROBIN = new NPC("Robin", "Seller", 49, 86,
+                                            List.of("wood", "iron bar", "spaghetti"), 60);
 
-    ABIGAIL("Abigail", "Fisher", 38, 9, List.of("stone", "iron ore", "coffee"),
-            generateAbigailDialogs(), generateAbigailRequests(), 30),
-    HARVEY("Harvey", "Carpenter", 14, 49, List.of("coffee", "pickles", "wine"),
-           generateHarveyDialogs(), generateHarveyRequests(), 40),
-
-    LEAH("Leah", "Joja Mart Seller", 85, 45, List.of("salad", "wine", "grape"),
-         generateLeahDialogs(), generateLeahRequests(), 50),
-    ROBIN("Robin", "Seller", 49, 86, List.of("wood", "iron bar", "spaghetti"),
-          generateRobinDialogs(), generateRobinRequests(), 60);
-
-    private final String name;
-    private final String job;
-    private final int x, y;
-    private final ArrayList<String> dialogs;
-    private final List<String> favorites;
-    private final HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> requestsAndRewards;
-    private int daysToThirdQuest;
-
-    NPC(String name, String job, int x, int y,
-        List<String> favorites,
-        ArrayList<String> dialogs,
-        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> requestsAndRewards,
-        int daysToThirdQuest) {
+    private NPC(String name, String job, int x, int y,
+                List<String> favorites, int daysToThirdQuest) {
         this.name = name;
         this.job = job;
         this.x = x;
         this.y = y;
         this.favorites = favorites;
-        this.dialogs = dialogs;
-        this.requestsAndRewards = requestsAndRewards;
         this.daysToThirdQuest = daysToThirdQuest;
+        this.quests = generateQuests();
     }
 
-    private static ArrayList<String> generateSebastianDialogs() {
-        return new ArrayList<>(List.of(
-                "Mornings are perfect for forging.",                  // Day
-                "Evening’s a good time to close the shop and relax.",// Night
-                "Spring always brings rusty old tools to fix.",       // Spring
-                "My forge gets real cold in winter, but I manage.",   // Winter
-                "Rain makes the metal hiss—kinda satisfying.",        // Rainy
-                "A sunny day means more business!",                   // Sunny
-                "You're becoming a regular here.",                    // Familiar
-                "I trust you with my best work now."                  // Very familiar
-        ));
+    private final String name;
+    private final String job;
+    private final int x, y;
+    private final List<String> favorites;
+    private final Map<String, Quest> quests;
+    private final int daysToThirdQuest;
+
+    public static NPC[] values() {
+        return new NPC[]{SEBASTIAN, ABIGAIL, HARVEY, LEAH, ROBIN};
     }
 
+    public String getDynamicResponse(Context context) {
+        String prompt = String.format(
+            "You are %s, a %s in a farming game. " +
+                "It's %s in %s, weather is %s. " +
+                "The player's friendship level with you is %d/100. " +
+                "Generate a short 1-sentence response in character.",
+            name, job, context.getTimeOfDay(), context.getSeason(),
+            context.getWeather(), context.getFriendshipLevel());
 
-    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateSebastianRequests() {
-        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
-        map.put("sebastian first quest", Map.entry(Map.entry("iron bar", 50), Map.entry("diamond", 2)));
-        map.put("sebastian second quest", Map.entry(Map.entry("stone", 150), Map.entry("quartz", 50)));
-        map.put("sebastian third quest", Map.entry(Map.entry("pumpkin pie", 1), Map.entry("money", 5000)));
-        return map;
-    }
-
-    private static ArrayList<String> generateAbigailDialogs() {
-        return new ArrayList<>(List.of(
-                "The fish bite more in the morning.",                 // Day
-                "Nights are peaceful by the river.",                  // Night
-                "Spring rivers are full of life.",                    // Spring
-                "Hard to fish with frozen lakes in winter.",          // Winter
-                "Rain makes for good fishing weather.",               // Rainy
-                "Clear skies, calm waters—perfect!",                  // Sunny
-                "I’ve seen you around the rivers a lot.",             // Familiar
-                "I saved a special lure just for you."                // Very familiar
-        ));
-    }
-
-
-    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateAbigailRequests() {
-        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
-        map.put("abigail first quest", Map.entry(Map.entry("gold bar", 1), Map.entry("friend", 1)));
-        map.put("abigail second quest", Map.entry(Map.entry("pumpkin", 1), Map.entry("money", 500)));
-        map.put("abigail third quest", Map.entry(Map.entry("wheat", 50), Map.entry("iridium sprinkler", 1)));
-        return map;
-    }
-
-
-    private static ArrayList<String> generateLeahDialogs() {
-        return new ArrayList<>(List.of(
-                "Mornings are busy with deliveries.",                 // Day
-                "I restock shelves before closing at night.",         // Night
-                "I love how everything blooms in spring.",            // Spring
-                "Winter sales are always slow.",                      // Winter
-                "Rain keeps most folks indoors.",                     // Rainy
-                "Sunny days bring more customers!",                   // Sunny
-                "You're one of my favorite customers.",               // Familiar
-                "You always get the best deals now."                  // Very familiar
-        ));
-    }
-
-
-    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateLeahRequests() {
-        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
-        map.put("leah first quest", Map.entry(Map.entry("wood", 10), Map.entry("money", 500)));
-        map.put("leah second quest", Map.entry(Map.entry("salmon", 1), Map.entry("recipe", 1)));
-        map.put("leah third quest", Map.entry(Map.entry("wood", 200), Map.entry("deluxe scarecrow", 3)));
-        return map;
-    }
-
-    private static ArrayList<String> generateHarveyDialogs() {
-        return new ArrayList<>(List.of(
-                "Morning light’s best for measuring wood.",           // Day
-                "I finish my plans in the evening.",                  // Night
-                "Spring wood smells the best.",                       // Spring
-                "I can barely feel my fingers building in winter.",   // Winter
-                "Rain swells the wood—makes it tricky.",              // Rainy
-                "Nice weather means faster progress on projects.",    // Sunny
-                "I’ve built half the town with you.",                 // Familiar
-                "I trust you with my rarest designs."                 // Very familiar
-        ));
-    }
-
-
-    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateHarveyRequests() {
-        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
-        map.put("harvey first quest", Map.entry(Map.entry("crop", 12), Map.entry("money", 750)));
-        map.put("harvey second quest", Map.entry(Map.entry("salmon", 1), Map.entry("friend", 1)));
-        map.put("harvey third quest", Map.entry(Map.entry("wine", 1), Map.entry("salad", 5)));
-        return map;
-    }
-
-    private static ArrayList<String> generateRobinDialogs() {
-        return new ArrayList<>(List.of(
-                "People shop more in the morning rush.",              // Day
-                "Night sales are more relaxed.",                      // Night
-                "Spring is great for selling flower seeds.",          // Spring
-                "Winter makes me focus on warmer items.",             // Winter
-                "Rainy days keep the store quiet.",                   // Rainy
-                "Sunny days bring crowds!",                           // Sunny
-                "You've got an eye for quality.",                     // Familiar
-                "I'll give you my best prices."                       // Very familiar
-        ));
-    }
-
-
-    private static HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> generateRobinRequests() {
-        HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> map = new HashMap<>();
-        map.put("robin first quest", Map.entry(Map.entry("wood", 80), Map.entry("money", 1000)));
-        map.put("robin second quest", Map.entry(Map.entry("iron bar", 10), Map.entry("bee house", 3)));
-        map.put("robin third quest", Map.entry(Map.entry("wood", 1000), Map.entry("money", 25000)));
-        return map;
-    }
-
-
-    public String getName() {return name;}
-
-    public String getJob() {return job;}
-
-    public int getX() {return x;}
-
-    public int getY() {return y;}
-
-    public List<String> getFavorites() {return favorites;}
-
-    public String getDialog(int i) {return dialogs.get(i);}
-
-    public HashMap<String, Map.Entry<Map.Entry<String, Integer>, Map.Entry<String, Integer>>> getRequestsAndRewards() {return requestsAndRewards;}
-
-
-    @Override
-    public void update() {
-        daysToThirdQuest--;
-        if (daysToThirdQuest == 0) {
-            for (Player player : App.getCurrentGame().getPlayers()) {
-                player.getActiveQuests().add(name.toLowerCase() + " third quest");
-            }
+        try {
+            String aiResponse = LocalLLMClient.getAIResponse(prompt);
+            return name + ": \"" + aiResponse + "\"";
+        } catch (IOException e) {
+            return name + ": \"Hello there!\" (Error: " + e.getMessage() + ")";
         }
     }
+
+    private Map<String, Quest> generateQuests() {
+        Map<String, Quest> quests = new HashMap<>();
+
+        switch (this.name.toLowerCase()) {
+            case "sebastian":
+                quests.put("sebastian first quest", new Quest(
+                    new QuestThing("iron bar", 50),
+                    new QuestThing("diamond", 2)));
+                quests.put("sebastian second quest", new Quest(
+                    new QuestThing("stone", 150),
+                    new QuestThing("quartz", 50)));
+                quests.put("sebastian third quest", new Quest(
+                    new QuestThing("pumpkin pie", 1),
+                    new QuestThing("money", 5000)));
+                break;
+            case "abigail":
+                quests.put("abigail first quest", new Quest(
+                    new QuestThing("gold bar", 1),
+                    new QuestThing("friend", 1)));
+                quests.put("abigail second quest", new Quest(
+                    new QuestThing("pumpkin", 1),
+                    new QuestThing("money", 500)));
+                quests.put("abigail third quest", new Quest(
+                    new QuestThing("wheat", 50),
+                    new QuestThing("iridium sprinkler", 1)));
+                break;
+            case "leah":
+                quests.put("leah first quest", new Quest(
+                    new QuestThing("wood", 10),
+                    new QuestThing("money", 500)));
+                quests.put("leah second quest", new Quest(
+                    new QuestThing("salmon", 1),
+                    new QuestThing("recipe", 1)));
+                quests.put("leah third quest", new Quest(
+                    new QuestThing("wood", 200),
+                    new QuestThing("deluxe scarecrow", 3)));
+                break;
+            case "harvey":
+                quests.put("harvey first quest", new Quest(
+                    new QuestThing("crop", 12),
+                    new QuestThing("money", 750)));
+                quests.put("harvey second quest", new Quest(
+                    new QuestThing("salmon", 1),
+                    new QuestThing("friend", 1)));
+                quests.put("harvey third quest", new Quest(
+                    new QuestThing("wine", 1),
+                    new QuestThing("salad", 5)));
+                break;
+            case "robin":
+                quests.put("robin first quest", new Quest(
+                    new QuestThing("wood", 80),
+                    new QuestThing("money", 1000)));
+                quests.put("robin second quest", new Quest(
+                    new QuestThing("iron bar", 10),
+                    new QuestThing("bee house", 3)));
+                quests.put("robin third quest", new Quest(
+                    new QuestThing("wood", 1000),
+                    new QuestThing("money", 25000)));
+                break;
+        }
+        return quests;
+    }
+
+    // Getters
+    public String getName() { return name; }
+    public String getJob() { return job; }
+    public int getX() { return x; }
+    public int getY() { return y; }
+    public List<String> getFavorites() { return favorites; }
+    public Map<String, Quest> getQuests() { return quests; }
+    public int getDaysToThirdQuest() { return daysToThirdQuest; }
+}
+class Context {
+    private String timeOfDay;
+    private String season;
+    private int friendshipLevel;
+    private String weather;
+
+    public Context(String timeOfDay, String season, int friendshipLevel, String weather) {
+        this.timeOfDay = timeOfDay;
+        this.season = season;
+        this.friendshipLevel = friendshipLevel;
+        this.weather = weather;
+    }
+
+    // Getters
+    public String getTimeOfDay() { return timeOfDay; }
+    public String getSeason() { return season; }
+    public int getFriendshipLevel() { return friendshipLevel; }
+    public String getWeather() { return weather; }
 }

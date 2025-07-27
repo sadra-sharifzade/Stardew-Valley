@@ -1,5 +1,6 @@
 package com.stardewValley.models.naturalResources;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.App;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Ground;
@@ -76,15 +77,15 @@ public class Tree extends GameObject implements Plantable {
 
     @Override
     public void update() {
-        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) ||
-                App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) &&
-                !(App.getCurrentGame().getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
+        if (isWatered() || ((ClientGameController.game.getCurrentWeather().equals(Weather.RAINY) ||
+                ClientGameController.game.getCurrentWeather().equals(Weather.STORMY)) &&
+                !(ClientGameController.game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;
             if (notWateredCount == 2) {
-                App.getCurrentGame().getGameMap().setGameObject(x, y, "empty");
-                App.getCurrentGame().getGameMap().setGround(x, y, Ground.SOIL);
+                ClientGameController.game.getGameMap().setGameObject(x, y, "empty");
+                ClientGameController.game.getGameMap().setGround(x, y, Ground.SOIL);
             }
         }
         isWatered = false;

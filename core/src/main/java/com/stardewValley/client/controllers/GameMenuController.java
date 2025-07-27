@@ -98,7 +98,7 @@ public class GameMenuController {
             playerList.add(user);
         }
         playerList.add(App.getCurrentUser());
-        game = App.getCurrentGame();
+        game = ClientGameController.game;
         for (Player player : game.getPlayers()) {
             player.setCurrentGameId(game.getId());
             for (Player player1 : game.getPlayers()) {
@@ -111,9 +111,7 @@ public class GameMenuController {
             }
         }
         game.setOwner(App.getCurrentUser());
-        for (NPC npc : NPC.values()) {
-            game.addToUpdateByDayObjects(npc);
-        }
+
         selectFarm(scanner);
         generateMap();
         App.setIsGameStarted(true);
@@ -465,7 +463,7 @@ public class GameMenuController {
         return (path.size() + 10 * numTurns)/20;
     }
     /*public static List<int[]> findPath(int startX, int startY, int goalX, int goalY) {
-        GameMap map = App.getCurrentGame().getGameMap();
+        GameMap map = ClientGameController.game.getGameMap();
         boolean[][] visited = new boolean[100][100];
         int[][][] parent = new int[100][100][2];
         int[][] gScore = new int[100][100];
@@ -2219,7 +2217,7 @@ public class GameMenuController {
     }
 
 
-    public static Result meetNPC(String npcName) {
+    /*public static Result meetNPC(String npcName) {
         Player player = game.getCurrentPlayer();
         NPC npc = null;
         try {
@@ -2342,7 +2340,7 @@ public class GameMenuController {
             return new Result(true, "you finished quest \"" + questName + "\"");
         }
         return new Result(false, "you are not beside of " + npcName);
-    }
+    }*/
 
     public static Result showFriendshipWithUser(String username) {
         return new Result(true, "friendship with " + username + ": " +

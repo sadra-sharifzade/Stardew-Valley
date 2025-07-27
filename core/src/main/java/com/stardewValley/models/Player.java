@@ -217,7 +217,7 @@ public class Player {
         if (direction == 5 || direction < 1 || direction > 9) throw new IndexOutOfBoundsException();
         int[] dx = {-1, 0, 1, -1, 0, 1, -1, 0, 1};
         int[] dy = {-1, -1, -1, 0, 0, 0, 1, 1, 1};
-        GameMap gameMap = App.getCurrentGame().getGameMap();
+        GameMap gameMap = ClientGameController.game.getGameMap();
         return gameMap.getTile((int) x + dx[direction - 1], (int) y + dy[direction - 1]);
     }
 
@@ -292,8 +292,8 @@ public class Player {
 
 
     public Building getCurrentBuilding() {
-        if (App.getCurrentGame().getGameMap().getTile((int) x, (int) y).getArea() instanceof Building) {
-            return (Building) App.getCurrentGame().getGameMap().getTile((int) x, (int) y).getArea();
+        if (ClientGameController.game.getGameMap().getTile((int) x, (int) y).getArea() instanceof Building) {
+            return (Building) ClientGameController.game.getGameMap().getTile((int) x, (int) y).getArea();
         }
         return null;
     }

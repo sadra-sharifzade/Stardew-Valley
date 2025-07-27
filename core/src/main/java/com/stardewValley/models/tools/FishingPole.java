@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.livingThing.Fish;
@@ -12,12 +13,12 @@ public abstract class FishingPole extends GameObject {
     }
 
     public Result use(Player player) {
-        Season season = App.getCurrentGame().getDateAndTime().getCurrentSeason();
+        Season season = ClientGameController.game.getDateAndTime().getCurrentSeason();
 
         Fish fish = ObjectsRegistry.getRandomFish(season, player);
 
         double M = 0;
-        switch (App.getCurrentGame().getCurrentWeather()) {
+        switch (ClientGameController.game.getCurrentWeather()) {
             case RAINY -> M = 1.2;
             case SUNNY -> M = 1.5;
             case STORMY -> M = 0.5;

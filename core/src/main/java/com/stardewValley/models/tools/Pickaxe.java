@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 
 public class Pickaxe extends Tool {
@@ -14,7 +15,7 @@ public class Pickaxe extends Tool {
             return new Result(false, "invalid direction!");
         }
 
-        Game game = App.getCurrentGame();
+        Game game = ClientGameController.game;
         Player player = game.getCurrentPlayer();
         Tile tile = player.getTile(direction);
         Ground ground = tile.getGround();
@@ -103,7 +104,7 @@ public class Pickaxe extends Tool {
             energyCost = Math.max(energyCost - 1, 0);
         }
 
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
     }
 
     private Result handleMineralMining(Player player, Tile tile, String itemName) {
@@ -153,7 +154,7 @@ public class Pickaxe extends Tool {
     }
 
     public int getFailedEnergy(Player player) {
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() *
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() *
                 Math.max(getEnergy(player) - 1, 0));
     }
 }

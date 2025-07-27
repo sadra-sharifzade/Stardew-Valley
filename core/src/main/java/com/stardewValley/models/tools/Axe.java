@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.naturalResources.Tree;
 
@@ -17,7 +18,7 @@ public class Axe extends Tool {
             return new Result(false, "Invalid direction!");
         }
 
-        Game game = App.getCurrentGame();
+        Game game = ClientGameController.game;
         Player player = game.getCurrentPlayer();
         Tile tile = player.getTile(direction);
 
@@ -68,7 +69,7 @@ public class Axe extends Tool {
     @Override
     public int getEnergy(Player player) {
         int energyCost = 5 - toolLevel.getLevel();
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
     }
 
     private String getRandomForagingSeed() {
@@ -81,7 +82,7 @@ public class Axe extends Tool {
     }
 
     public int getFailedEnergy(Player player) {
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() *
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() *
                 Math.max(getEnergy(player) - 1, 0));
     }
 }

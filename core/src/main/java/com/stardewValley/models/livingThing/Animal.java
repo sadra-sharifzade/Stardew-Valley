@@ -1,5 +1,6 @@
 package com.stardewValley.models.livingThing;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.AnimalHolder;
 
@@ -86,7 +87,7 @@ public class Animal extends GameObject implements Updatable {
 
     @Override
     public void update() {
-        GameMap map = App.getCurrentGame().getGameMap();
+        GameMap map = ClientGameController.game.getGameMap();
         if (!(map.getTile(this.getX(), this.getY()).getArea() instanceof AnimalHolder)) {
             owner.increaseAnimalFriendship(this, -20);
         }

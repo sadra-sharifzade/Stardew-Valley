@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.livingThing.Animal;
 
@@ -14,7 +15,7 @@ public class MilkPail extends Tool {
             return new Result(false, "invalid direction!");
         }
 
-        Game game = App.getCurrentGame();
+        Game game = ClientGameController.game;
         Player player = game.getCurrentPlayer();
         Tile tile = player.getTile(direction);
 
@@ -56,6 +57,6 @@ public class MilkPail extends Tool {
 
     @Override
     public int getEnergy(Player player) {
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * 4);
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * 4);
     }
 }

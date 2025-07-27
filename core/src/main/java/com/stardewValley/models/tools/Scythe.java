@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.ForagingCrops;
@@ -16,7 +17,7 @@ public class Scythe extends Tool {
             return new Result(false, "invalid direction!");
         }
 
-        Game game = App.getCurrentGame();
+        Game game = ClientGameController.game;
         Player player = game.getCurrentPlayer();
         Tile tile = player.getTile(direction);
 
@@ -89,6 +90,6 @@ public class Scythe extends Tool {
 
     @Override
     public int getEnergy(Player player) {
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * 2);
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * 2);
     }
 }

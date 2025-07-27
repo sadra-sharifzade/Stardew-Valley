@@ -1,5 +1,7 @@
 package com.stardewValley.models;
 
+import com.stardewValley.client.controllers.ClientGameController;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -79,7 +81,7 @@ public class Artisan extends GameObject implements Updatable {
                 if (item.remainingTime <= 0) {
                     item.remainingTime = item.processingTime;
                     isGettable = true;
-                    App.getCurrentGame().removeFromUpdateByTimeObjects(this);
+                    ClientGameController.game.removeFromUpdateByTimeObjects(this);
                 }
                 break;
             }
