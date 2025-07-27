@@ -217,6 +217,7 @@ public class GameClient extends Game {
             }
         }).start();
 
+
     }
 
     private void handleCommand(Connection connection, Object object) {

@@ -57,7 +57,6 @@ public class DateAndTime {
                 for (int i = 0; i < 3; i++) {
                     int x = player.getFarm().getX() + random.nextInt(0, player.getFarm().getWidth());
                     int y = player.getFarm().getY() + random.nextInt(0, player.getFarm().getHeight());
-                    GameMenuController.cheatThor(x, y);
                 }
             }
             for (Quarry quarry : player.getFarm().getQuarries()) {
@@ -98,7 +97,6 @@ public class DateAndTime {
                 ((Shop) building).reset();
             }
         }
-        GameMenuController.crowAttack();
 
         if (day > 28) {
             day = 1;
