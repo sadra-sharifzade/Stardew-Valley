@@ -24,6 +24,7 @@ public class Game {
     private transient Set<Integer> remainingConnectionsToChooseMap = new HashSet<>();
     private short playersExitVote;
     private String exitPlayerUsername;
+    private short forceTerminateVote;
 
     public Game() {}
 
@@ -181,6 +182,16 @@ public class Game {
     }
 
     public void startForceTerminate() {
-
+        forceTerminateVote = 1;
+    }
+    public void addForceTerminateVote() {
+        forceTerminateVote++;
+        if (forceTerminateVote > players.size()/2) {
+            for (Player player : players) {
+                MainServer.removeOnlinePlayerByConnectionId(player.getConnectionId());
+                MainServer.send(player.getConnectionId(),"terminateGame","");
+            }
+            MainServer.terminateGameById(id);
+        }
     }
 }

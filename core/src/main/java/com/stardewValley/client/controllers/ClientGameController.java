@@ -1,6 +1,8 @@
 package com.stardewValley.client.controllers;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -8,6 +10,7 @@ import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.ChooseMapView;
+import com.stardewValley.client.views.MainMenuView;
 import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.Player;
@@ -55,6 +58,7 @@ public class ClientGameController {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 GameClient.send("startForceTerminate","");
+                window.remove();
             }
         });
         no.addListener(new ClickListener() {
@@ -133,6 +137,50 @@ public class ClientGameController {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 GameClient.send("addPlayerVote","");
+                window.remove();
+            }
+        });
+        no.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(yes).pad(20);
+        window.add(no).pad(20);
+        window.pack();
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        hudStage.addActor(container);
+    }
+
+    public void terminateGame() {
+        Gdx.app.postRunnable(new Runnable() {
+            public void run() {
+                Screen screen = GameClient.getInstance().getScreen();
+                GameClient.getInstance().setScreen(new MainMenuView());
+                screen.dispose();
+                game = null;
+                player = null;
+            }
+        });
+
+    }
+
+    public void startForceTerminate(int value) {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("Vote Force Terminate", skin);
+        window.pad(20);
+        window.add(new Label(game.getPlayerByConnectionId(value).getUsername()+" started force terminate game. do you agree?",skin)).pad(20);
+        window.row();
+        TextButton yes = new TextButton("Yes", skin);
+        TextButton no = new TextButton("No", skin);
+        yes.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send("addForceTerminateVote","");
+                window.remove();
             }
         });
         no.addListener(new ClickListener() {

@@ -257,4 +257,9 @@ public class ServerGameController {
             }
         }
     }
+
+    public static void addForceTerminateVote(int id) {
+        Game game = MainServer.getGameByConnectionId(id);
+        game.addForceTerminateVote();
+    }
 }

@@ -302,6 +302,10 @@ public class GameClient extends Game {
                 return;
             } else if (simpleObject.requestType.equals("voteForExit")) {
                 controller.voteForExit((String) simpleObject.value);
+            } else if (simpleObject.requestType.equals("terminateGame")) {
+                controller.terminateGame();
+            } else if (simpleObject.requestType.equals("startForceTerminate")) {
+                controller.startForceTerminate((int)simpleObject.value);
             }
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);

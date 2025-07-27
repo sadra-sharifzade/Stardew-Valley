@@ -40,6 +40,12 @@ public class MainServer {
     private ConcurrentHashMap<Integer,String> playerCurrentLobbyIdByUserId = new ConcurrentHashMap<>();
     ConcurrentHashMap<Integer, ScheduledFuture<?>> disconnectTasks = new ConcurrentHashMap<>();
     ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    public static void removeOnlinePlayerByConnectionId(int connectionId) {
+        instance.activeGamesByPlayerConnectionId.remove(connectionId);
+    }
+    public static void terminateGameById(int gameId) {
+        instance.activeGamesById.remove(gameId);
+    }
     public static void addUser(final User user, final int connId) {
         instance.onlineUsersByConnectionId.put(connId, user);
         instance.onlineUsersById.put(user.getId(), user);
@@ -207,6 +213,8 @@ public class MainServer {
                 ServerGameController.addPlayerVote(connection.getID());
             } else if (simpleObject.requestType.equals("startForceTerminate")) {
                 ServerGameController.startForceTerminate(connection.getID());
+            } else if (simpleObject.requestType.equals("addForceTerminateVote")) {
+                ServerGameController.addForceTerminateVote(connection.getID());
             }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();
