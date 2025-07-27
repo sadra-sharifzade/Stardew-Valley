@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.naturalResources.Tree;
 
@@ -13,12 +14,7 @@ public class Axe extends Tool {
 
     @Override
     public Result use(int direction) {
-        if (direction < 1 || direction > 9 || direction == 5) {
-            return new Result(false, "Invalid direction!");
-        }
-
-        Game game = App.getCurrentGame();
-        Player player = game.getCurrentPlayer();
+        Player player = ClientGameController.player;
         Tile tile = player.getTile(direction);
 
         if (player.getEnergy() < getEnergy(player)) {
@@ -28,7 +24,6 @@ public class Axe extends Tool {
         GameObject object = tile.getGameObject();
 
         if (object instanceof Tree) {
-            //give wood and one random foraging seed
             if (!player.increaseEnergy(-getEnergy(player)))
                 return new Result(false, "you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
@@ -68,7 +63,7 @@ public class Axe extends Tool {
     @Override
     public int getEnergy(Player player) {
         int energyCost = 5 - toolLevel.getLevel();
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * Math.max(energyCost, 0));
     }
 
     private String getRandomForagingSeed() {
@@ -81,7 +76,7 @@ public class Axe extends Tool {
     }
 
     public int getFailedEnergy(Player player) {
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() *
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() *
                 Math.max(getEnergy(player) - 1, 0));
     }
 }

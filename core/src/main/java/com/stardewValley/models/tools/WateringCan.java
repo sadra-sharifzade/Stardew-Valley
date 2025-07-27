@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Tree;
@@ -14,12 +15,7 @@ public class WateringCan extends Tool {
 
     @Override
     public Result use(int direction) {
-        if (direction < 1 || direction > 9 || direction == 5) {
-            return new Result(false, "Invalid direction!");
-        }
-
-        Game game = App.getCurrentGame();
-        Player player = game.getCurrentPlayer();
+        Player player = ClientGameController.player;
         Tile tile = player.getTile(direction);
 
         if (player.getEnergy() < getEnergy(player)) {
@@ -86,7 +82,7 @@ public class WateringCan extends Tool {
         if (player.getFarmLevel() == 4) {
             energyCost -= 1;
         }
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * energyCost);
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * energyCost);
     }
 
     public int getHowMuchWater() {

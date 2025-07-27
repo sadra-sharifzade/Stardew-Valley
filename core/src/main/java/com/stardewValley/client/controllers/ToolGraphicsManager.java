@@ -68,7 +68,6 @@ public class ToolGraphicsManager {
                 ImageButton button = new ImageButton(new TextureRegionDrawable(new TextureRegion(texture)));
                 button.addListener(new ClickListener() {
                     public void clicked(InputEvent event, float x, float y) {
-                        System.out.println("kirrrr");
                         player.setCurrentItem(tool);
                         currentToolImage.setDrawable(new TextureRegionDrawable(new TextureRegion(texture)));
                         showTooltip("Equipped: " + tool.getName());
@@ -107,21 +106,26 @@ public class ToolGraphicsManager {
 
         boolean used = false;
 
-        if (tool instanceof Hoe hoe) {
-            used = tryUseHoe(hoe, tile);
-        } else if (tool instanceof Axe axe) {
-            used = tryUseAxe(axe, tile);
-        } else if (tool instanceof Pickaxe pickaxe) {
-            used = tryUsePickaxe(pickaxe, tile);
-        } else if (tool instanceof WateringCan can) {
-            used = tryUseWateringCan(can, tile);
-        } else if (tool instanceof MilkPail pail) {
-            used = tryUseMilkPail(pail, tile);
-        } else if (tool instanceof Shear shear) {
-            used = tryUseShear(shear, tile);
-        } else if (tool instanceof Scythe scythe) {
-            used = tryUseScythe(scythe, tile);
+        if (tool instanceof Tool tool1){
+            Result result = tool1.use(direction);
+            used=result.isSuccess();
+            showTooltip(result.getMessage());
         }
+//        if (tool instanceof Hoe hoe) {
+//            used = tryUseHoe(hoe, tile);
+//        } else if (tool instanceof Axe axe) {
+//            used = tryUseAxe(axe, tile);
+//        } else if (tool instanceof Pickaxe pickaxe) {
+//            used = tryUsePickaxe(pickaxe, tile);
+//        } else if (tool instanceof WateringCan can) {
+//            used = tryUseWateringCan(can, tile);
+//        } else if (tool instanceof MilkPail pail) {
+//            used = tryUseMilkPail(pail, tile);
+//        } else if (tool instanceof Shear shear) {
+//            used = tryUseShear(shear, tile);
+//        } else if (tool instanceof Scythe scythe) {
+//            used = tryUseScythe(scythe, tile);
+//        }
 
         if (used) {
             playToolAnimation(tool);
