@@ -1,9 +1,6 @@
 package com.stardewValley.client.views;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -36,6 +33,8 @@ public class GameView implements Screen, InputProcessor {
     private ScreenViewport viewport;
     private ScreenViewport hudViewport;
     public ClientGameController controller;
+    private MenuWindow menuWindow;
+
 
     //for thunder
     private final LightningEffect lightningEffect = new LightningEffect();
@@ -64,11 +63,17 @@ public class GameView implements Screen, InputProcessor {
     public void show() {
         viewport = new ScreenViewport(camera = new OrthographicCamera());
         viewport.apply();
-        Gdx.input.setInputProcessor(this);
+
+
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         //camera.zoom = 4f;
         hudViewport = new ScreenViewport();
         hudStage = new Stage(hudViewport, batch);
+
+        InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(hudStage);
+        multiplexer.addProcessor(this);
+        Gdx.input.setInputProcessor(multiplexer);
 
         //TODO Amir sample HUD
         Label label = new Label("Hello", skin);
@@ -76,6 +81,10 @@ public class GameView implements Screen, InputProcessor {
         table.setFillParent(true);
         table.add(label).left();
         hudStage.addActor(table);
+
+        menuWindow = new MenuWindow(player, skin);
+        menuWindow.setVisible(false);
+        hudStage.addActor(menuWindow);
 
     }
 
@@ -99,7 +108,7 @@ public class GameView implements Screen, InputProcessor {
                 float x, y;
                 camera.unproject(new Vector3(x = Gdx.input.getX(), y = Gdx.input.getY(), 0));
                 controller.touched(x + camera.position.x - Gdx.graphics.getWidth() / 2,
-                                   camera.position.y + Gdx.graphics.getHeight() / 2 - y);
+                    camera.position.y + Gdx.graphics.getHeight() / 2 - y);
             }
         }
         batch.end();
@@ -145,6 +154,18 @@ public class GameView implements Screen, InputProcessor {
                 MathUtils.random(Gdx.graphics.getWidth()),
                 MathUtils.random(Gdx.graphics.getHeight()/2)
             );
+            return true;
+        }
+
+        if (keycode == Input.Keys.ESCAPE) {
+            boolean willShow = !menuWindow.isVisible();
+            menuWindow.setVisible(!menuWindow.isVisible());
+            if (willShow) {
+                menuWindow.centerWindow();
+                hudStage.setKeyboardFocus(menuWindow);
+                hudStage.setScrollFocus(menuWindow);
+
+            }
             return true;
         }
 
