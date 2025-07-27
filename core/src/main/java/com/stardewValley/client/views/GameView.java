@@ -191,20 +191,27 @@ public class GameView implements Screen, InputProcessor {
     }
 
     private int getDirectionFromMouse(int x, int y) {
-        int centerX = Gdx.graphics.getWidth() / 2;
-        int centerY = Gdx.graphics.getHeight() / 2;
-        float dx = x - centerX;
-        float dy = centerY - y; // Y is flipped
+        int screenWidth = Gdx.graphics.getWidth();
+        int screenHeight = Gdx.graphics.getHeight();
 
-        if (Math.abs(dx) < 50 && dy > 50) return 8;
-        if (Math.abs(dx) < 50 && dy < -50) return 2;
-        if (Math.abs(dy) < 50 && dx > 50) return 6;
-        if (Math.abs(dy) < 50 && dx < -50) return 4;
+        if (x < screenWidth/3 && y < screenHeight/3) return 7;
 
-        if (dx > 0 && dy > 0) return 9;
-        if (dx < 0 && dy > 0) return 7;
-        if (dx > 0 && dy < 0) return 3;
-        if (dx < 0 && dy < 0) return 1;
+        if (x > screenWidth/3 && x < 2*screenWidth/3 && y < screenHeight/3) return 8;
+
+        if (x > 2*screenWidth/3 && y < screenHeight/3) return 9;
+
+        if (x < screenWidth/3 && y > screenHeight/3 && y < 2*screenHeight/3) return 4;
+
+        if (x > screenWidth/3 && x < 2*screenWidth/3 &&
+            y > screenHeight/3 && y < 2*screenHeight/3) return 5;
+
+        if (x > 2*screenWidth/3 && y > screenHeight/3 && y < 2*screenHeight/3) return 6;
+
+        if (x < screenWidth/3 && y > 2*screenHeight/3) return 1;
+
+        if (x > screenWidth/3 && x < 2*screenWidth/3 && y > 2*screenHeight/3) return 2;
+
+        if (x > 2*screenWidth/3 && y > 2*screenHeight/3) return 3;
 
         return 5;
     }

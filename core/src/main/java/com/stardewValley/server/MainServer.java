@@ -73,7 +73,7 @@ public class MainServer {
         }
         return null;
     }
-    public static int getUserIdByConnectionId(final int connId) {return instance.onlineUserIdsByConnectionId.get(connId);}
+    public static int getUserIdByConnectionId(final int connId) {return instance.onlineUserIdsByConnectionId.getOrDefault(connId,0);}
     public static void addLobby(final Lobby lobby) {
         instance.activeLobbiesById.put(lobby.getId(),lobby);
     }
