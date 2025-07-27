@@ -1,9 +1,6 @@
 package com.stardewValley.client.views;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -17,6 +14,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.controllers.ToolGraphicsManager;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
@@ -64,7 +62,8 @@ public class GameView implements Screen, InputProcessor {
     public void show() {
         viewport = new ScreenViewport(camera = new OrthographicCamera());
         viewport.apply();
-        Gdx.input.setInputProcessor(this);
+
+
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         //camera.zoom = 4f;
         hudViewport = new ScreenViewport();
@@ -76,6 +75,14 @@ public class GameView implements Screen, InputProcessor {
         table.setFillParent(true);
         table.add(label).left();
         hudStage.addActor(table);
+
+        InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(hudStage);
+        multiplexer.addProcessor(this);
+        Gdx.input.setInputProcessor(multiplexer);
+
+        ToolGraphicsManager.getInstance().init(hudStage, skin, player);
+
 
     }
 
@@ -148,6 +155,12 @@ public class GameView implements Screen, InputProcessor {
             return true;
         }
 
+        if (keycode == Input.Keys.T) {
+            ToolGraphicsManager.getInstance().toggleToolMenu();
+            return true;
+        }
+
+
         controller.handleKeyPress(keycode);
         return true;
     }
@@ -164,8 +177,38 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        if (button == Input.Buttons.LEFT) {
+            if (ToolGraphicsManager.getInstance().isClickOnToolUI(screenX, screenY)) {
+                return false;
+            }
+
+            int dir = getDirectionFromMouse(screenX, screenY);
+            ToolGraphicsManager.getInstance().useTool(dir);
+            return true;
+        }
+
         return false;
     }
+
+    private int getDirectionFromMouse(int x, int y) {
+        int centerX = Gdx.graphics.getWidth() / 2;
+        int centerY = Gdx.graphics.getHeight() / 2;
+        float dx = x - centerX;
+        float dy = centerY - y; // Y is flipped
+
+        if (Math.abs(dx) < 50 && dy > 50) return 8;
+        if (Math.abs(dx) < 50 && dy < -50) return 2;
+        if (Math.abs(dy) < 50 && dx > 50) return 6;
+        if (Math.abs(dy) < 50 && dx < -50) return 4;
+
+        if (dx > 0 && dy > 0) return 9;
+        if (dx < 0 && dy > 0) return 7;
+        if (dx > 0 && dy < 0) return 3;
+        if (dx < 0 && dy < 0) return 1;
+
+        return 5;
+    }
+
 
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {

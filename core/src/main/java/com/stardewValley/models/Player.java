@@ -217,7 +217,7 @@ public class Player {
         if (direction == 5 || direction < 1 || direction > 9) throw new IndexOutOfBoundsException();
         int[] dx = {-1, 0, 1, -1, 0, 1, -1, 0, 1};
         int[] dy = {-1, -1, -1, 0, 0, 0, 1, 1, 1};
-        GameMap gameMap = App.getCurrentGame().getGameMap();
+        GameMap gameMap = ClientGameController.game.getGameMap();
         return gameMap.getTile((int) x + dx[direction - 1], (int) y + dy[direction - 1]);
     }
 
