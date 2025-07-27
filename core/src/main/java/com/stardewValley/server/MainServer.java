@@ -201,6 +201,12 @@ public class MainServer {
                 activeGamesByPlayerConnectionId.put(connection.getID(),activeGamesByPlayerConnectionId.remove(lastConnectionId));
                 activeGamesByPlayerConnectionId.get(connection.getID()).changePlayerConnectionId(lastConnectionId,connection.getID(),true);
                 send(connection,"gameGenerated",new SimpleList(activeGamesByPlayerConnectionId.get(connection.getID()),"hello"));
+            } else if (simpleObject.requestType.equals("startVote")) {
+                ServerGameController.voteForExit(connection.getID(),(String) simpleObject.value);
+            } else if (simpleObject.requestType.equals("addPlayerVote")) {
+                ServerGameController.addPlayerVote(connection.getID());
+            } else if (simpleObject.requestType.equals("startForceTerminate")) {
+                ServerGameController.startForceTerminate(connection.getID());
             }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();

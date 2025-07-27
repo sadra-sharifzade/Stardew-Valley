@@ -154,7 +154,7 @@ public class GameClient extends Game {
     public void create() {
         batch = new SpriteBatch();
         instance = this;
-        client = new Client(32*10*1024,10*1024*1024);
+        client = new Client(32 * 10 * 1024, 10 * 1024 * 1024);
         registerClasses(client.getKryo());
         ObjectsRegistry.loadObjects();
         client.addListener(new Listener() {
@@ -168,7 +168,8 @@ public class GameClient extends Game {
                 Gdx.app.postRunnable(new Runnable() {
                     public void run() {
                         Screen screen = instance.getScreen();
-                        instance.setScreen(new MessageMenuView("You got disconnected from the game! Trying to reconnect..."));
+                        instance.setScreen(
+                            new MessageMenuView("You got disconnected from the game! Trying to reconnect..."));
                         screen.dispose();
                     }
                 });
@@ -176,7 +177,7 @@ public class GameClient extends Game {
                     try {
                         Thread.sleep(2000);
                         client.connect(15000, "localhost", 54555, 54777);
-                        if (currentUser != null) send("reconnect",currentUser.getId());
+                        if (currentUser != null) send("reconnect", currentUser.getId());
                     } catch (IOException e) {
                         e.printStackTrace();
                     } catch (InterruptedException e) {
@@ -234,10 +235,10 @@ public class GameClient extends Game {
                 controller.startWalk((List<Integer>) objects);
                 return;
             } else if (requestType.equals("stopWalking")) {
-                controller.stopWalking((List<Float>)objects);
+                controller.stopWalking((List<Float>) objects);
                 return;
             } else if (requestType.equals("changePlayerConnectionId")) {
-                ClientGameController.game.changePlayerConnectionId((int)objects.get(0),(int)objects.get(1),false);
+                ClientGameController.game.changePlayerConnectionId((int) objects.get(0), (int) objects.get(1), false);
                 return;
             }
         } else if (object instanceof SimpleObject) {
@@ -261,8 +262,9 @@ public class GameClient extends Game {
                         while (!(instance.getScreen() instanceof MessageMenuView) && tries < 10000000) {
                             tries++;
                         }
-                        if ((instance.getScreen() instanceof MessageMenuView)) ((MessageMenuView) instance.getScreen()).end(
-                            (com.stardewValley.models.Game) ((SimpleList) simpleObject.value).deserialize());
+                        if ((instance.getScreen() instanceof MessageMenuView))
+                            ((MessageMenuView) instance.getScreen()).end(
+                                (com.stardewValley.models.Game) ((SimpleList) simpleObject.value).deserialize());
                     }
                 });
                 return;
@@ -284,6 +286,22 @@ public class GameClient extends Game {
                     }
                 });
                 return;
+            } else if (simpleObject.requestType.equals("firedFromGame")) {
+                if ((int) simpleObject.value == ClientGameController.player.getConnectionId()) {
+                    Gdx.app.postRunnable(new Runnable() {
+                        public void run() {
+                            Screen screen = instance.getScreen();
+                            instance.setScreen(new MainMenuView());
+                            screen.dispose();
+                        }
+                    });
+                }
+                else {
+                    ClientGameController.game.removePlayer((int)simpleObject.value);
+                }
+                return;
+            } else if (simpleObject.requestType.equals("voteForExit")) {
+                controller.voteForExit((String) simpleObject.value);
             }
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);

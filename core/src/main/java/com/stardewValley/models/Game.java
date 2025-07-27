@@ -3,7 +3,6 @@ package com.stardewValley.models;
 import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.server.MainServer;
-import com.sun.tools.javac.Main;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,7 +14,7 @@ public class Game {
     private final ArrayList<Updatable> updateByDayObjects = new ArrayList<>();
     private Player owner = null;
     private ArrayList<Player> players = new ArrayList<>();
-    private HashMap<Integer,Player> playersByConnectionId = new HashMap<>();
+    private HashMap<Integer, Player> playersByConnectionId = new HashMap<>();
     private GameMap gameMap = new GameMap();
     private int turn;//0 up to number of players
     private DateAndTime dateAndTime = new DateAndTime();
@@ -23,21 +22,53 @@ public class Game {
     private Weather nextDayWeather = Weather.SUNNY;
     private boolean gameDeletion;
     private transient Set<Integer> remainingConnectionsToChooseMap = new HashSet<>();
+    private short playersExitVote;
+    private String exitPlayerUsername;
+
     public Game() {}
-    public Game(HashMap<Integer,Player> playersByConnectionId) {
-        for (Player player : playersByConnectionId.values()){
+
+    public Game(HashMap<Integer, Player> playersByConnectionId) {
+        for (Player player : playersByConnectionId.values()) {
             players.add(player);
             player.setGame(this);
-        };
+        }
+        ;
         this.playersByConnectionId = playersByConnectionId;
-        for (Integer id : playersByConnectionId.keySet()){
+        for (Integer id : playersByConnectionId.keySet()) {
             remainingConnectionsToChooseMap.add(id.intValue());
         }
         id = idCounter++;
     }
+
+    public void startExitVote(String username) {
+        playersExitVote = 1;
+        exitPlayerUsername = username;
+    }
+
+    public void addExitVote() {
+        if (playersExitVote == 0) return;
+        playersExitVote++;
+        if (playersExitVote > players.size() / 2) {
+            Player exit = null;
+            for (Player player : players) {
+                if (player.getUsername().equals(exitPlayerUsername)) {
+                    exit = player;
+                }
+            }
+            players.remove(exit);
+            for (Integer id : playersByConnectionId.keySet()) {
+                MainServer.send(id, "firedFromGame", exit.getConnectionId());
+            }
+            playersByConnectionId.remove(exit.getConnectionId());
+            playersExitVote = 0;
+            exitPlayerUsername = null;
+        }
+    }
+
     public Set<Integer> getRemainingConnectionsToChooseMap() {
         return remainingConnectionsToChooseMap;
     }
+
     public Player getPlayerByConnectionId(int connectionId) {return playersByConnectionId.get(connectionId);}
 
     public HashMap<Integer, Player> getPlayersByConnectionId() {return playersByConnectionId;}
@@ -130,15 +161,26 @@ public class Game {
 
     public void removeFromUpdateByDayObjects(Updatable updatable) {updateByDayObjects.remove(updatable);}
 
-    public void changePlayerConnectionId(int lastConnectionId, int id,boolean inServer) {
+    public void changePlayerConnectionId(int lastConnectionId, int id, boolean inServer) {
         playersByConnectionId.put(id, getPlayerByConnectionId(lastConnectionId));
         playersByConnectionId.get(id).setConnectionId(id);
-        if (inServer){
+        if (inServer) {
             for (Player player : players) {
                 if (player.getConnectionId() != id) {
-                    MainServer.send(player.getConnectionId(), "changePlayerConnectionId", List.of(lastConnectionId,id));
+                    MainServer.send(player.getConnectionId(), "changePlayerConnectionId",
+                                    List.of(lastConnectionId, id));
                 }
             }
         }
+    }
+
+    public void removePlayer(int value) {
+        Player x = playersByConnectionId.get(value);
+        playersByConnectionId.remove(value);
+        players.remove(x);
+    }
+
+    public void startForceTerminate() {
+
     }
 }

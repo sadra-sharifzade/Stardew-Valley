@@ -1,9 +1,20 @@
 package com.stardewValley.client.controllers;
 
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Array;
+import com.stardewValley.client.GameAssetManager;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.client.views.ChooseMapView;
+import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.Player;
 
 import java.util.List;
+
+import static com.stardewValley.client.views.GameView.hudStage;
 
 public class ClientGameController {
     public static Game game;
@@ -25,7 +36,70 @@ public class ClientGameController {
     }
 
     public void handleKeyPress(int keycode) {
+        if (keycode == Input.Keys.V){
+            startPlayerBanVote();
+        } else if (keycode == Input.Keys.Q){
+            startForceTerminate();
+        }
+    }
 
+    private void startForceTerminate() {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("Force Terminate", GameAssetManager.getInstance().getSkin());
+        window.pad(20);
+        window.add(new Label("Are you sure you want to force terminate game?", skin)).pad(20);
+        window.row();
+        TextButton yes = new TextButton("Yes", skin);
+        TextButton no = new TextButton("No", skin);
+        yes.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send("startForceTerminate","");
+            }
+        });
+        no.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(yes).pad(20);
+        window.add(no).pad(20);
+        window.pack();
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        hudStage.addActor(container);
+    }
+
+    private void startPlayerBanVote() {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window chooseWindow = new Window("Choose Player", GameAssetManager.getInstance().getSkin());
+        chooseWindow.pad(20);
+        com.badlogic.gdx.scenes.scene2d.ui.List<String> players = new com.badlogic.gdx.scenes.scene2d.ui.List<>(skin);
+        Array<String> playerNames = new Array<>();
+        for (Player p : game.getPlayers()) {
+            if  (!p.getUsername().equals(player.getUsername())) {
+                playerNames.add(p.getUsername());
+            }
+        }
+        players.setItems(playerNames);
+        players.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send("startVote",player.getUsername()+"88888"+players.getSelected());
+                chooseWindow.remove();
+                players.remove();
+            }
+        });
+        chooseWindow.add(new Label("Choose Player", skin));
+        chooseWindow.row();
+        chooseWindow.add(players);
+        chooseWindow.pack();
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(chooseWindow);
+        hudStage.addActor(container);
     }
 
 
@@ -45,5 +119,34 @@ public class ClientGameController {
         mapController.draw();
         playerController.draw();
         buildingController.draw();
+    }
+
+    public void voteForExit(String value) {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("Vote Player", skin);
+        window.pad(20);
+        window.add(new Label(value.split("88888")[0]+" started vote for " + value.split("88888")[1] + "\nDo You agree with it?", skin)).pad(20);
+        window.row();
+        TextButton yes = new TextButton("Yes", skin);
+        TextButton no = new TextButton("No", skin);
+        yes.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send("addPlayerVote","");
+            }
+        });
+        no.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(yes).pad(20);
+        window.add(no).pad(20);
+        window.pack();
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        hudStage.addActor(container);
     }
 }

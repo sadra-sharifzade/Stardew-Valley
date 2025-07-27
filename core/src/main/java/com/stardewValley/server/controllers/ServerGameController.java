@@ -234,4 +234,27 @@ public class ServerGameController {
         }
     }
 
+    public static void voteForExit(int id, String value) {
+        Game game = MainServer.getGameByConnectionId(id);
+        game.startExitVote(value.split("88888")[1]);
+        for (Player player: game.getPlayers()) {
+            if (player.getConnectionId()!=id)
+                MainServer.send(player.getConnectionId(),"voteForExit",value);
+        }
+    }
+
+    public static void addPlayerVote(int id) {
+        Game game = MainServer.getGameByConnectionId(id);
+        game.addExitVote();
+    }
+
+    public static void startForceTerminate(int id) {
+        Game game = MainServer.getGameByConnectionId(id);
+        game.startForceTerminate();
+        for (Player player : game.getPlayers()) {
+            if (player.getConnectionId() != id) {
+                MainServer.send(player.getConnectionId(),"startForceTerminate",id);
+            }
+        }
+    }
 }
