@@ -25,17 +25,20 @@ public class ClientGameController {
     public static PlayerController playerController;
     public static MapController mapController;
     public static BuildingController buildingController;
+    public static ClockController clockController;
     public ClientGameController(Game game, Player player) {
         this.game = game;
         this.player = player;
         playerController = new PlayerController(game, player);
         mapController = new MapController(game, player);
         buildingController = new BuildingController(game, player);
+        clockController = new ClockController(ClientGameController.game.getDateAndTime());
     }
     public void update(float delta) {
         mapController.update(delta);
         playerController.update(delta);
         buildingController.update(delta);
+        clockController.update(delta);
     }
 
     public void handleKeyPress(int keycode) {
@@ -196,5 +199,9 @@ public class ClientGameController {
         container.setFillParent(true);
         container.add(window);
         hudStage.addActor(container);
+    }
+
+    public String getFormattedGameTime() {
+        return ClientGameController.game.getDateAndTime().getFormattedTime();
     }
 }

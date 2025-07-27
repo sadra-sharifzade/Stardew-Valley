@@ -1,5 +1,6 @@
 package com.stardewValley.models;
 
+import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.client.controllers.GameMenuController;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
@@ -12,6 +13,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class DateAndTime {
     private Season currentSeason;
+    private int minute; // 00 to 60
     private int hour; //9 to 22
     private int day;//1 to 28
     private DayOfWeek dayOfWeek;
@@ -20,10 +22,20 @@ public class DateAndTime {
         this.currentSeason = Season.SPRING;
         this.day = 1;
         this.hour = 9;
+        this.minute = 0;
         this.dayOfWeek = DayOfWeek.MONDAY;
     }
 
-    public void nextHour(Game game) {
+    public void addMinute() {
+        minute++;
+        if (minute >= 60) {
+            minute = 0;
+            nextHour();
+        }
+    }
+
+    public void nextHour() {
+        Game game = ClientGameController.game;
         hour++;
         game.updateByHour();
         if (hour == 23) {
@@ -123,6 +135,13 @@ public class DateAndTime {
             return vals[(ordinal() + 1) % vals.length];
         }
 
+    }
+
+    public String getFormattedTime() {
+        String ampm = (hour >= 12) ? "PM" : "AM";
+        int displayHour = hour % 12;
+        if (displayHour == 0) displayHour = 12;
+        return String.format("%02d:%02d %s\n%s %s", displayHour, minute, ampm, dayOfWeek, currentSeason);
     }
 
 }

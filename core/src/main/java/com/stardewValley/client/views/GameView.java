@@ -35,6 +35,7 @@ public class GameView implements Screen, InputProcessor {
     private ScreenViewport hudViewport;
     public ClientGameController controller;
     private MenuWindow menuWindow;
+    private Label clockLabel;
 
 
     //for thunder
@@ -72,10 +73,11 @@ public class GameView implements Screen, InputProcessor {
         hudStage = new Stage(hudViewport, batch);
 
         //TODO Amir sample HUD
-        Label label = new Label("Hello", skin);
+        clockLabel = new Label("00:00 AM", skin);
         Table table = new Table();
         table.setFillParent(true);
-        table.add(label).left();
+        table.top().left().pad(10); // گوشه بالا چپ با فاصله ۱۰px
+        table.add(clockLabel).left();
         hudStage.addActor(table);
 
         InputMultiplexer multiplexer = new InputMultiplexer();
@@ -115,6 +117,7 @@ public class GameView implements Screen, InputProcessor {
             }
         }
         batch.end();
+        clockLabel.setText(controller.getFormattedGameTime());
         hudStage.act(delta);
         hudStage.draw();
 
@@ -175,6 +178,10 @@ public class GameView implements Screen, InputProcessor {
         if (keycode == Input.Keys.T) {
             ToolGraphicsManager.getInstance().toggleToolMenu();
             return true;
+        }
+
+        if(keycode == Input.Keys.L) {
+            ClientGameController.game.getDateAndTime().nextHour();
         }
 
 

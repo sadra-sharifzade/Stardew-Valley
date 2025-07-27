@@ -310,7 +310,7 @@ public class GameMenuController {
     public static Result nextTurn() {
         game.getCurrentPlayer().setTurnEnergy(0);
         game.increaseTurn();
-        if (game.getTurn() == 0) game.getDateAndTime().nextHour(game);
+        if (game.getTurn() == 0) game.getDateAndTime().nextHour();
         return new Result(true, "Your turn skipped!");
     }
 
@@ -336,14 +336,14 @@ public class GameMenuController {
 
     public static Result cheatAdvanceTime(int hours) {
         for (int i = 0; i < hours; i++) {
-            game.getDateAndTime().nextHour(game);
+            game.getDateAndTime().nextHour();
         }
         return new Result(true, hours + " hours passed!");
     }
 
     public static Result cheatAdvanceDate(int days) {
         for (int i = 0; i < days * 14; i++) {
-            game.getDateAndTime().nextHour(game);
+            game.getDateAndTime().nextHour();
         }
         return new Result(true, days + " days passed!");
     }
