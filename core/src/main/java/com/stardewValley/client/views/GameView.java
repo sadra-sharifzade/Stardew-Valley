@@ -1,6 +1,7 @@
 package com.stardewValley.client.views;
 
 import com.badlogic.gdx.*;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
@@ -20,6 +21,8 @@ import com.stardewValley.client.controllers.ToolGraphicsManager;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
 
 import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
@@ -38,8 +41,13 @@ public class GameView implements Screen, InputProcessor {
     public ClientGameController controller;
     private MenuWindow menuWindow;
     private Label clockLabel;
+    private Label clockLabel2;
     private Texture clockTexture;
     private Image clockImage;
+    private Texture weatherTexture;
+    private Image weatherImage;
+    private Texture seasonTexture;
+    private Image seasonImage;
 
 
     //for thunder
@@ -76,18 +84,71 @@ public class GameView implements Screen, InputProcessor {
         hudViewport = new ScreenViewport();
         hudStage = new Stage(hudViewport, batch);
 
-        //TODO Amir sample HUD
-        clockLabel = new Label("00:00 AM", skin);
-        clockLabel.setColor(0, 0, 0, 1);
+        //TODO HUD
         clockTexture = new Texture(Gdx.files.internal("textures/clock/clock.png"));
         clockImage = new Image(clockTexture);
-        Table table = new Table();
-        table.setFillParent(true);
-        table.top().right().pad(10); // گوشه بالا چپ با فاصله ۱۰px
-        table.add(clockLabel).left();
-        table.add(clockImage).padRight(10);
-        table.row();
-        hudStage.addActor(table);
+        if(ClientGameController.game.getCurrentWeather() == Weather.SNOWY) {
+            weatherTexture = new Texture(Gdx.files.internal("textures/clock/snowy.png"));
+            weatherImage = new Image(weatherTexture);
+        } else if(ClientGameController.game.getCurrentWeather() == Weather.RAINY) {
+            weatherTexture = new Texture(Gdx.files.internal("textures/clock/rainy.png"));
+            weatherImage = new Image(weatherTexture);
+        } else if(ClientGameController.game.getCurrentWeather() == Weather.SUNNY) {
+            weatherTexture = new Texture(Gdx.files.internal("textures/clock/sunny.png"));
+            weatherImage = new Image(weatherTexture);
+        } else {
+            weatherTexture = new Texture(Gdx.files.internal("textures/clock/stormy.png"));
+            weatherImage = new Image(weatherTexture);
+        }
+        if(ClientGameController.game.getDateAndTime().getCurrentSeason() == Season.SPRING) {
+            seasonTexture = new Texture(Gdx.files.internal("textures/clock/spring.png"));
+            seasonImage = new Image(seasonTexture);
+        } else if (ClientGameController.game.getDateAndTime().getCurrentSeason() == Season.SUMMER) {
+            seasonTexture = new Texture(Gdx.files.internal("textures/clock/summer.png"));
+            seasonImage = new Image(seasonTexture);
+        } else if(ClientGameController.game.getDateAndTime().getCurrentSeason() == Season.WINTER) {
+            seasonTexture = new Texture(Gdx.files.internal("textures/clock/winter.png"));
+            seasonImage = new Image(seasonTexture);
+        } else {
+            seasonTexture = new Texture(Gdx.files.internal("textures/clock/fall.png"));
+            seasonImage = new Image(seasonTexture);
+        }
+
+
+
+        Table clockTable = new Table();
+        clockTable.setFillParent(true);
+        clockTable.top().right().padTop(15).padRight(15);
+        clockTable.add(clockImage).width(288).height(236);
+        hudStage.addActor(clockTable);
+
+        Table weatherTable = new Table();
+        weatherTable.setFillParent(true);
+        weatherTable.top().right().padTop(80).padRight(13 0);
+        weatherTable.add(weatherImage).width(55).height(40);
+        hudStage.addActor(weatherTable);
+
+        Table seasonTable = new Table();
+        seasonTable.setFillParent(true);
+        seasonTable.top().right().padTop(80).padRight(40);
+        seasonTable.add(seasonImage).width(50).height(40);
+        hudStage.addActor(seasonTable);
+
+        clockLabel = new Label("10:44 AM", skin);
+        clockLabel.setColor(Color.BLACK);
+
+        clockLabel2 = new Label("10:44 AM", skin);
+        clockLabel2.setColor(Color.BLACK);
+
+        Table overlayTable = new Table();
+        overlayTable.setFillParent(true);
+        overlayTable.top().right().padTop(35).padRight(50);
+        overlayTable.add(clockLabel).left();
+        overlayTable.row();
+        overlayTable.add(clockLabel2).left().padTop(60);
+
+        hudStage.addActor(overlayTable);
+
 
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(hudStage);
@@ -127,6 +188,7 @@ public class GameView implements Screen, InputProcessor {
         }
         batch.end();
         clockLabel.setText(controller.getFormattedGameTime());
+        clockLabel2.setText(controller.getFormattedGameTime2());
         hudStage.act(delta);
         hudStage.draw();
 

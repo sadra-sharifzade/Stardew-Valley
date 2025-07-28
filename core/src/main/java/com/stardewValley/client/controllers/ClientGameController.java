@@ -204,4 +204,7 @@ public class ClientGameController {
     public String getFormattedGameTime() {
         return ClientGameController.game.getDateAndTime().getFormattedTime();
     }
+    public String getFormattedGameTime2() {
+        return ClientGameController.game.getDateAndTime().getFormattedTime2();
+    }
 }

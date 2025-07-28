@@ -25,7 +25,7 @@ public class DateAndTime {
         this.day = 1;
         this.hour = 9;
         this.minute = 0;
-        this.dayOfWeek = DayOfWeek.MONDAY;
+        this.dayOfWeek = DayOfWeek.MON;
     }
 
     public void addMinute() {
@@ -132,13 +132,13 @@ public class DateAndTime {
     }
 
     public enum DayOfWeek {
-        MONDAY,
-        TUESDAY,
-        WEDNESDAY,
-        THURSDAY,
-        FRIDAY,
-        SATURDAY,
-        SUNDAY;
+        MON,
+        TUES,
+        WED,
+        THURS,
+        FRI,
+        SAT,
+        SUN;
 
         public DayOfWeek next() {
             DayOfWeek[] vals = values();
@@ -148,10 +148,14 @@ public class DateAndTime {
     }
 
     public String getFormattedTime() {
-        String ampm = (hour >= 12) ? "PM" : "AM";
+        String ampm = (hour >= 12) ? "pm" : "am";
         int displayHour = hour % 12;
         if (displayHour == 0) displayHour = 12;
-        return String.format("%02d:%02d %s\n%s %s", displayHour, minute, ampm, dayOfWeek, currentSeason);
+        return String.format("%02d:%02d %s", displayHour, minute, ampm);
     }
+    public String getFormattedTime2() {
+        return String.format("%s.%02d", dayOfWeek, day);
+    }
+
 
 }
