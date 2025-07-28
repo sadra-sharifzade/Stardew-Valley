@@ -260,4 +260,15 @@ public class ServerGameController {
         Game game = MainServer.getGameByConnectionId(id);
         game.addForceTerminateVote();
     }
+
+    public static void timeChange(int id, int value) {
+        Game game = MainServer.getGameByConnectionId(id);
+        if (id == game.getTimerConnectionId()){
+            game.getDateAndTime().nextHour2(game);
+        } else if (game.getTimerConnectionId()==-1){
+            game.setTimerConnectionId(id);
+            game.getDateAndTime().nextHour2(game);
+        }
+        System.out.println(game.getDateAndTime().getTime());
+    }
 }

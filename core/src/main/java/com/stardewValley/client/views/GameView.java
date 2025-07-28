@@ -3,10 +3,12 @@ package com.stardewValley.client.views;
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -36,6 +38,8 @@ public class GameView implements Screen, InputProcessor {
     public ClientGameController controller;
     private MenuWindow menuWindow;
     private Label clockLabel;
+    private Texture clockTexture;
+    private Image clockImage;
 
 
     //for thunder
@@ -74,10 +78,15 @@ public class GameView implements Screen, InputProcessor {
 
         //TODO Amir sample HUD
         clockLabel = new Label("00:00 AM", skin);
+        clockLabel.setColor(0, 0, 0, 1);
+        clockTexture = new Texture(Gdx.files.internal("textures/clock/clock.png"));
+        clockImage = new Image(clockTexture);
         Table table = new Table();
         table.setFillParent(true);
-        table.top().left().pad(10); // گوشه بالا چپ با فاصله ۱۰px
+        table.top().right().pad(10); // گوشه بالا چپ با فاصله ۱۰px
         table.add(clockLabel).left();
+        table.add(clockImage).padRight(10);
+        table.row();
         hudStage.addActor(table);
 
         InputMultiplexer multiplexer = new InputMultiplexer();
@@ -148,6 +157,7 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public void dispose() {
+        clockTexture.dispose();
         hudStage.dispose();
         lightningEffect.dispose();
     }

@@ -216,6 +216,9 @@ public class MainServer {
             } else if (simpleObject.requestType.equals("addForceTerminateVote")) {
                 ServerGameController.addForceTerminateVote(connection.getID());
             }
+            else if(simpleObject.requestType.equals("changeTime")){
+                ServerGameController.timeChange(connection.getID(),(int)simpleObject.value);
+            }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();
             if (simpleList.requestType.equals("forgetPassword")){

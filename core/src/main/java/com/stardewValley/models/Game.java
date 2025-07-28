@@ -25,6 +25,8 @@ public class Game {
     private short playersExitVote;
     private String exitPlayerUsername;
     private short forceTerminateVote;
+    private int timerConnectionId = -1;
+
 
     public Game() {}
 
@@ -44,6 +46,14 @@ public class Game {
     public void startExitVote(String username) {
         playersExitVote = 1;
         exitPlayerUsername = username;
+    }
+
+    public int getTimerConnectionId() {
+        return timerConnectionId;
+    }
+
+    public void setTimerConnectionId(int timerConnectionId) {
+        this.timerConnectionId = timerConnectionId;
     }
 
     public void addExitVote() {
