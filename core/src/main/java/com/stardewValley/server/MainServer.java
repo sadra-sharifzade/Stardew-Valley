@@ -11,6 +11,7 @@ import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
+import com.stardewValley.models.commands.clientCommands.TalkMessage;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
 import com.stardewValley.models.enums.InventoryType;
@@ -232,7 +233,10 @@ public class MainServer {
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));
+        }else if (object instanceof TalkMessage talkMessage) {
+            ServerGameController.handleTalkMessage(connection, talkMessage);
         }
+
     }
 
     private void registerClasses(com.esotericsoftware.kryo.Kryo kryo) {
@@ -271,6 +275,8 @@ public class MainServer {
         kryo.register(DateAndTime.DayOfWeek.class);
         kryo.register(Tile[][].class);
         kryo.register(Tile[].class);
+        kryo.register(com.stardewValley.models.commands.clientCommands.TalkMessage.class);
+
     }
 
     public static void main(String[] args) throws IOException {

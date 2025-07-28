@@ -1,8 +1,10 @@
 package com.stardewValley.server.controllers;
 
+import com.esotericsoftware.kryonet.Connection;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.commands.SimpleList;
+import com.stardewValley.models.commands.clientCommands.TalkMessage;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.models.naturalResources.Crop;
@@ -260,4 +262,50 @@ public class ServerGameController {
         Game game = MainServer.getGameByConnectionId(id);
         game.addForceTerminateVote();
     }
+
+    public static void handleTalkMessage(Connection connection, TalkMessage talkMessage) {
+
+        int senderConnId = connection.getID();
+        Game senderGame = MainServer.getGameByConnectionId(senderConnId);
+
+        Player sender = senderGame.getPlayerByConnectionId(senderConnId);
+        Player receiver = null;
+
+        for (Player p : senderGame.getPlayers()) {
+            if (p.getUsername().equals(talkMessage.toUsername)) {
+                receiver = p;
+                break;
+            }
+        }
+
+        if (receiver == null || receiver.equals(sender)) return;
+
+        if (!sender.isNearby(receiver)) {
+            MainServer.send(connection, "talkResult", "You are not near " + receiver.getUsername());
+            return;
+        }
+
+        sender.getFriendshipWithOtherUsers().merge(receiver, 20, Integer::sum);
+        receiver.getFriendshipWithOtherUsers().merge(sender, 20, Integer::sum);
+        MainServer.send(sender.getConnectionId(), "addFriendships",List.of(sender.getUsername(),receiver.getUsername(), 20));
+        MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), 20));
+
+
+        System.out.println("xpppppppp"+sender.getFriendshipWithOtherUsers().get(receiver));
+
+        sender.getTalkHistory().merge(receiver, "You: " + talkMessage.message + "\n", String::concat);
+        receiver.getTalkHistory().merge(sender, sender.getUsername() + ": " + talkMessage.message + "\n", String::concat);
+
+        receiver.setHasMessage(true);
+
+        if (receiver.equals(sender.getSpouse())) {
+            receiver.increaseEnergy(50);
+            sender.increaseEnergy(50);
+        }
+
+        MainServer.send(connection, "talkResult", "Message sent to " + receiver.getUsername());
+
+        MainServer.send(receiver.getConnectionId(), "incomingTalk", sender.getUsername() + ": " + talkMessage.message);
+    }
+
 }

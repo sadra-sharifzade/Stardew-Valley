@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.livingThing.Animal;

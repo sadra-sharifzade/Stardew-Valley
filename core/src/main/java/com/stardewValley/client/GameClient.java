@@ -5,6 +5,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.FrameworkMessage;
@@ -31,6 +34,7 @@ import com.stardewValley.models.tools.TrashCan;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -245,6 +249,12 @@ public class GameClient extends Game {
             } else if (requestType.equals("changePlayerConnectionId")) {
                 ClientGameController.game.changePlayerConnectionId((int) objects.get(0), (int) objects.get(1), false);
                 return;
+            }else if (requestType.equals("addFriendships")) {
+                String senderUsername= (String) objects.get(0);
+                String recieverUsername= (String) objects.get(1);
+                int amount = (int)objects.get(2);
+                controller.addFriendship(senderUsername,recieverUsername,amount);
+                return;
             }
         } else if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
@@ -311,7 +321,16 @@ public class GameClient extends Game {
                 controller.terminateGame();
             } else if (simpleObject.requestType.equals("startForceTerminate")) {
                 controller.startForceTerminate((int)simpleObject.value);
+            }else if (simpleObject.requestType.equals("incomingTalk")) {
+                System.out.println("kirrrrrrr");
+                Gdx.app.postRunnable(() -> {
+                    showIncomingTalkWindow((String) simpleObject.value);
+                });
+                return;
             }
+
+
+
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);
     }
@@ -352,6 +371,8 @@ public class GameClient extends Game {
         kryo.register(DateAndTime.DayOfWeek.class);
         kryo.register(Tile[][].class);
         kryo.register(Tile[].class);
+        kryo.register(com.stardewValley.models.commands.clientCommands.TalkMessage.class);
+
     }
 
     @Override
@@ -379,4 +400,26 @@ public class GameClient extends Game {
         super.dispose();
         client.stop();
     }
+
+    private void showIncomingTalkWindow(String message) {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("New Message", skin);
+        window.pad(20);
+        window.add(new Label(message, skin)).pad(10).row();
+        TextButton okButton = new TextButton("OK", skin);
+        okButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(okButton).padTop(10);
+        window.pack();
+
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        GameView.hudStage.addActor(container);
+    }
+
 }

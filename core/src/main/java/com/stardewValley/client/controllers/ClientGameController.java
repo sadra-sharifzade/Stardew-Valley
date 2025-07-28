@@ -197,4 +197,26 @@ public class ClientGameController {
         container.add(window);
         hudStage.addActor(container);
     }
+
+    public void addFriendship(String senderUsername, String recieverUsername, int amount) {
+        Player sender = null;
+        Player reciever = null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(senderUsername)) {
+                sender = p;
+                break;
+            }
+        }
+
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(recieverUsername)) {
+                reciever = p;
+                break;
+            }
+        }
+
+        sender.getFriendshipWithOtherUsers().merge(reciever, amount, Integer::sum);
+        reciever.getFriendshipWithOtherUsers().merge(sender, amount, Integer::sum);
+
+    }
 }
