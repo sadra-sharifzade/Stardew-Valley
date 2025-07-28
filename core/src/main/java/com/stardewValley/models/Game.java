@@ -1,5 +1,6 @@
 package com.stardewValley.models;
 
+import com.stardewValley.client.controllers.NPCController;
 import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.server.MainServer;
@@ -112,6 +113,7 @@ public class Game {
         for (Updatable u : updateByTimeObjects) {
             u.update();
         }
+        NPCController.updateHour();
     }
 
     public void updateByDay() {

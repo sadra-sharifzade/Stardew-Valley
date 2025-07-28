@@ -112,7 +112,6 @@ public class Player {
 
     public Sprite getSprite() {
         if (sprite == null) {
-            System.out.println(x + "," + y );
             walkingTime = 0;
             sprite = new Sprite(getAnimationKeyFrame(8));
             sprite.setY(y*TILE_SIZE);

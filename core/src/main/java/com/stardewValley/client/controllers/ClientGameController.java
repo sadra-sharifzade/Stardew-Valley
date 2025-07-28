@@ -25,17 +25,26 @@ public class ClientGameController {
     public static PlayerController playerController;
     public static MapController mapController;
     public static BuildingController buildingController;
+    public static NPCController NPCController;
     public ClientGameController(Game game, Player player) {
         this.game = game;
         this.player = player;
         playerController = new PlayerController(game, player);
         mapController = new MapController(game, player);
         buildingController = new BuildingController(game, player);
+        NPCController = new NPCController(game, player);
     }
     public void update(float delta) {
         mapController.update(delta);
         playerController.update(delta);
         buildingController.update(delta);
+        NPCController.update(delta);
+    }
+    public void draw() {
+        mapController.draw();
+        playerController.draw();
+        buildingController.draw();
+        NPCController.draw();
     }
 
     public void handleKeyPress(int keycode) {
@@ -119,11 +128,7 @@ public class ClientGameController {
         buildingController.touched(x,y);
     }
 
-    public void draw() {
-        mapController.draw();
-        playerController.draw();
-        buildingController.draw();
-    }
+
 
     public void voteForExit(String value) {
         Skin skin = GameAssetManager.getInstance().getSkin();
