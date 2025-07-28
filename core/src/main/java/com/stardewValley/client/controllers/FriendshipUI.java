@@ -68,7 +68,7 @@ public class FriendshipUI {
             ImageButton giftBtn = new ImageButton(new TextureRegionDrawable(new TextureRegion(texture)));
             giftBtn.addListener(new ClickListener() {
                 public void clicked(InputEvent e, float x, float y) {
-                    showMessage("Gift feature coming soon!"); // یا پیاده‌سازی کامل
+                    showMessage("Gift feature coming soon!");
                 }
             });
 
@@ -102,7 +102,6 @@ public class FriendshipUI {
                 if (Boolean.TRUE.equals(obj)) {
                     String msg = messageInput.getText();
                     GameClient.send(new TalkMessage(friend.getUsername(), msg));
-                    showMessage("Message sent to " + friend.getUsername());
                 }
             }
         };

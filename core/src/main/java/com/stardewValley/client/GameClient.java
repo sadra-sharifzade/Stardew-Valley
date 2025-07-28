@@ -322,12 +322,19 @@ public class GameClient extends Game {
             } else if (simpleObject.requestType.equals("startForceTerminate")) {
                 controller.startForceTerminate((int)simpleObject.value);
             }else if (simpleObject.requestType.equals("incomingTalk")) {
-                System.out.println("kirrrrrrr");
                 Gdx.app.postRunnable(() -> {
                     showIncomingTalkWindow((String) simpleObject.value);
                 });
                 return;
             }
+            else if (simpleObject.requestType.equals("talkResult")) {
+                Gdx.app.postRunnable(() -> {
+                    Dialog d = new Dialog("Message", GameAssetManager.getInstance().getSkin());
+                    d.text((String) simpleObject.value).button("OK");
+                    d.show(GameView.hudStage);
+                });
+            }
+
 
 
 
