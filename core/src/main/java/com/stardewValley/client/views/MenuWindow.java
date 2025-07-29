@@ -27,6 +27,7 @@ public class MenuWindow extends Window {
         super("Player Menu", skin);
         this.player = player;
         this.skin = skin;
+
         setupWindow();
         createTabButtons();
         createContentArea();
@@ -153,15 +154,12 @@ public class MenuWindow extends Window {
     private void addSkillRow(String name, int level, String description) {
         Table skillRow = new Table();
 
-        // Skill name and level
         skillRow.add(new Label(name + ": Level " + level, skin)).left().expandX();
 
-        // Progress bar
         ProgressBar progress = new ProgressBar(0, 100, 1, false, skin);
-        progress.setValue(level % 100);
+        progress.setValue(level % 4);
         skillRow.add(progress).width(200).padLeft(20);
 
-        // Tooltip
         TextTooltip tooltip = new TextTooltip(description, skin);
         skillRow.addListener(tooltip);
 
@@ -195,7 +193,6 @@ public class MenuWindow extends Window {
 //        Image map = new Image(skin, "maps/2.png"); // Replace with actual texture
 //        currentTab.add(map).size(400, 400).row();
 
-        // Quests
         currentTab.add(new Label("Active Quests:", skin, "title")).left().padTop(20).row();
         for (String quest : player.getActiveQuests()) {
             currentTab.add(new Label("- " + quest, skin)).left().row();

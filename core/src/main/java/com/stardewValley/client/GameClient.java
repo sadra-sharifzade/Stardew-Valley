@@ -5,11 +5,15 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.esotericsoftware.kryonet.Client;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.FrameworkMessage;
 import com.esotericsoftware.kryonet.Listener;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.controllers.GiftUI;
 import com.stardewValley.client.views.*;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Area;
@@ -18,7 +22,7 @@ import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.SimpleObject;
-import com.stardewValley.models.commands.clientCommands.RegisterUser;
+import com.stardewValley.models.commands.clientCommands.*;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
 import com.stardewValley.models.enums.InventoryType;
@@ -31,6 +35,7 @@ import com.stardewValley.models.tools.TrashCan;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -246,7 +251,28 @@ public class GameClient extends Game {
             } else if (requestType.equals("changePlayerConnectionId")) {
                 ClientGameController.game.changePlayerConnectionId((int) objects.get(0), (int) objects.get(1), false);
                 return;
+            }else if (requestType.equals("addFriendships")) {
+                String senderUsername= (String) objects.get(0);
+                String recieverUsername= (String) objects.get(1);
+                int amount = (int)objects.get(2);
+                controller.addFriendship(senderUsername,recieverUsername,amount);
+                return;
+            }else if (requestType.equals("giftHistory")){
+                List<List<Gift>> history = (List<List<Gift>>) ((SimpleList) object).deserialize();
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showGiftHistory(history.get(0), history.get(1));
+                });
+            }else if (requestType.equals("updateInventory")) {
+                String itemName = (String) objects.get(0);
+                int delta = (int) objects.get(1);
+                Inventory inv = GameView.getPlayer().getInventory();
+                if (delta > 0) {
+                    inv.addToInventory(itemName, delta);
+                } else {
+                    inv.removeFromInventory(itemName, -delta);
+                }
             }
+
         } else if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
             if (simpleObject.requestType.equals("updateLobby")) {
@@ -321,7 +347,74 @@ public class GameClient extends Game {
             } else if (simpleObject.requestType.equals("addToPrivateChat")) {
                 controller.addToPrivateChat((String)simpleObject.value);
                 return;
+            }else if (simpleObject.requestType.equals("incomingTalk")) {
+                Gdx.app.postRunnable(() -> {
+                    showIncomingTalkWindow((String) simpleObject.value);
+                });
+                return;
             }
+            else if (simpleObject.requestType.equals("talkResult")) {
+                Gdx.app.postRunnable(() -> {
+                    Dialog d = new Dialog("Message", GameAssetManager.getInstance().getSkin());
+                    d.text((String) simpleObject.value).button("OK");
+                    d.show(GameView.hudStage);
+                });
+                return;
+            }else if (simpleObject.requestType.equals("giftSent")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }
+            else if (simpleObject.requestType.equals("giftRated")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }
+            else if (simpleObject.requestType.equals("giftError")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }
+            else if (simpleObject.requestType.equals("newGiftNotification")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }else if (simpleObject.requestType.equals("hugSuccess")
+                || simpleObject.requestType.equals("flowerSent")
+                || simpleObject.requestType.equals("marriageRequested")
+                || simpleObject.requestType.equals("marriageAccepted")
+                || simpleObject.requestType.equals("marriageRejected")
+                ||simpleObject.requestType.equals("error")) {
+                Gdx.app.postRunnable(() -> GiftUI.getInstance().showNotification((String)simpleObject.value));
+                return;
+            }
+            else if (simpleObject.requestType.equals("newHugNotification")
+                || simpleObject.requestType.equals("newFlowerNotification")) {
+                Gdx.app.postRunnable(() -> GiftUI.getInstance().showNotification((String)simpleObject.value));
+                return;
+            }else if (simpleObject.requestType.equals("marriageRequestNotification")) {
+                String message = (String) simpleObject.value;
+
+                    String[] parts = message.split(" ");
+                    String username = parts[0];
+                    String ring = parts[4];
+
+                    Gdx.app.postRunnable(() ->
+                        GiftUI.getInstance().showMarriageProposalDialog(username, ring));
+
+                return;
+            }
+
+
+
+
+
+
+
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);
     }
@@ -362,6 +455,16 @@ public class GameClient extends Game {
         kryo.register(DateAndTime.DayOfWeek.class);
         kryo.register(Tile[][].class);
         kryo.register(Tile[].class);
+        kryo.register(com.stardewValley.models.commands.clientCommands.TalkMessage.class);
+        kryo.register(SendGiftMessage.class);
+        kryo.register(RateGiftMessage.class);
+        kryo.register(RequestGiftHistory.class);
+        kryo.register(Gift.class);
+        kryo.register(AskMarriageMessage.class);
+        kryo.register(BuyFlowerMessage.class);
+        kryo.register(HugMessage.class);
+        kryo.register(RespondMarriageMessage.class);
+
     }
 
     @Override
@@ -389,4 +492,26 @@ public class GameClient extends Game {
         super.dispose();
         client.stop();
     }
+
+    private void showIncomingTalkWindow(String message) {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("New Message", skin);
+        window.pad(20);
+        window.add(new Label(message, skin)).pad(10).row();
+        TextButton okButton = new TextButton("OK", skin);
+        okButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(okButton).padTop(10);
+        window.pack();
+
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        GameView.hudStage.addActor(container);
+    }
+
 }

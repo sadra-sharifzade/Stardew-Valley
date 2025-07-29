@@ -245,4 +245,32 @@ public class ClientGameController {
         }
         GameView.refreshChat();
     }
+
+    public void addFriendship(String senderUsername, String recieverUsername, int amount) {
+        Player sender = null;
+        Player reciever = null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(senderUsername)) {
+                sender = p;
+                break;
+            }
+        }
+
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(recieverUsername)) {
+                reciever = p;
+                break;
+            }
+        }
+
+        if (amount==-1000){
+            sender.getFriendshipWithOtherUsers().put(reciever,0);
+            reciever.getFriendshipWithOtherUsers().put(sender,0);
+            return;
+        }
+
+        sender.getFriendshipWithOtherUsers().merge(reciever, amount, Integer::sum);
+        reciever.getFriendshipWithOtherUsers().merge(sender, amount, Integer::sum);
+
+    }
 }

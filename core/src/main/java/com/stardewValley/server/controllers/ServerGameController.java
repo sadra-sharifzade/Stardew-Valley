@@ -4,8 +4,9 @@ import com.esotericsoftware.kryonet.Connection;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.commands.SimpleList;
+import com.stardewValley.models.commands.clientCommands.*;
 import com.stardewValley.models.enums.Season;
-import com.stardewValley.models.livingThing.NPC;
+import com.stardewValley.models.livingThing.NPC
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Tree;
 import com.stardewValley.server.MainServer;
@@ -13,7 +14,10 @@ import com.stardewValley.server.MainServer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static com.stardewValley.client.controllers.GameMenuController.getLevelByXp;
 
 public class ServerGameController {
     public static void startGame(int connectionId) {
@@ -314,4 +318,342 @@ public class ServerGameController {
             }
         }
     }
+
+    public static void handleTalkMessage(Connection connection, TalkMessage talkMessage) {
+
+        int senderConnId = connection.getID();
+        Game senderGame = MainServer.getGameByConnectionId(senderConnId);
+
+        Player sender = senderGame.getPlayerByConnectionId(senderConnId);
+        Player receiver = null;
+
+        for (Player p : senderGame.getPlayers()) {
+            if (p.getUsername().equals(talkMessage.toUsername)) {
+                receiver = p;
+                break;
+            }
+        }
+
+        if (receiver == null || receiver.equals(sender)) return;
+
+        if (!sender.isNearby(receiver)) {
+            MainServer.send(connection, "talkResult", "You are not near " + receiver.getUsername());
+            return;
+        }
+
+        sender.getFriendshipWithOtherUsers().merge(receiver, 20, Integer::sum);
+        receiver.getFriendshipWithOtherUsers().merge(sender, 20, Integer::sum);
+        MainServer.send(sender.getConnectionId(), "addFriendships",List.of(sender.getUsername(),receiver.getUsername(), 20));
+        MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), 20));
+
+
+        sender.getTalkHistory().merge(receiver, "You: " + talkMessage.message + "\n", String::concat);
+        receiver.getTalkHistory().merge(sender, sender.getUsername() + ": " + talkMessage.message + "\n", String::concat);
+
+        receiver.setHasMessage(true);
+
+        if (receiver.equals(sender.getSpouse())) {
+            receiver.increaseEnergy(50);
+            sender.increaseEnergy(50);
+        }
+
+        MainServer.send(connection, "talkResult", "Message sent to " + receiver.getUsername());
+
+        MainServer.send(receiver.getConnectionId(), "incomingTalk", sender.getUsername() + ": " + talkMessage.message);
+    }
+
+
+    public static void handleSendGift(int connectionId, String receiverUsername, String itemName, int amount) {
+        try {
+            Game game = MainServer.getGameByConnectionId(connectionId);
+            Player sender = game.getPlayerByConnectionId(connectionId);
+            Player receiver=null;
+            for (Player p : game.getPlayers()) {
+                if (p.getUsername().equals(receiverUsername)) {
+                    receiver = p;
+                    break;
+                }
+            }
+
+            if (sender == null || receiver == null) {
+                MainServer.send(connectionId, "giftError", "Player not found");
+                return;
+            }
+
+            if (!sender.isNearby(receiver)) {
+                MainServer.send(connectionId, "giftError", "You must be near the player to send a gift");
+                return;
+            }
+
+            if (!sender.getInventory().hasItem(itemName, amount)) {
+                MainServer.send(connectionId, "giftError", "You don't have enough items");
+                return;
+            }
+
+            sender.getInventory().removeFromInventory(itemName, amount);
+            receiver.getInventory().addToInventory(itemName, amount);
+
+            MainServer.send(sender.getConnectionId(), "updateInventory", List.of(itemName, -amount));
+            MainServer.send(receiver.getConnectionId(), "updateInventory", List.of(itemName, amount));
+
+
+
+            Gift gift = new Gift(itemName, amount);
+            sender.getGaveGifts().computeIfAbsent(receiver, k -> new ArrayList<>()).add(gift);
+            receiver.getReceivedGifts().computeIfAbsent(sender, k -> new ArrayList<>()).add(gift);
+
+
+            MainServer.send(connectionId, "giftSent", "Gift sent successfully");
+            MainServer.send(receiver.getConnectionId(), "newGiftNotification",
+                sender.getUsername() + " sent you " + amount + " " + itemName);
+
+        } catch (Exception e) {
+            MainServer.send(connectionId, "giftError", "Error processing gift: " + e.getMessage());
+        }
+    }
+
+    public static void handleRateGift(int connectionId, RateGiftMessage message) {
+        try {
+            Game game = MainServer.getGameByConnectionId(connectionId);
+            Player player = game.getPlayerByConnectionId(connectionId);
+
+            for (Map.Entry<Player, ArrayList<Gift>> entry : player.getReceivedGifts().entrySet()) {
+                for (Gift gift : entry.getValue()) {
+                    if (gift.getId() == message.getGiftId()) {
+                        gift.setRate(message.getRate());
+
+                        int friendshipChange = (int)(message.getRate() - 3) * 30 + 15;
+                        Player giver = entry.getKey();
+
+                        player.getFriendshipWithOtherUsers().merge(giver, friendshipChange, Integer::sum);
+                        giver.getFriendshipWithOtherUsers().merge(player, friendshipChange, Integer::sum);
+
+                        MainServer.send(player.getConnectionId(), "addFriendships",List.of(player.getUsername(),giver.getUsername(), friendshipChange));
+                        MainServer.send(giver.getConnectionId(), "addFriendships",List.of(giver.getUsername(),player.getUsername(), friendshipChange));
+
+                        MainServer.send(connectionId, "giftRated", "Thank you for rating the gift!");
+                        return;
+                    }
+                }
+            }
+
+            MainServer.send(connectionId, "giftError", "Gift not found");
+        } catch (Exception e) {
+            MainServer.send(connectionId, "giftError", "Error rating gift: " + e.getMessage());
+        }
+    }
+
+    public static void handleGiftHistoryRequest(int connectionId, RequestGiftHistory message) {
+        try {
+            Game game = MainServer.getGameByConnectionId(connectionId);
+            Player player = game.getPlayerByConnectionId(connectionId);
+            Player target =null;
+            for (Player p : game.getPlayers()) {
+                if (p.getUsername().equals(message.getUsername())) {
+                    target = p;
+                    break;
+                }
+            }
+
+            if (target == null) {
+                MainServer.send(connectionId, "giftError", "Player not found");
+                return;
+            }
+
+            List<Gift> sentGifts = player.getGaveGifts().getOrDefault(target, new ArrayList<>());
+            List<Gift> receivedGifts = player.getReceivedGifts().getOrDefault(target, new ArrayList<>());
+
+            MainServer.send(connectionId, "giftHistory", List.of(sentGifts, receivedGifts));
+        } catch (Exception e) {
+            MainServer.send(connectionId, "giftError", "Error retrieving gift history: " + e.getMessage());
+        }
+    }
+
+    public static void handleHug(int connId, HugMessage msg) {
+        Game game = MainServer.getGameByConnectionId(connId);
+        Player sender = game.getPlayerByConnectionId(connId);
+        Player receiver =null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(msg.getTargetUsername())) {
+                receiver = p;
+                break;
+            }
+        }
+        if (receiver == null) {
+            MainServer.send(connId, "error", "Target user not found.");
+            return;
+        }
+        if (sender.equals(receiver)) {
+            MainServer.send(connId, "error", "You can't hug yourself.");
+            return;
+        }
+        if (!sender.isNearby(receiver)) {
+            MainServer.send(connId, "error", "You must be near the player to hug.");
+            return;
+        }
+        int xp = sender.getFriendshipWithOtherUsers().getOrDefault(receiver, 0);
+        if (getLevelByXp(xp) < 2) {
+            MainServer.send(connId, "error", "You must reach friendship level2 to hug.");
+            return;
+        }
+        sender.getFriendshipWithOtherUsers().merge(receiver, 60, Integer::sum);
+        receiver.getFriendshipWithOtherUsers().merge(sender, 60, Integer::sum);
+
+        MainServer.send(sender.getConnectionId(), "addFriendships",List.of(sender.getUsername(),receiver.getUsername(), 60));
+        MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), 60));
+
+
+
+        MainServer.send(connId, "hugSuccess", "You hugged " + receiver.getUsername());
+        MainServer.send(receiver.getConnectionId(), "newHugNotification",
+            sender.getUsername() + " hugged you!");
+    }
+
+    public static void handleBuyFlower(int connId, BuyFlowerMessage msg) {
+        Game game = MainServer.getGameByConnectionId(connId);
+        Player sender = game.getPlayerByConnectionId(connId);
+        Player receiver =null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(msg.getTargetUsername())) {
+                receiver = p;
+                break;
+            }
+        }        if (receiver == null) {
+            MainServer.send(connId, "error", "Target user not found.");
+            return;
+        }
+        if (sender.equals(receiver)) {
+            MainServer.send(connId, "error", "You can't give flower to yourself.");
+            return;
+        }
+        if (!sender.isNearby(receiver)) {
+            MainServer.send(connId, "error", "You must be near the player to send a flower.");
+            return;
+        }
+        if (!sender.getInventory().hasItem("flower", 1)) {
+            MainServer.send(connId, "error", "You don't have a flower to send.");
+            return;
+        }
+        if (!receiver.getInventory().addToInventory("flower", 1)) {
+            MainServer.send(connId, "error", "Receiver's inventory is full.");
+            return;
+        }
+        sender.getInventory().removeFromInventory("flower", 1);
+        MainServer.send(sender.getConnectionId(), "updateInventory", List.of("flower", -1));
+        MainServer.send(receiver.getConnectionId(), "updateInventory", List.of("flower", 1));
+
+
+
+        receiver.setHasFlower(true);
+        sender.getFriendshipWithOtherUsers().merge(receiver, 30, Integer::sum);
+        receiver.getFriendshipWithOtherUsers().merge(sender, 30, Integer::sum);
+
+        MainServer.send(sender.getConnectionId(), "addFriendships",List.of(sender.getUsername(),receiver.getUsername(), 30));
+        MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), 30));
+
+        MainServer.send(connId, "flowerSent", "Flower sent to " + receiver.getUsername());
+        MainServer.send(receiver.getConnectionId(), "newFlowerNotification",
+            sender.getUsername() + " gave you a flower!");
+    }
+
+    public static void handleAskMarriage(int connId, AskMarriageMessage msg) {
+        Game game = MainServer.getGameByConnectionId(connId);
+        Player sender = game.getPlayerByConnectionId(connId);
+        Player receiver =null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(msg.getTargetUsername())) {
+                receiver = p;
+                break;
+            }
+        }
+        if (receiver == null) {
+            MainServer.send(connId, "error", "Target user not found.");
+            return;
+        }
+        if (sender.equals(receiver)) {
+            MainServer.send(connId, "error", "You can't marry yourself.");
+            return;
+        }
+        int xp = sender.getFriendshipWithOtherUsers().getOrDefault(receiver, 0);
+        if (getLevelByXp(xp) < 3) {
+            MainServer.send(connId, "error", "Friendship level must be ≥3 to propose marriage.");
+            return;
+        }
+        if (!sender.isNearby(receiver)) {
+            MainServer.send(connId, "error", "You must be near the user to propose marriage.");
+            return;
+        }
+        if (!sender.getInventory().hasItem(msg.getRingName(), 1)) {
+            MainServer.send(connId, "error", "You don't have the ring '" + msg.getRingName() + "'.");
+            return;
+        }
+        if (!sender.isMale() || sender.isMale() == receiver.isMale()) {
+            MainServer.send(connId, "error", "Marriage allowed only between opposite genders.");
+            return;
+        }
+        sender.setPendingMarriageRequest(receiver, msg.getRingName());
+        MainServer.send(connId, "marriageRequested",
+            "Marriage request sent to " + receiver.getUsername());
+        MainServer.send(receiver.getConnectionId(), "marriageRequestNotification",
+            sender.getUsername() + " proposed with ring " + msg.getRingName());
+    }
+
+    public static void handleRespondMarriage(int connId, RespondMarriageMessage msg) {
+        Game game = MainServer.getGameByConnectionId(connId);
+        Player receiver = game.getPlayerByConnectionId(connId);
+        Player sender =null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(msg.getSenderUsername())) {
+                sender = p;
+                break;
+            }
+        }
+        if (sender == null) {
+            MainServer.send(connId, "error", "Sender user not found.");
+            return;
+        }
+        String ring = receiver.getPendingMarriageRequest(sender);
+        if (ring == null) {
+            MainServer.send(connId, "error", "No pending marriage request from this user.");
+            return;
+        }
+        if (msg.isAccepted()) {
+            if (!sender.getInventory().hasItem(ring, 1)) {
+                MainServer.send(connId, "error", "Sender no longer has the ring.");
+                return;
+            }
+            sender.getInventory().removeFromInventory(ring,1);
+            sender.getInventory().addToInventory(ring,1);
+            MainServer.send(sender.getConnectionId(), "updateInventory", List.of(ring, -1));
+            MainServer.send(receiver.getConnectionId(), "updateInventory", List.of(ring, 1));
+
+
+            receiver.setSpouse(sender);
+            sender.setSpouse(receiver);
+            sender.getFriendshipWithOtherUsers().put(receiver, 1000);
+            receiver.getFriendshipWithOtherUsers().put(sender, 1000);
+
+            MainServer.send(sender.getConnectionId(), "addFriendships",List.of(sender.getUsername(),receiver.getUsername(), 1000));
+            MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), 1000));
+
+
+            MainServer.send(receiver.getConnectionId(), "marriageAccepted",
+                "You married " + sender.getUsername());
+            MainServer.send(sender.getConnectionId(), "marriageAccepted",
+                receiver.getUsername() + " accepted your proposal!");
+        } else {
+            sender.getFriendshipWithOtherUsers().put(receiver, 0);
+            receiver.getFriendshipWithOtherUsers().put(sender, 0);
+
+            MainServer.send(sender.getConnectionId(), "addFriendships",List.of(sender.getUsername(),receiver.getUsername(), -1000));
+            MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), -1000));
+
+            MainServer.send(receiver.getConnectionId(), "marriageRejected",
+                "You rejected the proposal from " + sender.getUsername());
+            MainServer.send(sender.getConnectionId(), "marriageRejected",
+                receiver.getUsername() + " rejected your proposal.");
+        }
+    }
+
+
 }

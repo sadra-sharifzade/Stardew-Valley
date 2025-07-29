@@ -6,16 +6,23 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.controllers.FriendshipUI;
+import com.stardewValley.client.controllers.GiftUI;
 import com.stardewValley.client.controllers.ToolGraphicsManager;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
@@ -197,10 +204,35 @@ public class GameView implements Screen, InputProcessor {
         multiplexer.addProcessor(this);
         Gdx.input.setInputProcessor(multiplexer);
 
+        FriendshipUI.getInstance().init(hudStage, skin);
+        GiftUI.getInstance().init(hudStage,skin);
+
         ToolGraphicsManager.getInstance().init(hudStage, skin, player);
         menuWindow = new MenuWindow(player, skin);
         menuWindow.setVisible(false);
         hudStage.addActor(menuWindow);
+
+        Texture friendIconTexture = new Texture(Gdx.files.internal("textures/friends.png"));
+        ImageButton friendsButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(friendIconTexture)));
+
+        friendsButton.getImage().setScaling(Scaling.fit);
+        friendsButton.setSize(100, 100);
+
+        friendsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                FriendshipUI.getInstance().toggle();
+            }
+        });
+
+        Table buttonTable = new Table();
+        buttonTable.setFillParent(true);
+        buttonTable.bottom().left().pad(10);
+        buttonTable.add(friendsButton).size(100);
+
+        hudStage.addActor(buttonTable);
+
+
 
 
     }
