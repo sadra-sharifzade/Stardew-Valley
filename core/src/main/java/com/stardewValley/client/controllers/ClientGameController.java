@@ -220,7 +220,7 @@ public class ClientGameController {
     }
 
     public boolean touchedRight(float screenX, float screenY) {
-        return NPCController.touchedRight(screenX,screenY);
+        return NPCController.touchedRight(screenX,screenY)||PlayerController.touchedRight(screenX,screenY);
     }
 
     public String getFormattedGameTime() {

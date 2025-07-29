@@ -182,7 +182,7 @@ public class GameView implements Screen, InputProcessor {
         overlayTable.add(clockLabel2).left().padTop(60);
         hudStage.addActor(overlayTable);
         TextButton chatToggleButton = new TextButton("Chat", skin);
-        chatToggleButton.setPosition(10, 10);
+        chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
         chatToggleButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 if (chatWindow==null){

@@ -3,6 +3,7 @@ package com.stardewValley.client.controllers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.stardewValley.client.GameClient;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.Player;
 
@@ -12,16 +13,27 @@ import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 import static com.stardewValley.client.views.GameView.batch;
 
 public class PlayerController {
-    public Game game;
+    public static Game game;
     public Player player;
     public PlayerController(Game game, Player player) {
-        this.game = game;
+        PlayerController.game = game;
         this.player = player;
         player.setCurrent(true);
         for (Player p : game.getPlayers()) {
             p.getSprite();
         }
     }
+
+    public static boolean touchedRight(float screenX, float screenY) {
+        for (Player player1:game.getPlayers()){
+            if (player1.getSprite().getBoundingRectangle().contains(screenX, screenY)) {
+                GiftUI.getInstance().showInteractionMenu(player1);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void update(float delta) {
         for (Player p : game.getPlayers()) {
             p.update(delta);

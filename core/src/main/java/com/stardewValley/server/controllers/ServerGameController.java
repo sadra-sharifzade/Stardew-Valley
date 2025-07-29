@@ -6,7 +6,7 @@ import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.clientCommands.*;
 import com.stardewValley.models.enums.Season;
-import com.stardewValley.models.livingThing.NPC
+import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Tree;
 import com.stardewValley.server.MainServer;
