@@ -308,10 +308,19 @@ public class GameClient extends Game {
                 return;
             } else if (simpleObject.requestType.equals("voteForExit")) {
                 controller.voteForExit((String) simpleObject.value);
+                return;
             } else if (simpleObject.requestType.equals("terminateGame")) {
                 controller.terminateGame();
+                return;
             } else if (simpleObject.requestType.equals("startForceTerminate")) {
                 controller.startForceTerminate((int)simpleObject.value);
+                return;
+            } else if (simpleObject.requestType.equals("addToPublicChat")) {
+                controller.addToPublicChat((String)simpleObject.value);
+                return;
+            } else if (simpleObject.requestType.equals("addToPrivateChat")) {
+                controller.addToPrivateChat((String)simpleObject.value);
+                return;
             }
         }
         if (!(object instanceof FrameworkMessage)) instance.responseQueue.add(object);

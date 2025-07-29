@@ -27,7 +27,10 @@ public class Game {
     private String exitPlayerUsername;
     private short forceTerminateVote;
     private int timerConnectionId = -1;
+    private String publicChat = "";
 
+    public String getPublicChat() {return publicChat;}
+    public void addToPublicChat(String chat) {publicChat += "\n"+chat;}
 
     public Game() {}
 

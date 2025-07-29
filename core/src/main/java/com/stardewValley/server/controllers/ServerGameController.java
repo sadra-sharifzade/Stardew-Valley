@@ -43,6 +43,7 @@ public class ServerGameController {
                 player1.getGaveGifts().put(player, new ArrayList<>());
                 player1.getTradesHistory().put(player, new ArrayList<>());
                 player1.getActiveTrades().put(player, new ArrayList<>());
+                if(!player.getUsername().equals(player1.getUsername()))player1.getChats().put(player.getUsername(),"");
             }
             for (NPC npc: NPC.values()){
                 player.getNpcFriendships().put(npc.getName(), 0);
@@ -289,5 +290,28 @@ public class ServerGameController {
             game.getDateAndTime().nextHour2(game);
         }
         System.out.println(game.getDateAndTime().getTime());
+    }
+
+    public static void addToPublicChat(int id, String value) {
+        Game game = MainServer.getGameByConnectionId(id);
+        Player player = game.getPlayerByConnectionId(id);
+        game.addToPublicChat(player.getUsername()+": "+value);
+        for (int connId : game.getPlayersByConnectionId().keySet()) {
+            MainServer.send(connId, "addToPublicChat", player.getUsername()+": "+value);
+        }
+    }
+
+    public static void addToPrivateChat(int id, String value) {
+        Game game = MainServer.getGameByConnectionId(id);
+        Player player = game.getPlayerByConnectionId(id);
+        String username = value.split(": ")[0];
+        String message = value.split(": ")[1];
+        for (Player player1 : game.getPlayers()) {
+            if (player1.getUsername().equals(username)) {
+                player1.addToChat(player.getUsername(),message,false);
+                player.addToChat(username,message,true);
+                MainServer.send(player1.getConnectionId(),"addToPrivateChat", player.getUsername()+": "+message);
+            }
+        }
     }
 }

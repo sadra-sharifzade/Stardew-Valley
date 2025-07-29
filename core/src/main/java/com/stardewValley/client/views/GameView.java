@@ -8,11 +8,10 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
@@ -48,6 +47,7 @@ public class GameView implements Screen, InputProcessor {
     private Image weatherImage;
     private Texture seasonTexture;
     private Image seasonImage;
+    private ChatWindow chatWindow;
 
 
     //for thunder
@@ -71,6 +71,33 @@ public class GameView implements Screen, InputProcessor {
 
     public static void init(Game game) {
         instance = new GameView(game);
+    }
+
+    public static void refreshChat() {
+        if (instance.chatWindow != null) {
+            instance.chatWindow.refreshChat();
+        }
+    }
+
+    public static void showNotif(String s) {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("Mention", skin);
+        window.pad(20);
+        window.add(new Label(s,skin)).pad(20);
+        window.row();
+        TextButton ok = new TextButton("OK", skin);
+        ok.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(ok).pad(20);
+        window.pack();
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        hudStage.addActor(container);
     }
 
     @Override
@@ -146,9 +173,24 @@ public class GameView implements Screen, InputProcessor {
         overlayTable.add(clockLabel).left();
         overlayTable.row();
         overlayTable.add(clockLabel2).left().padTop(60);
-
         hudStage.addActor(overlayTable);
+        TextButton chatToggleButton = new TextButton("Chat", skin);
+        chatToggleButton.setPosition(10, 10);
+        chatToggleButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                if (chatWindow==null){
+                    chatWindow = new ChatWindow(player);
+                    hudStage.addActor(chatWindow);
+                    pauseGame = true;
+                } else {
+                    chatWindow.remove();
+                    chatWindow = null;
+                    pauseGame = false;
+                }
 
+            }
+        });
+        hudStage.addActor(chatToggleButton);
 
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(hudStage);
@@ -177,9 +219,7 @@ public class GameView implements Screen, InputProcessor {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         controller.draw();
-        if (!pauseGame) {
-            controller.update(delta);
-        }
+        controller.update(delta);
         batch.end();
         clockLabel.setText(controller.getFormattedGameTime());
         clockLabel2.setText(controller.getFormattedGameTime2());

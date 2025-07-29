@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.ChooseMapView;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
 import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
@@ -227,5 +228,21 @@ public class ClientGameController {
     }
     public String getFormattedGameTime2() {
         return ClientGameController.game.getDateAndTime().getFormattedTime2();
+    }
+
+    public void addToPublicChat(String value) {
+        game.addToPublicChat(value);
+        if (value.contains("@"+player.getUsername())) {
+            GameView.showNotif(value.split(": ")[0]+" mentioned you in public chat!");
+        }
+        GameView.refreshChat();
+    }
+
+    public void addToPrivateChat(String value) {
+        player.addToChat(value.split(": ")[0],value.split(": ")[1],false);
+        if (value.contains("@"+player.getUsername())) {
+            GameView.showNotif(value.split(": ")[0]+" mentioned you in private chat!");
+        }
+        GameView.refreshChat();
     }
 }
