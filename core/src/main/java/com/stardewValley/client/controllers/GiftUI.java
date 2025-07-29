@@ -1,9 +1,12 @@
 package com.stardewValley.client.controllers;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.GameView;
@@ -202,7 +205,6 @@ public class GiftUI {
 
         currentWindow.add(scrollPane).width(400).height(300).row();
 
-        // Close button
         TextButton closeBtn = new TextButton("Close", skin);
         closeBtn.addListener(new ClickListener() {
             @Override
@@ -276,7 +278,8 @@ public class GiftUI {
 
         Table content = new Table();
 
-        TextButton hugButton = new TextButton("🤗 Hug", skin);
+        Texture hugTexture = new Texture(Gdx.files.internal("textures/hug.png"));
+        ImageButton hugButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(hugTexture)));
         hugButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -285,7 +288,8 @@ public class GiftUI {
             }
         });
 
-        TextButton flowerButton = new TextButton("🌸 Give Flower", skin);
+        Texture flowerTexture = new Texture(Gdx.files.internal("textures/flower.png"));
+        ImageButton flowerButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(flowerTexture)));
         flowerButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -294,10 +298,11 @@ public class GiftUI {
             }
         });
 
-//        if (GameView.getPlayer().getFriendshipWithOtherUsers().getOrDefault(friend, 0) >= 300 &&
-//            GameView.getPlayer().getInventory().hasItem("wedding_ring", 1)) {
+        if (GameView.getPlayer().getFriendshipWithOtherUsers().getOrDefault(friend, 0) >= 300 &&
+            GameView.getPlayer().getInventory().hasItem("wedding_ring", 1)) {
 
-            TextButton marriageButton = new TextButton("💍 Propose Marriage", skin);
+            Texture marriageTexture = new Texture(Gdx.files.internal("textures/marriage.png"));
+            ImageButton marriageButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(marriageTexture)));
             marriageButton.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -305,11 +310,15 @@ public class GiftUI {
                     currentWindow.remove();
                 }
             });
-            content.add(marriageButton).width(200).height(50).pad(5).row();
-//        }
 
-        content.add(hugButton).width(200).height(50).pad(5).row();
-        content.add(flowerButton).width(200).height(50).pad(5).row();
+            content.add(marriageButton).size(64).pad(10);
+            content.row();
+        }
+
+        content.add(hugButton).size(64).pad(10);
+        content.row();
+        content.add(flowerButton).size(64).pad(10);
+        content.row();
 
         currentWindow.add(content);
         currentWindow.pack();
@@ -320,6 +329,7 @@ public class GiftUI {
 
         stage.addActor(currentWindow);
     }
+
 
 
     public void showMarriageProposalDialog(String fromUsername, String ringName) {
