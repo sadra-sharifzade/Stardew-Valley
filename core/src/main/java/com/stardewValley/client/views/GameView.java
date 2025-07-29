@@ -180,10 +180,7 @@ public class GameView implements Screen, InputProcessor {
         if (!pauseGame) {
             controller.update(delta);
             if (Gdx.input.justTouched()) {
-                float x, y;
-                camera.unproject(new Vector3(x = Gdx.input.getX(), y = Gdx.input.getY(), 0));
-                controller.touched(x + camera.position.x - Gdx.graphics.getWidth() / 2,
-                    camera.position.y + Gdx.graphics.getHeight() / 2 - y);
+
             }
         }
         batch.end();
@@ -238,6 +235,7 @@ public class GameView implements Screen, InputProcessor {
         if (keycode == Input.Keys.ESCAPE) {
             boolean willShow = !menuWindow.isVisible();
             menuWindow.setVisible(!menuWindow.isVisible());
+            menuWindow.getCurrentTab().clear();
             if (willShow) {
                 menuWindow.centerWindow();
                 hudStage.setKeyboardFocus(menuWindow);
@@ -273,14 +271,25 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        float x, y;
+        camera.unproject(new Vector3(x = screenX, y = screenY, 0));
+        float worldX = x + camera.position.x - Gdx.graphics.getWidth() / 2;
+        float worldY = camera.position.y + Gdx.graphics.getHeight() / 2 - y;
         if (button == Input.Buttons.LEFT) {
             if (ToolGraphicsManager.getInstance().isClickOnToolUI(screenX, screenY)) {
-                return false;
+                return true;
+            } else if (controller.touchedLeft(worldX, worldY)){
+                return true;
+            } else{
+                int dir = getDirectionFromMouse(screenX, screenY);
+                ToolGraphicsManager.getInstance().useTool(dir);
+                return true;
             }
 
-            int dir = getDirectionFromMouse(screenX, screenY);
-            ToolGraphicsManager.getInstance().useTool(dir);
-            return true;
+        } else if (button == Input.Buttons.RIGHT) {
+            if (controller.touchedRight(worldX, worldY)) {
+                return true;
+            }
         }
 
         return false;

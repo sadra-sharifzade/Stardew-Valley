@@ -18,6 +18,7 @@ public class GameAssetManager {
     public Skin getSkin() {return skin;}
     public HashMap<String,Texture> textures = new HashMap<>();
     private HashMap<String,Animation<TextureRegion>> characterAnimations = new HashMap<>();
+    private HashMap<String,HashMap<String,Animation<TextureRegion>>> NPCAnimations = new HashMap<>();
     private HashMap<String,Texture> buildingTextures = new HashMap<>();
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
@@ -28,14 +29,29 @@ public class GameAssetManager {
     private void loadAnimations() {
         int dir = 0;
         Texture playerTexture = new Texture(Gdx.files.internal("assets/animations/characterAnimation.png"));
-        TextureRegion[][] tmp = TextureRegion.split(playerTexture, 16, 32);
+        TextureRegion[][] player = TextureRegion.split(playerTexture, 16, 32);
+
         for (String direction: new String[] {"walkDown", "walkRight", "walkUp","walkLeft"}) {
             TextureRegion[] animationFrames = new TextureRegion[4];
             for (int i = 0; i < 4; i++) {
-                animationFrames[i] = tmp[dir][i];
+                animationFrames[i] = player[dir][i];
             }
-            dir++;
             characterAnimations.put(direction,new Animation<>(0.3f, animationFrames));
+            HashMap<String,Animation<TextureRegion>> animations = new HashMap<>();
+            for (String name: new String[] {"Sebastian", "Abigail", "Leah", "Harvey","Robin"}) {
+                TextureRegion[] animationFramess = new TextureRegion[4];
+                Texture texture = new Texture(Gdx.files.internal("assets/animations/"+name+"Animation.png"));
+                TextureRegion[][] npc = TextureRegion.split(texture, 16, 32);
+                for (int i = 0; i < 4; i++) {
+                    animationFramess[i]=npc[dir][i];
+                }
+                animations.put(name,new Animation<>(0.3f, animationFramess));
+            }
+            NPCAnimations.put(direction,animations);
+
+
+            dir++;
+
         }
     }
     private void loadBuildings() {
@@ -69,4 +85,9 @@ public class GameAssetManager {
     public Texture getBuildingTexture(String name) {
         return buildingTextures.get(name);
     }
+
+    public Animation<TextureRegion> getNPCAnimation(String name, String direction) {
+        return NPCAnimations.get(direction).get(name);
+    }
+
 }

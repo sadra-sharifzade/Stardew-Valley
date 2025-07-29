@@ -1,5 +1,6 @@
 package com.stardewValley.server.controllers;
 
+import com.esotericsoftware.kryonet.Connection;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.commands.SimpleList;
@@ -43,8 +44,10 @@ public class ServerGameController {
                 player1.getTradesHistory().put(player, new ArrayList<>());
                 player1.getActiveTrades().put(player, new ArrayList<>());
             }
+            for (NPC npc: NPC.values()){
+                player.getNpcFriendships().put(npc.getName(), 0);
+            }
         }
-        game.setOwner(App.getCurrentUser());
 
     }
 
@@ -259,6 +262,22 @@ public class ServerGameController {
     public static void addForceTerminateVote(int id) {
         Game game = MainServer.getGameByConnectionId(id);
         game.addForceTerminateVote();
+    }
+
+    public static void tileGroundCChanged(Connection connection, List objs) {
+        Game game = MainServer.getGameByConnectionId(connection.getID());
+        String groundType = objs.get(0).toString();
+        int x = (int)objs.get(1);
+        int y = (int)objs.get(2);
+        if (groundType.equals("plowed_soil")) {
+            game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
+        }
+        for (int connId : game.getPlayersByConnectionId().keySet()) {
+            if (connId != connection.getID()) {
+                MainServer.send(connId, "tileGroundChanged", objs);
+            }
+        }
+
     }
 
     public static void timeChange(int id, int value) {

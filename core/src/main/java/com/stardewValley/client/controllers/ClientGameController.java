@@ -13,6 +13,7 @@ import com.stardewValley.client.views.ChooseMapView;
 import com.stardewValley.client.views.MainMenuView;
 import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
+import com.stardewValley.models.Ground;
 import com.stardewValley.models.Player;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class ClientGameController {
     public static MapController mapController;
     public static BuildingController buildingController;
     public static ClockController clockController;
+    public static NPCController NPCController;
     public ClientGameController(Game game, Player player) {
         this.game = game;
         this.player = player;
@@ -33,12 +35,31 @@ public class ClientGameController {
         mapController = new MapController(game, player);
         buildingController = new BuildingController(game, player);
         clockController = new ClockController(ClientGameController.game.getDateAndTime());
+        NPCController = new NPCController(game, player);
     }
+
+    public static void changeGround(List objs) {
+        String groundType = objs.get(0).toString();
+        int x = (int)objs.get(1);
+        int y = (int)objs.get(2);
+        System.out.println(groundType + " " + x + " " + y);
+        if (groundType.equals("plowed_soil")) {
+            game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
+        }
+    }
+
     public void update(float delta) {
         mapController.update(delta);
         playerController.update(delta);
         buildingController.update(delta);
         clockController.update(delta);
+        NPCController.update(delta);
+    }
+    public void draw() {
+        mapController.draw();
+        playerController.draw();
+        buildingController.draw();
+        NPCController.draw();
     }
 
     public void handleKeyPress(int keycode) {
@@ -118,15 +139,11 @@ public class ClientGameController {
         game.getPlayerByConnectionId(objects.get(0).intValue()).stopWalking(objects.get(1),objects.get(2));
     }
 
-    public void touched(float x, float y) {
-        buildingController.touched(x,y);
+    public boolean touchedLeft(float x, float y) {
+        return buildingController.touched(x,y) || NPCController.touchedLeft(x,y);
     }
 
-    public void draw() {
-        mapController.draw();
-        playerController.draw();
-        buildingController.draw();
-    }
+
 
     public void voteForExit(String value) {
         Skin skin = GameAssetManager.getInstance().getSkin();
@@ -199,6 +216,10 @@ public class ClientGameController {
         container.setFillParent(true);
         container.add(window);
         hudStage.addActor(container);
+    }
+
+    public boolean touchedRight(float screenX, float screenY) {
+        return NPCController.touchedRight(screenX,screenY);
     }
 
     public String getFormattedGameTime() {

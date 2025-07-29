@@ -6,7 +6,7 @@ import com.stardewValley.models.livingThing.Animal;
 
 public class MilkPail extends Tool {
     public MilkPail() {
-        super(1000, 0, 0, "M", "milk pail");
+        super(1000, 0, 0, "milk pail", "milk pail");
     }
 
     @Override

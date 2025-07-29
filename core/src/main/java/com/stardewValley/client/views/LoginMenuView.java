@@ -51,7 +51,6 @@ public class LoginMenuView implements Screen {
             Result rs = RegisterLoginMenuController.login(usernameField.getText(), passwordField.getText(),
                                                           stayLoggedInCheckBox.isChecked());
             if (rs.isSuccess()) {
-                System.out.println("hey");
                 GameClient.getInstance().setScreen(new MainMenuView());
                 this.dispose();
             } else {

@@ -4,7 +4,7 @@ import com.stardewValley.models.Player;
 
 public class TrainingRod extends FishingPole {
     public TrainingRod() {
-        super(25, 12, 0, "T", "training rod");
+        super(25, 12, 0, "training rod", "training rod");
         poleCoefficient = 0.1;
     }
 

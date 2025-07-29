@@ -8,7 +8,7 @@ import com.stardewValley.models.naturalResources.Tree;
 
 public class Scythe extends Tool {
     public Scythe() {
-        super(0, 0, 0, "S", "scythe");
+        super(0, 0, 0, "scythe", "scythe");
     }
 
     @Override

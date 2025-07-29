@@ -5,7 +5,7 @@ import com.stardewValley.models.*;
 
 public class Pickaxe extends Tool {
     public Pickaxe() {
-        super(0, 0, 0, "P", "pickaxe");
+        super(0, 0, 0, "pickaxe", "pickaxe");
     }
 
     @Override

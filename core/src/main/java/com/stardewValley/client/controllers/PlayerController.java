@@ -44,7 +44,7 @@ public class PlayerController {
     }
     public void draw(){
         for (Player p : game.getPlayers()) {
-            p.getSprite().draw(batch);
+            p.draw();
         }
     }
 }

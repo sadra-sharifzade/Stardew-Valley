@@ -31,7 +31,7 @@ public class BuildingController {
 
     }
 
-    public void touched(float x, float y) {
+    public boolean touched(float x, float y) {
         for (Building building:game.getGameMap().getBuildings()){
             if (building.getSprite().getBoundingRectangle().contains(x, y)) {
                 //TODO Amir Shop Windows
@@ -55,8 +55,10 @@ public class BuildingController {
 
                 hudStage.addActor(table);
                 pauseGame = true;
+                return true;
             }
         }
+        return false;
     }
 
     public void draw() {

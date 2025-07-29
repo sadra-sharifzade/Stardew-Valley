@@ -232,6 +232,8 @@ public class MainServer {
             } else if (simpleList.requestType.equals("stopWalking")) {
                 ServerGameController.stopWalk(connection.getID(),(List<Float>) objs);
             } else if (simpleList.requestType.equals("reconnect")) {
+            } else if (simpleList.requestType.equals("tileGroundChanged")) {
+                ServerGameController.tileGroundCChanged(connection,objs);
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));

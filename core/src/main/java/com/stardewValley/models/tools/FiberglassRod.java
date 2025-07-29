@@ -4,7 +4,7 @@ import com.stardewValley.models.Player;
 
 public class FiberglassRod extends FishingPole {
     public FiberglassRod() {
-        super(1800, 900, 0, "F", "fiberglass rod");
+        super(1800, 900, 0, "fiberglass rod", "fiberglass rod");
         poleCoefficient = 0.9;
     }
 

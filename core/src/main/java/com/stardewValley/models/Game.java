@@ -1,5 +1,6 @@
 package com.stardewValley.models;
 
+import com.stardewValley.client.controllers.NPCController;
 import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.server.MainServer;
@@ -122,6 +123,7 @@ public class Game {
         for (Updatable u : updateByTimeObjects) {
             u.update();
         }
+        NPCController.updateHour();
     }
 
     public void updateByDay() {
@@ -131,9 +133,9 @@ public class Game {
             player.setIsPassedOut(false);
             player.setTurnEnergy(0);
             player.setUpgradedToolToday(false);
-            for (NPC npc : player.getNpcGiveGift().keySet()) {
+            for (String npc : player.getNpcGiveGift().keySet()) {
                 if (random.nextBoolean() && player.getNpcGiveGift().get(npc)) {
-                    player.getInventory().addToInventory(npc.getFavorites().get(0), 1);
+                    player.getInventory().addToInventory(NPC.getByName(npc).getFavorites().get(0), 1);
                 }
             }
         }
