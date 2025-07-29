@@ -215,6 +215,12 @@ public class ClientGameController {
             }
         }
 
+        if (amount==-1000){
+            sender.getFriendshipWithOtherUsers().put(reciever,0);
+            reciever.getFriendshipWithOtherUsers().put(sender,0);
+            return;
+        }
+
         sender.getFriendshipWithOtherUsers().merge(reciever, amount, Integer::sum);
         reciever.getFriendshipWithOtherUsers().merge(sender, amount, Integer::sum);
 

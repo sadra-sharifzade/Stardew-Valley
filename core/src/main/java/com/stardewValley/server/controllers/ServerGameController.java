@@ -293,8 +293,6 @@ public class ServerGameController {
         MainServer.send(receiver.getConnectionId(), "addFriendships",List.of(receiver.getUsername(),sender.getUsername(), 20));
 
 
-        System.out.println("xpppppppp"+sender.getFriendshipWithOtherUsers().get(receiver));
-
         sender.getTalkHistory().merge(receiver, "You: " + talkMessage.message + "\n", String::concat);
         receiver.getTalkHistory().merge(sender, sender.getUsername() + ": " + talkMessage.message + "\n", String::concat);
 
@@ -350,9 +348,6 @@ public class ServerGameController {
             sender.getGaveGifts().computeIfAbsent(receiver, k -> new ArrayList<>()).add(gift);
             receiver.getReceivedGifts().computeIfAbsent(sender, k -> new ArrayList<>()).add(gift);
 
-            int friendshipChange = 20;
-            sender.getFriendshipWithOtherUsers().merge(receiver, friendshipChange, Integer::sum);
-            receiver.getFriendshipWithOtherUsers().merge(sender, friendshipChange, Integer::sum);
 
             MainServer.send(connectionId, "giftSent", "Gift sent successfully");
             MainServer.send(receiver.getConnectionId(), "newGiftNotification",
@@ -379,8 +374,8 @@ public class ServerGameController {
                         player.getFriendshipWithOtherUsers().merge(giver, friendshipChange, Integer::sum);
                         giver.getFriendshipWithOtherUsers().merge(player, friendshipChange, Integer::sum);
 
-                        MainServer.send(player.getConnectionId(), "addFriendships",List.of(player.getUsername(),giver.getUsername(), 20));
-                        MainServer.send(giver.getConnectionId(), "addFriendships",List.of(giver.getUsername(),player.getUsername(), 20));
+                        MainServer.send(player.getConnectionId(), "addFriendships",List.of(player.getUsername(),giver.getUsername(), friendshipChange));
+                        MainServer.send(giver.getConnectionId(), "addFriendships",List.of(giver.getUsername(),player.getUsername(), friendshipChange));
 
                         MainServer.send(connectionId, "giftRated", "Thank you for rating the gift!");
                         return;
@@ -576,7 +571,7 @@ public class ServerGameController {
             sender.getInventory().removeFromInventory(ring,1);
             sender.getInventory().addToInventory(ring,1);
             MainServer.send(sender.getConnectionId(), "updateInventory", List.of(ring, -1));
-            MainServer.send(sender.getConnectionId(), "updateInventory", List.of(ring, 1));
+            MainServer.send(receiver.getConnectionId(), "updateInventory", List.of(ring, 1));
 
 
             receiver.setSpouse(sender);

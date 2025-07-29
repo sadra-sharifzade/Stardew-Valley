@@ -47,7 +47,7 @@ public class GiftUI {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 currentWindow.remove();
-                GiftUI.getInstance().showInteractionMenu(friend);
+                GiftUI.getInstance().showSendGiftDialog(friend);
 
             }
         });
@@ -100,10 +100,7 @@ public class GiftUI {
                 int amount = parseInt(amountField.getText(), 1);
 
                 if (amount > 0) {
-                    // Debug log
-                    Gdx.app.log("GiftUI", "Attempting to send gift: " + itemName + " x" + amount);
 
-                    // Send the gift command
                     List<Object> giftData = List.of(
                         friend.getUsername(),
                         itemName,
@@ -153,7 +150,6 @@ public class GiftUI {
     }
 
     private void requestGiftHistory(Player friend) {
-        Gdx.app.log("GiftUI", "Requesting gift history for: " + friend.getUsername());
         GameClient.send(new RequestGiftHistory(friend.getUsername()));
     }
 
