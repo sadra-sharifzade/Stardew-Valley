@@ -123,7 +123,7 @@ public class MainServer {
         sendUpdatedPlayers();
     }
     public MainServer(String[] args) throws IOException {
-        server = new Server(32*10*1024,10*1024*1024);
+        server = new Server(64*10*1024,20*1024*1024);
         instance = this;
         ObjectsRegistry.loadObjects();
         DBHelper.initializeDatabase();

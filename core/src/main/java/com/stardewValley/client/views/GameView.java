@@ -124,7 +124,7 @@ public class GameView implements Screen, InputProcessor {
 
         Table weatherTable = new Table();
         weatherTable.setFillParent(true);
-        weatherTable.top().right().padTop(80).padRight(13 0);
+        weatherTable.top().right().padTop(80).padRight(130);
         weatherTable.add(weatherImage).width(55).height(40);
         hudStage.addActor(weatherTable);
 
@@ -179,9 +179,6 @@ public class GameView implements Screen, InputProcessor {
         controller.draw();
         if (!pauseGame) {
             controller.update(delta);
-            if (Gdx.input.justTouched()) {
-
-            }
         }
         batch.end();
         clockLabel.setText(controller.getFormattedGameTime());

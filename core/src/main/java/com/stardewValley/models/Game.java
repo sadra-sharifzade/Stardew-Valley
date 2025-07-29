@@ -123,7 +123,7 @@ public class Game {
         for (Updatable u : updateByTimeObjects) {
             u.update();
         }
-        NPCController.updateHour();
+        NPCController.updateHour(this);
     }
 
     public void updateByDay() {

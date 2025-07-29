@@ -154,7 +154,7 @@ public class GameClient extends Game {
     public void create() {
         batch = new SpriteBatch();
         instance = this;
-        client = new Client(32 * 10 * 1024, 10 * 1024 * 1024);
+        client = new Client(64 * 10 * 1024, 20 * 1024 * 1024);
         registerClasses(client.getKryo());
         ObjectsRegistry.loadObjects();
         client.addListener(new Listener() {

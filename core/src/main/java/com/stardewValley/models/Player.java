@@ -584,7 +584,7 @@ public class Player {
                 GameClient.send("startWalking", getDirection(dx, dy));
             }
             isWalking = (dx != 0 || dy != 0);
-            lastDirection = getDirection(dx, dy);
+            if (isWalking) lastDirection = getDirection(dx, dy);
         } else if (lastDirection > 0) {
             switch (lastDirection) {
                 case 2:
