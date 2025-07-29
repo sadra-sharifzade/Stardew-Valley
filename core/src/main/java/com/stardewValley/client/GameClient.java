@@ -22,10 +22,7 @@ import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.SimpleObject;
-import com.stardewValley.models.commands.clientCommands.RateGiftMessage;
-import com.stardewValley.models.commands.clientCommands.RegisterUser;
-import com.stardewValley.models.commands.clientCommands.RequestGiftHistory;
-import com.stardewValley.models.commands.clientCommands.SendGiftMessage;
+import com.stardewValley.models.commands.clientCommands.*;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
 import com.stardewValley.models.enums.InventoryType;
@@ -376,7 +373,33 @@ public class GameClient extends Game {
                     GiftUI.getInstance().showNotification((String) simpleObject.value);
                 });
                 return;
+            }else if (simpleObject.requestType.equals("hugSuccess")
+                || simpleObject.requestType.equals("flowerSent")
+                || simpleObject.requestType.equals("marriageRequested")
+                || simpleObject.requestType.equals("marriageAccepted")
+                || simpleObject.requestType.equals("marriageRejected")
+                ||simpleObject.requestType.equals("error")) {
+                Gdx.app.postRunnable(() -> GiftUI.getInstance().showNotification((String)simpleObject.value));
+                return;
             }
+            else if (simpleObject.requestType.equals("newHugNotification")
+                || simpleObject.requestType.equals("newFlowerNotification")) {
+                Gdx.app.postRunnable(() -> GiftUI.getInstance().showNotification((String)simpleObject.value));
+                return;
+            }else if (simpleObject.requestType.equals("marriageRequestNotification")) {
+                String message = (String) simpleObject.value;
+
+                    String[] parts = message.split(" ");
+                    String username = parts[0];
+                    String ring = parts[4];
+
+                    Gdx.app.postRunnable(() ->
+                        GiftUI.getInstance().showMarriageProposalDialog(username, ring));
+
+                return;
+            }
+
+
 
 
 
@@ -427,6 +450,10 @@ public class GameClient extends Game {
         kryo.register(RateGiftMessage.class);
         kryo.register(RequestGiftHistory.class);
         kryo.register(Gift.class);
+        kryo.register(AskMarriageMessage.class);
+        kryo.register(BuyFlowerMessage.class);
+        kryo.register(HugMessage.class);
+        kryo.register(RespondMarriageMessage.class);
 
     }
 

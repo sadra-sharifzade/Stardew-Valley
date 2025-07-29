@@ -8,8 +8,7 @@ import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.*;
-import com.stardewValley.models.commands.clientCommands.RateGiftMessage;
-import com.stardewValley.models.commands.clientCommands.RequestGiftHistory;
+import com.stardewValley.models.commands.clientCommands.*;
 
 import java.util.List;
 
@@ -40,18 +39,17 @@ public class GiftUI {
         Table content = new Table();
         content.pad(20);
 
-        // Send Gift Button
-        TextButton sendGiftBtn = new TextButton("Send Gift", skin);
+        TextButton sendGiftBtn = new TextButton("Send", skin);
         sendGiftBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 currentWindow.remove();
-                showSendGiftDialog(friend);
+                GiftUI.getInstance().showInteractionMenu(friend);
+
             }
         });
 
-        // View History Button
-        TextButton viewHistoryBtn = new TextButton("View History", skin);
+        TextButton viewHistoryBtn = new TextButton("History", skin);
         viewHistoryBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -265,4 +263,92 @@ public class GiftUI {
         dialog.button(okBtn);
         dialog.show(stage);
     }
+
+    public void showInteractionMenu(Player friend) {
+        if (currentWindow != null) {
+            currentWindow.remove();
+        }
+
+        currentWindow = new Window("Interact with " + friend.getUsername(), skin);
+        currentWindow.setModal(true);
+        currentWindow.setMovable(false);
+        currentWindow.pad(20);
+
+        Table content = new Table();
+
+        TextButton hugButton = new TextButton("🤗 Hug", skin);
+        hugButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send(new HugMessage(friend.getUsername()));
+                currentWindow.remove();
+            }
+        });
+
+        TextButton flowerButton = new TextButton("🌸 Give Flower", skin);
+        flowerButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send(new BuyFlowerMessage(friend.getUsername()));
+                currentWindow.remove();
+            }
+        });
+
+//        if (GameView.getPlayer().getFriendshipWithOtherUsers().getOrDefault(friend, 0) >= 300 &&
+//            GameView.getPlayer().getInventory().hasItem("wedding_ring", 1)) {
+
+            TextButton marriageButton = new TextButton("💍 Propose Marriage", skin);
+            marriageButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    GameClient.send(new AskMarriageMessage(friend.getUsername(), "wedding_ring"));
+                    currentWindow.remove();
+                }
+            });
+            content.add(marriageButton).width(200).height(50).pad(5).row();
+//        }
+
+        content.add(hugButton).width(200).height(50).pad(5).row();
+        content.add(flowerButton).width(200).height(50).pad(5).row();
+
+        currentWindow.add(content);
+        currentWindow.pack();
+        currentWindow.setPosition(
+            (stage.getWidth() - currentWindow.getWidth()) / 2,
+            (stage.getHeight() - currentWindow.getHeight()) / 2
+        );
+
+        stage.addActor(currentWindow);
+    }
+
+
+    public void showMarriageProposalDialog(String fromUsername, String ringName) {
+        Dialog dialog = new Dialog("Marriage Proposal", skin);
+        dialog.text(fromUsername + " proposed to you with a " + ringName + ". Accept?");
+
+        TextButton accept = new TextButton("Accept", skin);
+        TextButton reject = new TextButton("Reject", skin);
+
+        accept.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send(new RespondMarriageMessage(fromUsername, true));
+                dialog.hide();
+            }
+        });
+
+        reject.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameClient.send(new RespondMarriageMessage(fromUsername, false));
+                dialog.hide();
+            }
+        });
+
+        dialog.button(accept);
+        dialog.button(reject);
+        dialog.show(stage);
+    }
+
+
 }

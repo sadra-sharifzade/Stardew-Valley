@@ -152,15 +152,12 @@ public class MenuWindow extends Window {
     private void addSkillRow(String name, int level, String description) {
         Table skillRow = new Table();
 
-        // Skill name and level
         skillRow.add(new Label(name + ": Level " + level, skin)).left().expandX();
 
-        // Progress bar
         ProgressBar progress = new ProgressBar(0, 100, 1, false, skin);
-        progress.setValue(level % 100);
+        progress.setValue(level % 4);
         skillRow.add(progress).width(200).padLeft(20);
 
-        // Tooltip
         TextTooltip tooltip = new TextTooltip(description, skin);
         skillRow.addListener(tooltip);
 
@@ -171,22 +168,17 @@ public class MenuWindow extends Window {
         currentTab.clear();
         currentTab.defaults().pad(5).fillX();
 
-        // NPC relationships
         player.getNpcFriendships().forEach((npc, points) -> {
             Table npcRow = new Table();
 
-            // NPC portrait
             Image portrait = new Image(skin, "default-npc"); // Replace with actual texture
             npcRow.add(portrait).size(50).padRight(10);
 
-            // NPC name
             npcRow.add(new Label(npc.getName(), skin)).width(150).left();
 
-            // Hearts (1 heart = 200 points)
             int hearts = points / 200;
             npcRow.add(new Label(getHeartsString(hearts), skin));
 
-            // Tooltip
             TextTooltip tooltip = new TextTooltip(
                 "Friendship: " + hearts + "/10 hearts\nLoves: " + npc.getFavorites(),
                 skin);
@@ -211,7 +203,6 @@ public class MenuWindow extends Window {
 //        Image map = new Image(skin, "maps/2.png"); // Replace with actual texture
 //        currentTab.add(map).size(400, 400).row();
 
-        // Quests
         currentTab.add(new Label("Active Quests:", skin, "title")).left().padTop(20).row();
         for (String quest : player.getActiveQuests()) {
             currentTab.add(new Label("- " + quest, skin)).left().row();

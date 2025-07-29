@@ -261,7 +261,16 @@ public class MainServer {
                 connection.getID(),
                 (RequestGiftHistory) object
             );
+        }else if (object instanceof HugMessage) {
+            ServerGameController.handleHug(connection.getID(), (HugMessage)object);
+        } else if (object instanceof BuyFlowerMessage) {
+            ServerGameController.handleBuyFlower(connection.getID(), (BuyFlowerMessage)object);
+        } else if (object instanceof AskMarriageMessage) {
+            ServerGameController.handleAskMarriage(connection.getID(), (AskMarriageMessage)object);
+        } else if (object instanceof RespondMarriageMessage) {
+            ServerGameController.handleRespondMarriage(connection.getID(), (RespondMarriageMessage)object);
         }
+
 
     }
 
@@ -306,6 +315,10 @@ public class MainServer {
         kryo.register(RateGiftMessage.class);
         kryo.register(RequestGiftHistory.class);
         kryo.register(Gift.class);
+        kryo.register(AskMarriageMessage.class);
+        kryo.register(BuyFlowerMessage.class);
+        kryo.register(HugMessage.class);
+        kryo.register(RespondMarriageMessage.class);
 
     }
 

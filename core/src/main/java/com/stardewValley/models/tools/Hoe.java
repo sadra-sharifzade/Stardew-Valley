@@ -18,11 +18,9 @@ public class Hoe extends Tool {
             return new Result(false, "you don't have enough energy !");
         }
 
-        //energy decrease anyway
         if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
 
-        //should be simple ground and outside of buildings
         if (!tile.getGameObject().getName().equals("empty") || !ground.equals(Ground.SOIL)) {
             return new Result(false, "it works on simple ground only!");
         }
