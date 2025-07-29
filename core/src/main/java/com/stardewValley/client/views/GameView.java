@@ -19,6 +19,7 @@ import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.client.controllers.FriendshipUI;
+import com.stardewValley.client.controllers.GiftUI;
 import com.stardewValley.client.controllers.ToolGraphicsManager;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
@@ -89,6 +90,7 @@ public class GameView implements Screen, InputProcessor {
         Gdx.input.setInputProcessor(multiplexer);
 
         FriendshipUI.getInstance().init(hudStage, skin);
+        GiftUI.getInstance().init(hudStage,skin);
 
         ToolGraphicsManager.getInstance().init(hudStage, skin, player);
         menuWindow = new MenuWindow(player, skin);

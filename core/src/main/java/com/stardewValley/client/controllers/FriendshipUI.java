@@ -64,15 +64,15 @@ public class FriendshipUI {
             friendRow.add(new Label(friend.getUsername(), skin)).width(100).left();
             friendRow.add(new Label("Lvl: " + level, skin)).width(60);
 
-            Texture texture =  new Texture(Gdx.files.internal("textures/gift.png"));
+            Texture texture = new Texture(Gdx.files.internal("textures/gift.png"));
             ImageButton giftBtn = new ImageButton(new TextureRegionDrawable(new TextureRegion(texture)));
             giftBtn.addListener(new ClickListener() {
                 public void clicked(InputEvent e, float x, float y) {
-                    showMessage("Gift feature coming soon!");
+                    GiftUI.getInstance().showGiftMenu(friend);
                 }
             });
 
-            Texture texture1 =  new Texture(Gdx.files.internal("textures/message.png"));
+            Texture texture1 = new Texture(Gdx.files.internal("textures/message.png"));
             ImageButton talkBtn = new ImageButton(new TextureRegionDrawable(new TextureRegion(texture1)));
             talkBtn.addListener(new ClickListener() {
                 public void clicked(InputEvent e, float x, float y) {
@@ -115,11 +115,4 @@ public class FriendshipUI {
         dialog.show(GameView.hudStage);
     }
 
-
-
-    private void showMessage(String msg) {
-        Dialog d = new Dialog("Message", skin);
-        d.text(msg).button("OK");
-        d.show(GameView.hudStage);
-    }
 }

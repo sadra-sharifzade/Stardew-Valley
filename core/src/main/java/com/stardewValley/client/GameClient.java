@@ -13,6 +13,7 @@ import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.FrameworkMessage;
 import com.esotericsoftware.kryonet.Listener;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.controllers.GiftUI;
 import com.stardewValley.client.views.*;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Area;
@@ -21,7 +22,10 @@ import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.SimpleObject;
+import com.stardewValley.models.commands.clientCommands.RateGiftMessage;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
+import com.stardewValley.models.commands.clientCommands.RequestGiftHistory;
+import com.stardewValley.models.commands.clientCommands.SendGiftMessage;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
 import com.stardewValley.models.enums.InventoryType;
@@ -255,7 +259,22 @@ public class GameClient extends Game {
                 int amount = (int)objects.get(2);
                 controller.addFriendship(senderUsername,recieverUsername,amount);
                 return;
+            }else if (requestType.equals("giftHistory")){
+                List<List<Gift>> history = (List<List<Gift>>) ((SimpleList) object).deserialize();
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showGiftHistory(history.get(0), history.get(1));
+                });
+            }else if (requestType.equals("updateInventory")) {
+                String itemName = (String) objects.get(0);
+                int delta = (int) objects.get(1);
+                Inventory inv = GameView.getPlayer().getInventory();
+                if (delta > 0) {
+                    inv.addToInventory(itemName, delta);
+                } else {
+                    inv.removeFromInventory(itemName, -delta);
+                }
             }
+
         } else if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
             if (simpleObject.requestType.equals("updateLobby")) {
@@ -333,7 +352,32 @@ public class GameClient extends Game {
                     d.text((String) simpleObject.value).button("OK");
                     d.show(GameView.hudStage);
                 });
+                return;
+            }else if (simpleObject.requestType.equals("giftSent")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
             }
+            else if (simpleObject.requestType.equals("giftRated")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }
+            else if (simpleObject.requestType.equals("giftError")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }
+            else if (simpleObject.requestType.equals("newGiftNotification")) {
+                Gdx.app.postRunnable(() -> {
+                    GiftUI.getInstance().showNotification((String) simpleObject.value);
+                });
+                return;
+            }
+
 
 
 
@@ -379,6 +423,10 @@ public class GameClient extends Game {
         kryo.register(Tile[][].class);
         kryo.register(Tile[].class);
         kryo.register(com.stardewValley.models.commands.clientCommands.TalkMessage.class);
+        kryo.register(SendGiftMessage.class);
+        kryo.register(RateGiftMessage.class);
+        kryo.register(RequestGiftHistory.class);
+        kryo.register(Gift.class);
 
     }
 

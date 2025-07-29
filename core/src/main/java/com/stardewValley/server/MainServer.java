@@ -10,8 +10,7 @@ import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.SimpleList;
-import com.stardewValley.models.commands.clientCommands.RegisterUser;
-import com.stardewValley.models.commands.clientCommands.TalkMessage;
+import com.stardewValley.models.commands.clientCommands.*;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
 import com.stardewValley.models.enums.InventoryType;
@@ -230,11 +229,38 @@ public class MainServer {
             } else if (simpleList.requestType.equals("stopWalking")) {
                 ServerGameController.stopWalk(connection.getID(),(List<Float>) objs);
             } else if (simpleList.requestType.equals("reconnect")) {
+            }else if (simpleList.requestType.equals("sendGift")) {
+                ServerGameController.handleSendGift(
+                    connection.getID(),
+                    (String) objs.get(0),  // receiver username
+                    (String) objs.get(1),  // item name
+                    (int) objs.get(2)      // amount
+                );
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));
         }else if (object instanceof TalkMessage talkMessage) {
             ServerGameController.handleTalkMessage(connection, talkMessage);
+        }else if (object instanceof SendGiftMessage) {
+            SendGiftMessage msg = (SendGiftMessage) object;
+            ServerGameController.handleSendGift(
+                connection.getID(),
+                msg.getReceiverUsername(),
+                msg.getItemName(),
+                msg.getAmount()
+            );
+        }
+        else if (object instanceof RateGiftMessage) {
+            ServerGameController.handleRateGift(
+                connection.getID(),
+                (RateGiftMessage) object
+            );
+        }
+        else if (object instanceof RequestGiftHistory) {
+            ServerGameController.handleGiftHistoryRequest(
+                connection.getID(),
+                (RequestGiftHistory) object
+            );
         }
 
     }
@@ -276,6 +302,10 @@ public class MainServer {
         kryo.register(Tile[][].class);
         kryo.register(Tile[].class);
         kryo.register(com.stardewValley.models.commands.clientCommands.TalkMessage.class);
+        kryo.register(SendGiftMessage.class);
+        kryo.register(RateGiftMessage.class);
+        kryo.register(RequestGiftHistory.class);
+        kryo.register(Gift.class);
 
     }
 

@@ -4,9 +4,10 @@ import com.esotericsoftware.kryonet.Connection;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.commands.SimpleList;
+import com.stardewValley.models.commands.clientCommands.RateGiftMessage;
+import com.stardewValley.models.commands.clientCommands.RequestGiftHistory;
 import com.stardewValley.models.commands.clientCommands.TalkMessage;
 import com.stardewValley.models.enums.Season;
-import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Tree;
 import com.stardewValley.server.MainServer;
@@ -14,6 +15,7 @@ import com.stardewValley.server.MainServer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ServerGameController {
@@ -306,6 +308,116 @@ public class ServerGameController {
         MainServer.send(connection, "talkResult", "Message sent to " + receiver.getUsername());
 
         MainServer.send(receiver.getConnectionId(), "incomingTalk", sender.getUsername() + ": " + talkMessage.message);
+    }
+
+
+    public static void handleSendGift(int connectionId, String receiverUsername, String itemName, int amount) {
+        try {
+            Game game = MainServer.getGameByConnectionId(connectionId);
+            Player sender = game.getPlayerByConnectionId(connectionId);
+            Player receiver=null;
+            for (Player p : game.getPlayers()) {
+                if (p.getUsername().equals(receiverUsername)) {
+                    receiver = p;
+                    break;
+                }
+            }
+
+            if (sender == null || receiver == null) {
+                MainServer.send(connectionId, "giftError", "Player not found");
+                return;
+            }
+
+            if (!sender.isNearby(receiver)) {
+                MainServer.send(connectionId, "giftError", "You must be near the player to send a gift");
+                return;
+            }
+
+            if (!sender.getInventory().hasItem(itemName, amount)) {
+                MainServer.send(connectionId, "giftError", "You don't have enough items");
+                return;
+            }
+
+            sender.getInventory().removeFromInventory(itemName, amount);
+            receiver.getInventory().addToInventory(itemName, amount);
+
+            MainServer.send(sender.getConnectionId(), "updateInventory", List.of(itemName, -amount));
+            MainServer.send(receiver.getConnectionId(), "updateInventory", List.of(itemName, amount));
+
+
+
+            Gift gift = new Gift(itemName, amount);
+            sender.getGaveGifts().computeIfAbsent(receiver, k -> new ArrayList<>()).add(gift);
+            receiver.getReceivedGifts().computeIfAbsent(sender, k -> new ArrayList<>()).add(gift);
+
+            int friendshipChange = 20;
+            sender.getFriendshipWithOtherUsers().merge(receiver, friendshipChange, Integer::sum);
+            receiver.getFriendshipWithOtherUsers().merge(sender, friendshipChange, Integer::sum);
+
+            MainServer.send(connectionId, "giftSent", "Gift sent successfully");
+            MainServer.send(receiver.getConnectionId(), "newGiftNotification",
+                sender.getUsername() + " sent you " + amount + " " + itemName);
+
+        } catch (Exception e) {
+            MainServer.send(connectionId, "giftError", "Error processing gift: " + e.getMessage());
+        }
+    }
+
+    public static void handleRateGift(int connectionId, RateGiftMessage message) {
+        try {
+            Game game = MainServer.getGameByConnectionId(connectionId);
+            Player player = game.getPlayerByConnectionId(connectionId);
+
+            for (Map.Entry<Player, ArrayList<Gift>> entry : player.getReceivedGifts().entrySet()) {
+                for (Gift gift : entry.getValue()) {
+                    if (gift.getId() == message.getGiftId()) {
+                        gift.setRate(message.getRate());
+
+                        int friendshipChange = (int)(message.getRate() - 3) * 30 + 15;
+                        Player giver = entry.getKey();
+
+                        player.getFriendshipWithOtherUsers().merge(giver, friendshipChange, Integer::sum);
+                        giver.getFriendshipWithOtherUsers().merge(player, friendshipChange, Integer::sum);
+
+                        MainServer.send(player.getConnectionId(), "addFriendships",List.of(player.getUsername(),giver.getUsername(), 20));
+                        MainServer.send(giver.getConnectionId(), "addFriendships",List.of(giver.getUsername(),player.getUsername(), 20));
+
+                        MainServer.send(connectionId, "giftRated", "Thank you for rating the gift!");
+                        return;
+                    }
+                }
+            }
+
+            MainServer.send(connectionId, "giftError", "Gift not found");
+        } catch (Exception e) {
+            MainServer.send(connectionId, "giftError", "Error rating gift: " + e.getMessage());
+        }
+    }
+
+    public static void handleGiftHistoryRequest(int connectionId, RequestGiftHistory message) {
+        try {
+            Game game = MainServer.getGameByConnectionId(connectionId);
+            Player player = game.getPlayerByConnectionId(connectionId);
+            Player target =null;
+            for (Player p : game.getPlayers()) {
+                if (p.getUsername().equals(message.getUsername())) {
+                    target = p;
+                    break;
+                }
+            }
+
+            if (target == null) {
+                MainServer.send(connectionId, "giftError", "Player not found");
+                return;
+            }
+
+            List<Gift> sentGifts = player.getGaveGifts().getOrDefault(target, new ArrayList<>());
+            List<Gift> receivedGifts = player.getReceivedGifts().getOrDefault(target, new ArrayList<>());
+
+            MainServer.send(connectionId, "giftHistory", List.of(sentGifts, receivedGifts));
+        } catch (Exception e) {
+            MainServer.send(connectionId, "giftError", "Error retrieving gift history: " + e.getMessage());
+        }
     }
 
 }
