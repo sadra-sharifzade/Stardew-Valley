@@ -9,7 +9,7 @@ import java.util.List;
 
 public class Axe extends Tool {
     public Axe() {
-        super(0, 0, 0, "A", "axe");
+        super(0, 0, 0, "axe", "axe");
     }
 
     @Override

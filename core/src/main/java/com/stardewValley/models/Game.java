@@ -123,9 +123,9 @@ public class Game {
             player.setIsPassedOut(false);
             player.setTurnEnergy(0);
             player.setUpgradedToolToday(false);
-            for (NPC npc : player.getNpcGiveGift().keySet()) {
+            for (String npc : player.getNpcGiveGift().keySet()) {
                 if (random.nextBoolean() && player.getNpcGiveGift().get(npc)) {
-                    player.getInventory().addToInventory(npc.getFavorites().get(0), 1);
+                    player.getInventory().addToInventory(NPC.getByName(npc).getFavorites().get(0), 1);
                 }
             }
         }

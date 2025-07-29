@@ -1,6 +1,7 @@
 package com.stardewValley.models.livingThing;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -23,6 +24,7 @@ import java.util.Map;
 
 import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 import static com.stardewValley.client.controllers.PlayerController.getDirection;
+import static com.stardewValley.client.views.GameView.batch;
 
 public final class NPC {
     public static final NPC SEBASTIAN = new NPC("Sebastian", "Blacksmith", 48, 56,
@@ -35,6 +37,7 @@ public final class NPC {
                                            List.of("salad", "wine", "grape"), 50,58,73,34,30);
     public static final NPC ROBIN = new NPC("Robin", "Seller", 49, 86,
                                             List.of("wood", "iron bar", "spaghetti"), 60,76,69,57,12);
+    private boolean hasMessage = false;
 
     private NPC(String name, String job, int x, int y,
                 List<String> favorites, int daysToThirdQuest,int workX, int workY,int etcX, int etcY) {
@@ -68,6 +71,17 @@ public final class NPC {
     private transient Animation<TextureRegion> animationWalkLeft;
     private List<int[]> destinationPath = new ArrayList<>();
     private int lastDirection = 8;
+    private float messageTime = 0;
+    private transient TextureRegion exclamationMark;
+
+    public static NPC getByName(String npc) {
+        for (NPC n : NPC.values()) {
+            if (n.getName().equals(npc)) {
+                return n;
+            }
+        }
+        return null;
+    }
 
     public Sprite getSprite() {
         if (sprite == null) {
@@ -102,21 +116,26 @@ public final class NPC {
         return new NPC[]{SEBASTIAN, ABIGAIL, HARVEY, LEAH, ROBIN};
     }
 
-    public String getDynamicResponse(Context context) {
+    public String getDynamicResponse(String time,String season,String weather,int friendshipLevel) {
         String prompt = String.format(
             "You are %s, a %s in a farming game. " +
-                "It's %s in %s, weather is %s. " +
+                "It's %s (in 24 format) in a day in %s, weather is %s. " +
                 "The player's friendship level with you is %d/100. " +
-                "Generate a short 1-sentence response in character.",
-            name, job, context.getTimeOfDay(), context.getSeason(),
-            context.getWeather(), context.getFriendshipLevel());
+                "Generate a short 1-sentence response in character. and don't explain the situation, and use no quotation and unprintable character in terminal (like \\n)."+
+                "emphasize on the weather and season and friendship score more than job",
+            name, job, time,season, weather, friendshipLevel);
 
         try {
             String aiResponse = LocalLLMClient.getAIResponse(prompt);
-            return name + ": \"" + aiResponse + "\"";
+            return "\"" + aiResponse + "\"";
         } catch (IOException e) {
-            return name + ": \"Hello there!\" (Error: " + e.getMessage() + ")";
+            return "\"Hello there!\" (Error: " + e.getMessage() + ")";
         }
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
 
     private Map<String, Quest> generateQuests() {
@@ -211,6 +230,7 @@ public final class NPC {
     public void update(float delta) {
         float speed = 200 * delta;
         float dx = speed, dy = speed;
+        if(!hasMessage) messageTime += delta;
         if (!destinationPath.isEmpty()) {
             walkingTime += delta;
             int[] nextDestination = destinationPath.get(0);
@@ -228,7 +248,27 @@ public final class NPC {
             walkingTime = 0;
             sprite.setRegion(getAnimationKeyFrame(8));
         }
+        if (messageTime>20){
+            messageTime = 0;
+            hasMessage = true;
+        }
     }
+    public void draw(){
+        getSprite().draw(batch);
+        if (hasMessage){
+            float markX = sprite.getX() + sprite.getWidth();
+            float markY = sprite.getY() + sprite.getHeight();
+            batch.draw(getExclamationMark(), markX-16, markY-16,32,32);
+        }
+    }
+
+    private TextureRegion getExclamationMark() {
+        if (exclamationMark == null) {
+            exclamationMark = new TextureRegion(new Texture(Gdx.files.internal("./assets/textures/exclamationMark.png")));
+        }
+        return exclamationMark;
+    }
+
     public void setY(int y) {
         this.y = y;
         if (sprite != null) sprite.setY(y * TILE_SIZE);
@@ -258,22 +298,13 @@ public final class NPC {
         }
     }
 
-}
-class Context {
-    private String timeOfDay;
-    private String season;
-    private int friendshipLevel;
-    private String weather;
+    public void setHasMessage(boolean hasMessage) {this.hasMessage = hasMessage;}
 
-    public Context(String timeOfDay, String season, int friendshipLevel, String weather) {
-        this.timeOfDay = timeOfDay;
-        this.season = season;
-        this.friendshipLevel = friendshipLevel;
-        this.weather = weather;
+    public boolean touched(float touchedX, float touchedY) {
+        return sprite.getX() < touchedX && sprite.getY() < touchedY &&
+            touchedX < sprite.getX() + sprite.getWidth() + 32 && touchedY < sprite.getHeight() + sprite.getY() + 32;
     }
 
-    public String getTimeOfDay() { return timeOfDay; }
-    public String getSeason() { return season; }
-    public int getFriendshipLevel() { return friendshipLevel; }
-    public String getWeather() { return weather; }
+    public boolean hasMessage() {return hasMessage;}
 }
+

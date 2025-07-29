@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
+import com.stardewValley.models.livingThing.NPC;
 
 import static com.badlogic.gdx.scenes.scene2d.ui.Table.Debug.table;
 import static com.stardewValley.client.views.GameView.pauseGame;
@@ -20,11 +21,12 @@ public class MenuWindow extends Window {
     private Table currentTab;
     private final Skin skin;
 
+    public Table getCurrentTab() {return currentTab;}
+
     public MenuWindow(Player player, Skin skin) {
         super("Player Menu", skin);
         this.player = player;
         this.skin = skin;
-
         setupWindow();
         createTabButtons();
         createContentArea();
@@ -104,8 +106,7 @@ public class MenuWindow extends Window {
     private void addInventoryItem(GameObject item, int quantity) {
         Table itemRow = new Table();
 
-        Texture iconTexture = new Texture(Gdx.files.internal("textures/fiber.png"));
-        Image icon = new Image(new TextureRegionDrawable(new TextureRegion(iconTexture)));
+        Image icon = new Image(new TextureRegionDrawable(new TextureRegion(item.getSprite().getTexture())));
         itemRow.add(icon).size(40).padRight(10);
 
         itemRow.add(new Label(item.getName(), skin)).width(200).left();
@@ -170,39 +171,22 @@ public class MenuWindow extends Window {
     private void showSocialTab() {
         currentTab.clear();
         currentTab.defaults().pad(5).fillX();
-
-        // NPC relationships
+        Label nameCol = new Label("Name", skin);
+        Label pointsCol = new Label("Points", skin);
+        Label levelCol = new Label("Level", skin);
+        currentTab.add(nameCol).fillX().expandX();
+        currentTab.add(pointsCol).fillX();
+        currentTab.add(levelCol).fillX().row();
         player.getNpcFriendships().forEach((npc, points) -> {
-            Table npcRow = new Table();
+            Label name = new Label(npc, skin);
+            currentTab.add(name).expandX().padRight(10);
+            currentTab.add(new Label(player.getNpcFriendships().get(npc).toString(), skin)).fillX();
+            currentTab.add(new Label(String.valueOf(player.getNpcFriendships().get(npc)/200), skin)).fillX().row();
 
-            // NPC portrait
-            Image portrait = new Image(skin, "default-npc"); // Replace with actual texture
-            npcRow.add(portrait).size(50).padRight(10);
-
-            // NPC name
-            npcRow.add(new Label(npc.getName(), skin)).width(150).left();
-
-            // Hearts (1 heart = 200 points)
-            int hearts = points / 200;
-            npcRow.add(new Label(getHeartsString(hearts), skin));
-
-            // Tooltip
-            TextTooltip tooltip = new TextTooltip(
-                "Friendship: " + hearts + "/10 hearts\nLoves: " + npc.getFavorites(),
-                skin);
-            npcRow.addListener(tooltip);
-
-            currentTab.add(npcRow).fillX().row();
         });
     }
 
-    private String getHeartsString(int hearts) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 10; i++) {
-            sb.append(i < hearts ? "♥" : "♡");
-        }
-        return sb.toString();
-    }
+
 
     private void showMapTab() {
         currentTab.clear();

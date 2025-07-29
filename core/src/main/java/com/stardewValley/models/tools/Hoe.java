@@ -1,11 +1,14 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 
+import java.util.List;
+
 public class Hoe extends Tool {
     public Hoe() {
-        super(0, 0, 0, "H", "hoe");
+        super(0, 0, 0, "hoe", "hoe");
     }
 
     @Override
@@ -29,6 +32,7 @@ public class Hoe extends Tool {
 
 
         tile.setGround(Ground.PLOWED_SOIL);
+        GameClient.send("tileGroundChanged", List.of("plowed_soil",tile.getX(),tile.getY()));
         return new Result(true, "simple ground changed to plowed ground.");
 
     }

@@ -9,10 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
-import com.stardewValley.client.views.ChooseMapView;
 import com.stardewValley.client.views.MainMenuView;
-import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
+import com.stardewValley.models.Ground;
 import com.stardewValley.models.Player;
 
 import java.util.List;
@@ -34,6 +33,17 @@ public class ClientGameController {
         buildingController = new BuildingController(game, player);
         NPCController = new NPCController(game, player);
     }
+
+    public static void changeGround(List objs) {
+        String groundType = objs.get(0).toString();
+        int x = (int)objs.get(1);
+        int y = (int)objs.get(2);
+        System.out.println(groundType + " " + x + " " + y);
+        if (groundType.equals("plowed_soil")) {
+            game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
+        }
+    }
+
     public void update(float delta) {
         mapController.update(delta);
         playerController.update(delta);
@@ -124,8 +134,8 @@ public class ClientGameController {
         game.getPlayerByConnectionId(objects.get(0).intValue()).stopWalking(objects.get(1),objects.get(2));
     }
 
-    public void touched(float x, float y) {
-        buildingController.touched(x,y);
+    public boolean touchedLeft(float x, float y) {
+        return buildingController.touched(x,y) || NPCController.touchedLeft(x,y);
     }
 
 
@@ -201,5 +211,9 @@ public class ClientGameController {
         container.setFillParent(true);
         container.add(window);
         hudStage.addActor(container);
+    }
+
+    public boolean touchedRight(float screenX, float screenY) {
+        return NPCController.touchedRight(screenX,screenY);
     }
 }

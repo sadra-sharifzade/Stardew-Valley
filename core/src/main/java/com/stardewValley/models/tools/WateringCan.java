@@ -9,7 +9,7 @@ public class WateringCan extends Tool {
     int amountOfUsed;
 
     public WateringCan() {
-        super(0, 0, 0, "W", "watering can");
+        super(0, 0, 0, "watering can", "watering can");
         this.amountOfUsed = 0;
     }
 

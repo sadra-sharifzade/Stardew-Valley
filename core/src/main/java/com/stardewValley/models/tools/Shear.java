@@ -6,7 +6,7 @@ import com.stardewValley.models.livingThing.Animal;
 
 public class Shear extends Tool {
     public Shear() {
-        super(1000, 0, 0, "S", "Shear");
+        super(1000, 0, 0, "shear", "Shear");
     }
 
     @Override

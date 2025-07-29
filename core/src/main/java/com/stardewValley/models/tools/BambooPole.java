@@ -4,7 +4,7 @@ import com.stardewValley.models.Player;
 
 public class BambooPole extends FishingPole {
     public BambooPole() {
-        super(500, 250, 0, "B", "bambooPole");
+        super(500, 250, 0, "bamboo pole", "bambooPole");
         poleCoefficient = 0.5;
     }
 

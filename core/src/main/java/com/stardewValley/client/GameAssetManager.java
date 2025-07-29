@@ -39,12 +39,13 @@ public class GameAssetManager {
             characterAnimations.put(direction,new Animation<>(0.3f, animationFrames));
             HashMap<String,Animation<TextureRegion>> animations = new HashMap<>();
             for (String name: new String[] {"Sebastian", "Abigail", "Leah", "Harvey","Robin"}) {
+                TextureRegion[] animationFramess = new TextureRegion[4];
                 Texture texture = new Texture(Gdx.files.internal("assets/animations/"+name+"Animation.png"));
                 TextureRegion[][] npc = TextureRegion.split(texture, 16, 32);
                 for (int i = 0; i < 4; i++) {
-                    animationFrames[i]=npc[dir][i];
+                    animationFramess[i]=npc[dir][i];
                 }
-                animations.put(name,new Animation<>(0.3f, animationFrames));
+                animations.put(name,new Animation<>(0.3f, animationFramess));
             }
             NPCAnimations.put(direction,animations);
 

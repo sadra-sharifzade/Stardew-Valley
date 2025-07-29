@@ -20,6 +20,7 @@ import java.util.*;
 
 import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 import static com.stardewValley.client.controllers.PlayerController.getDirection;
+import static com.stardewValley.client.views.GameView.batch;
 
 public class Player {
     private String username;
@@ -35,9 +36,9 @@ public class Player {
     private final HashMap<GameObject, Integer> refrigerator = new HashMap<>();
     private final HashMap<Player, String> pendingMarriageRequests = new HashMap<>();
     private final HashSet<Player> sentFlowers = new HashSet<>();
-    private final HashMap<NPC, Integer> npcFriendships = new HashMap<>();
-    private final HashMap<NPC, Integer> npcFriendshipCoefficient = new HashMap<>();
-    private final HashMap<NPC, Boolean> npcGiveGift = new HashMap<>();
+    private final HashMap<String, Integer> npcFriendships = new HashMap<>();
+    private final HashMap<String, Integer> npcFriendshipCoefficient = new HashMap<>();
+    private final HashMap<String, Boolean> npcGiveGift = new HashMap<>();
     private final ArrayList<String> activeQuests = new ArrayList<>();
     private final HashSet<Recipe> gainedCraftingRecipes;
     private final HashSet<Recipe> gainedCookingRecipes;
@@ -85,10 +86,10 @@ public class Player {
         this.isMale = user.isMale();
         this.connectionId = connectionId;
         for (NPC npc : NPC.values()) {
-            npcFriendships.put(npc, 0);
-            npcFriendshipCoefficient.put(npc, 1);
+            npcFriendships.put(npc.getName(), 0);
+            npcFriendshipCoefficient.put(npc.getName(), 1);
             activeQuests.add(npc.getName().toLowerCase() + " first quest");
-            npcGiveGift.put(npc, false);
+            npcGiveGift.put(npc.getName(), false);
         }
 
         inventory.addToInventory("hoe", 1);
@@ -143,7 +144,7 @@ public class Player {
         return gainedCookingRecipes;
     }
 
-    public HashMap<NPC, Boolean> getNpcGiveGift() {return npcGiveGift;}
+    public HashMap<String, Boolean> getNpcGiveGift() {return npcGiveGift;}
 
     public void addToRefrigerator(GameObject gameObject, int amount) {
         for (GameObject gameObjects : refrigerator.keySet()) {
@@ -188,15 +189,15 @@ public class Player {
     }
 
     public void increaseNPCFriendship(NPC npc, int amount) {
-        int level = npcFriendships.get(npc) / 200;
-        npcFriendships.put(npc, Math.min(799, npcFriendships.get(npc) + amount));
-        int level2 = npcFriendships.get(npc) / 200;
+        int level = npcFriendships.get(npc.getName()) / 200;
+        npcFriendships.put(npc.getName(), Math.min(799, npcFriendships.get(npc.getName()) + amount));
+        int level2 = npcFriendships.get(npc.getName()) / 200;
         if (level != level2) {
             switch (level2) {
                 case 3:
-                    npcGiveGift.put(npc, true);
+                    npcGiveGift.put(npc.getName(), true);
                 case 2:
-                    npcFriendshipCoefficient.put(npc, 2);
+                    npcFriendshipCoefficient.put(npc.getName(), 2);
                     break;
                 case 1:
                     activeQuests.add(npc.getName().toLowerCase() + " second quest");
@@ -205,7 +206,7 @@ public class Player {
     }
 
     public int getNpcCoefficient(NPC npc) {
-        return npcFriendshipCoefficient.get(npc);
+        return npcFriendshipCoefficient.get(npc.getName());
     }
 
     public Tile getTile(int direction) {
@@ -249,7 +250,7 @@ public class Player {
 
     public HashMap<Player, ArrayList<Trade>> getActiveTrades() {return activeTrades;}
 
-    public HashMap<NPC, Integer> getNpcFriendships() {return npcFriendships;}
+    public HashMap<String, Integer> getNpcFriendships() {return npcFriendships;}
 
     public ArrayList<String> getActiveQuests() {return activeQuests;}
 
@@ -635,5 +636,39 @@ public class Player {
         walkingTime = 0;
         setFloatX(x);
         setFloatY(y);
+    }
+
+    public void draw() {
+        if (currentItem!=null && lastDirection!=8) {
+            Sprite currentSprite = currentItem.getSprite();
+            currentSprite.setSize(50,50);
+            switch (lastDirection){
+                case 2:
+                    currentSprite.setX(getFloatX());
+                    currentSprite.setY(getFloatY()+24);
+                    currentSprite.setFlip(false, false);
+                    break;
+                case 4:
+                    currentSprite.setX(getFloatX()-24);
+                    currentSprite.setY(getFloatY()+24);
+                    currentSprite.setFlip(true, false);
+                    break;
+                case 6:
+                    currentSprite.setX(getFloatX()+32);
+                    currentSprite.setY(getFloatY()+24);
+                    currentSprite.setFlip(false, false);
+                    break;
+            }
+            currentSprite.draw(batch);
+        }
+        getSprite().draw(batch);
+        if (lastDirection==8 && currentItem!=null) {
+            Sprite currentSprite = currentItem.getSprite();
+            currentSprite.setX(getFloatX());
+            currentSprite.setY(getFloatY()+24);
+            currentSprite.setFlip(true, false);
+            currentSprite.draw(batch);
+        }
+
     }
 }
