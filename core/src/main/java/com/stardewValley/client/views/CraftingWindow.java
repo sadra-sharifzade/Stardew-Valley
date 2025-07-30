@@ -1,14 +1,21 @@
 package com.stardewValley.client.views;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.stardewValley.models.GameObject;
-import com.stardewValley.models.ObjectsRegistry;
-import com.stardewValley.models.Player;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.client.controllers.GameMenuController;
+import com.stardewValley.models.*;
+
+import java.util.Map;
+import java.util.Optional;
+
+import static com.stardewValley.client.controllers.PlayerController.game;
 
 public class CraftingWindow extends Window {
     private final Player player;
@@ -35,7 +42,7 @@ public class CraftingWindow extends Window {
         setModal(false);
         setMovable(false);
         setResizable(false);
-        setSize(800, 600);
+        setSize(800, 400);
         pad(15);
         defaults().pad(5);
     }
@@ -54,90 +61,111 @@ public class CraftingWindow extends Window {
 
         // فرض کنید یک آرایه از Texture آیتم‌ها دارید
         Texture[] itemTextures = new Texture[21];
+        String[] itemNames = new String[21];
         // TODO: اینجا textureهای آیتم‌ها را لود کنید (مثلاً از AssetManager)
         // آیتم 0: Cherry Bomb
         GameObject cherryBomb = ObjectsRegistry.create("cherry bomb");
+        itemNames[0] = "cherry bomb";
         itemTextures[0] = cherryBomb.getSprite().getTexture();
 
 // آیتم 1: Bomb
         GameObject bomb = ObjectsRegistry.create("bomb");
+        itemNames[1] = "bomb";
         itemTextures[1] = bomb.getSprite().getTexture();
 
 // آیتم 2: Mega Bomb
         GameObject megaBomb = ObjectsRegistry.create("mega bomb");
         itemTextures[2] = megaBomb.getSprite().getTexture();
+        itemNames[2] = "mega bomb";
 
 // آیتم 3: Sprinkler
         GameObject sprinkler = ObjectsRegistry.create("sprinkler");
         itemTextures[3] = sprinkler.getSprite().getTexture();
+        itemNames[3] = "sprinkler";
 
 // آیتم 4: Quality Sprinkler
         GameObject qualitySprinkler = ObjectsRegistry.create("quality sprinkler");
         itemTextures[4] = qualitySprinkler.getSprite().getTexture();
+        itemNames[4] = "quality sprinkler";
 
 // آیتم 5: Iridium Sprinkler
         GameObject iridiumSprinkler = ObjectsRegistry.create("iridium sprinkler");
         itemTextures[5] = iridiumSprinkler.getSprite().getTexture();
+        itemNames[5] = "iridium sprinkler";
 
 // آیتم 6: Charcoal Kiln
         GameObject charcoalKiln = ObjectsRegistry.create("charcoal kiln");
         itemTextures[6] = charcoalKiln.getSprite().getTexture();
+        itemNames[6] = "charcoal kiln";
 
 // آیتم 7: Furnace
         GameObject furnace = ObjectsRegistry.create("furnace");
         itemTextures[7] = furnace.getSprite().getTexture();
+        itemNames[7] = "furnace";
 
 // آیتم 8: Scarecrow
         GameObject scarecrow = ObjectsRegistry.create("scarecrow");
         itemTextures[8] = scarecrow.getSprite().getTexture();
+        itemNames[8] = "scarecrow";
 
 // آیتم 9: Deluxe Scarecrow
         GameObject deluxeScarecrow = ObjectsRegistry.create("deluxe scarecrow");
         itemTextures[9] = deluxeScarecrow.getSprite().getTexture();
+        itemNames[9] = "deluxe scarecrow";
 
 // آیتم 10: Bee House
         GameObject beeHouse = ObjectsRegistry.create("bee house");
         itemTextures[10] = beeHouse.getSprite().getTexture();
+        itemNames[10] = "bee house";
 
 // آیتم 11: Cheese Press
         GameObject cheesePress = ObjectsRegistry.create("cheese press");
         itemTextures[11] = cheesePress.getSprite().getTexture();
+        itemNames[11] = "cheese press";
 
 // آیتم 12: Keg
         GameObject keg = ObjectsRegistry.create("keg");
         itemTextures[12] = keg.getSprite().getTexture();
+        itemNames[12] = "keg";
 
 // آیتم 13: Loom
         GameObject loom = ObjectsRegistry.create("loom");
         itemTextures[13] = loom.getSprite().getTexture();
+        itemNames[13] = "loom";
 
 // آیتم 14: Mayonnaise Machine
         GameObject mayoMachine = ObjectsRegistry.create("mayonnaise machine");
         itemTextures[14] = mayoMachine.getSprite().getTexture();
+        itemNames[14] = "mayonnaise machine";
 
 // آیتم 15: Oil Maker
         GameObject oilMaker = ObjectsRegistry.create("oil maker");
         itemTextures[15] = oilMaker.getSprite().getTexture();
+        itemNames[15] = "oil maker";
 
 // آیتم 16: Preserves Jar
         GameObject preservesJar = ObjectsRegistry.create("preserves jar");
         itemTextures[16] = preservesJar.getSprite().getTexture();
+        itemNames[16] = "preserves jar";
 
 // آیتم 17: Dehydrator
         GameObject dehydrator = ObjectsRegistry.create("dehydrator");
         itemTextures[17] = dehydrator.getSprite().getTexture();
+        itemNames[17] = "dehydrator";
 
 // آیتم 18: Grass Starter
         GameObject grassStarter = ObjectsRegistry.create("grass starter");
         itemTextures[18] = grassStarter.getSprite().getTexture();
+        itemNames[18] = "grass starter";
 
 // آیتم 19: Fish Smoker
         GameObject fishSmoker = ObjectsRegistry.create("fish smoker");
         itemTextures[19] = fishSmoker.getSprite().getTexture();
+        itemNames[19] = "fish smoker";
 
         for (int i = 0; i < 20; i++) {
             // ساخت ImageButton با تصویر آیتم
-            ImageButton itemButton = createItemButton(itemTextures[i]);
+            ImageButton itemButton = createItemButton(itemTextures[i], itemNames[i]);
 
             // اضافه کردن کلیک‌لیسنر
             final int itemIndex = i;
@@ -145,7 +173,8 @@ public class CraftingWindow extends Window {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     System.out.println(itemIndex);
-                    // TODO: عملیات مورد نظر هنگام کلیک
+                    craftItem(itemNames[itemIndex]);
+
                 }
             });
 
@@ -158,21 +187,105 @@ public class CraftingWindow extends Window {
         }
     }
 
-    private ImageButton createItemButton(Texture itemTexture) {
-        // ساخت استایل دکمه
+
+    private ImageButton createItemButton(Texture itemTexture, String itemName) {
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
-
-        // تصویر عادی
         style.imageUp = new TextureRegionDrawable(new TextureRegion(itemTexture));
+        ImageButton button = new ImageButton(style);
 
-        // تصویر هنگام hover (اختیاری - می‌توانید یک هایلایت یا border اضافه کنید)
-        style.imageOver = new TextureRegionDrawable(new TextureRegion(itemTexture));
-        //style.imageOver.getRegion().flip(false, true); // مثال: تغییر کوچک برای افکت hover
+        Optional<Recipe> recipeOpt = Recipe.getByName(itemName);
+        String infoText = recipeOpt.map(Recipe::getInfo)
+                .orElse("No information available");
 
-        // تصویر هنگام کلیک (اختیاری)
-        style.imageDown = new TextureRegionDrawable(new TextureRegion(itemTexture));
-        //style.imageDown.getRegion().setRegionWidth(itemTexture.getWidth() - 2); // مثال: کوچک کردن هنگام کلیک
+        // ساخت tooltip با پس‌زمینه رنگی ساده
+        Table tooltip = new Table();
+        tooltip.setBackground(new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("textures/white.png")))));
+        tooltip.getColor().set(0, 0, 0, 0.7f); // رنگ مشکی با شفافیت 70%
+        tooltip.add(new Label(infoText, skin)).pad(10);
+        tooltip.pack();
+        tooltip.setVisible(false);
 
-        return new ImageButton(style);
+        button.addListener(new ClickListener() {
+            @Override
+            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                // مختصات ماوس رو بگیر
+                float mouseX = Gdx.input.getX();
+                float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY(); // تبدیل به مختصات صحیح
+
+                // نمایش tooltip نزدیک ماوس (مثلاً 20 پیکسل پایین‌تر)
+                tooltip.setPosition(mouseX, mouseY - 20);
+                button.getStage().addActor(tooltip);
+                tooltip.setVisible(true);
+            }
+
+            @Override
+            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+                tooltip.setVisible(false);
+                tooltip.remove();
+            }
+        });
+
+        return button;
     }
+
+    public void craftItem(String itemName) {
+        if (player.getInventory().getDaraiy().size() >=
+                player.getInventory().getType().getSize()) {
+            showErrorDialog("You have no space in your inventory!");
+            return;
+        }
+
+        for (Recipe recipe : player.getGainedCraftingRecipes()) {
+            if (recipe.getResult().equals(itemName)) {
+                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
+                    String ingredientName = ingredient.getKey();
+                    int requiredQuantity = ingredient.getValue();
+                    if (!player.getInventory().hasItem(ingredientName, requiredQuantity)) {
+                        showErrorDialog("You don't have enough " + ingredientName + "!");
+                        return;
+                    }
+                }
+                int energy = player.getEnergy();
+                if (energy < 2 || player.getTurnEnergy() + 2 > 50) {
+                    showErrorDialog("Not enough energy!");
+                    return;
+                }
+                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
+                    String ingredientName = ingredient.getKey();
+                    int requiredQuantity = ingredient.getValue();
+                    player.getInventory().removeFromInventory(ingredientName, requiredQuantity);
+                }
+
+                if (!player.getInventory().addToInventory(recipe.getResult(), 1)) {
+                    showErrorDialog("Inventory is full!");
+                    return;
+                }
+                player.increaseEnergy(-2);
+                showErrorDialog("You successfully crafted " + recipe.getResult() + "!");
+                return;
+            }
+        }
+
+        showErrorDialog("You don't have the recipe for " + itemName + "!");
+    }
+
+    private void showErrorDialog(String message) {
+        Dialog dialog = new Dialog("Error", skin) {
+            @Override
+            protected void result(Object object) {
+                // وقتی کاربر OK را زد
+                this.hide();
+            }
+        };
+
+        dialog.text(message);
+        dialog.button("OK", true);
+        dialog.show(getStage());
+        dialog.setSize(650, 200);
+        dialog.setPosition(
+                (getStage().getWidth() - dialog.getWidth()) / 2,
+                (getStage().getHeight() - dialog.getHeight()) / 2
+        );
+    }
+
 }
