@@ -6,20 +6,28 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.controllers.FriendshipUI;
+import com.stardewValley.client.controllers.GiftUI;
 import com.stardewValley.client.controllers.ToolGraphicsManager;
 import com.stardewValley.models.*;
 import com.stardewValley.models.Game;
+import com.stardewValley.models.GameMap;
+import com.stardewValley.models.Player;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
 
@@ -48,6 +56,7 @@ public class GameView implements Screen, InputProcessor {
     private Image weatherImage;
     private Texture seasonTexture;
     private Image seasonImage;
+    private ChatWindow chatWindow;
 
 
     //for thunder
@@ -71,6 +80,33 @@ public class GameView implements Screen, InputProcessor {
 
     public static void init(Game game) {
         instance = new GameView(game);
+    }
+
+    public static void refreshChat() {
+        if (instance.chatWindow != null) {
+            instance.chatWindow.refreshChat();
+        }
+    }
+
+    public static void showNotif(String s) {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window window = new Window("Mention", skin);
+        window.pad(20);
+        window.add(new Label(s,skin)).pad(20);
+        window.row();
+        TextButton ok = new TextButton("OK", skin);
+        ok.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                window.remove();
+            }
+        });
+        window.add(ok).pad(20);
+        window.pack();
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(window);
+        hudStage.addActor(container);
     }
 
     @Override
@@ -146,14 +182,32 @@ public class GameView implements Screen, InputProcessor {
         overlayTable.add(clockLabel).left();
         overlayTable.row();
         overlayTable.add(clockLabel2).left().padTop(60);
-
         hudStage.addActor(overlayTable);
+        TextButton chatToggleButton = new TextButton("Chat", skin);
+        chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
+        chatToggleButton.addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                if (chatWindow==null){
+                    chatWindow = new ChatWindow(player);
+                    hudStage.addActor(chatWindow);
+                    pauseGame = true;
+                } else {
+                    chatWindow.remove();
+                    chatWindow = null;
+                    pauseGame = false;
+                }
 
+            }
+        });
+        hudStage.addActor(chatToggleButton);
 
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(hudStage);
         multiplexer.addProcessor(this);
         Gdx.input.setInputProcessor(multiplexer);
+
+        FriendshipUI.getInstance().init(hudStage, skin);
+        GiftUI.getInstance().init(hudStage,skin);
 
         ToolGraphicsManager.getInstance().init(hudStage, skin, player);
         menuWindow = new MenuWindow(player, skin);
@@ -163,6 +217,28 @@ public class GameView implements Screen, InputProcessor {
         craftingWindow = new CraftingWindow(player, skin);
         craftingWindow.setVisible(false);
         hudStage.addActor(craftingWindow);
+        Texture friendIconTexture = new Texture(Gdx.files.internal("textures/friends.png"));
+        ImageButton friendsButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(friendIconTexture)));
+
+        friendsButton.getImage().setScaling(Scaling.fit);
+        friendsButton.setSize(100, 100);
+
+        friendsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                FriendshipUI.getInstance().toggle();
+            }
+        });
+
+        Table buttonTable = new Table();
+        buttonTable.setFillParent(true);
+        buttonTable.bottom().left().pad(10);
+        buttonTable.add(friendsButton).size(100);
+
+        hudStage.addActor(buttonTable);
+
+
+
 
     }
 
@@ -180,12 +256,7 @@ public class GameView implements Screen, InputProcessor {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         controller.draw();
-        if (!pauseGame) {
-            controller.update(delta);
-            if (Gdx.input.justTouched()) {
-
-            }
-        }
+        controller.update(delta);
         batch.end();
         clockLabel.setText(controller.getFormattedGameTime());
         clockLabel2.setText(controller.getFormattedGameTime2());
@@ -234,9 +305,6 @@ public class GameView implements Screen, InputProcessor {
             );
             return true;
         }
-        //todo
-        //GameObject x = ObjectsRegistry.create("ddf");
-        //x.getSprite().getTexture()
 
         if (keycode == Input.Keys.ESCAPE) {
             boolean willShow = !menuWindow.isVisible();

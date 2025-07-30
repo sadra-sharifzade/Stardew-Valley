@@ -236,7 +236,7 @@ public final class NPC {
             int[] nextDestination = destinationPath.get(0);
             if (nextDestination[0]==x && nextDestination[1]==y) {
                 destinationPath.remove(0);
-                nextDestination = destinationPath.get(0);
+                if (!destinationPath.isEmpty()) nextDestination = destinationPath.get(0);
             }
             dx *= nextDestination[0] - x;
             dy *= nextDestination[1] - y;

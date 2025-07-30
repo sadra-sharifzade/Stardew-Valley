@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.ChooseMapView;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
 import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
@@ -219,7 +220,7 @@ public class ClientGameController {
     }
 
     public boolean touchedRight(float screenX, float screenY) {
-        return NPCController.touchedRight(screenX,screenY);
+        return NPCController.touchedRight(screenX,screenY)||PlayerController.touchedRight(screenX,screenY);
     }
 
     public String getFormattedGameTime() {
@@ -227,5 +228,49 @@ public class ClientGameController {
     }
     public String getFormattedGameTime2() {
         return ClientGameController.game.getDateAndTime().getFormattedTime2();
+    }
+
+    public void addToPublicChat(String value) {
+        game.addToPublicChat(value);
+        if (value.contains("@"+player.getUsername())) {
+            GameView.showNotif(value.split(": ")[0]+" mentioned you in public chat!");
+        }
+        GameView.refreshChat();
+    }
+
+    public void addToPrivateChat(String value) {
+        player.addToChat(value.split(": ")[0],value.split(": ")[1],false);
+        if (value.contains("@"+player.getUsername())) {
+            GameView.showNotif(value.split(": ")[0]+" mentioned you in private chat!");
+        }
+        GameView.refreshChat();
+    }
+
+    public void addFriendship(String senderUsername, String recieverUsername, int amount) {
+        Player sender = null;
+        Player reciever = null;
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(senderUsername)) {
+                sender = p;
+                break;
+            }
+        }
+
+        for (Player p : game.getPlayers()) {
+            if (p.getUsername().equals(recieverUsername)) {
+                reciever = p;
+                break;
+            }
+        }
+
+        if (amount==-1000){
+            sender.getFriendshipWithOtherUsers().put(reciever,0);
+            reciever.getFriendshipWithOtherUsers().put(sender,0);
+            return;
+        }
+
+        sender.getFriendshipWithOtherUsers().merge(reciever, amount, Integer::sum);
+        reciever.getFriendshipWithOtherUsers().merge(sender, amount, Integer::sum);
+
     }
 }

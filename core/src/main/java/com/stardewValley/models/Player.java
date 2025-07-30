@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
 import com.stardewValley.models.livingThing.Animal;
@@ -79,6 +80,13 @@ public class Player {
     private int connectionId;
     private boolean isCurrent;
     private Game game;
+    private HashMap<String,String> chats = new HashMap<>();
+    public void addToChat(String username, String message,boolean you) {
+        if (you) chats.put(username, chats.getOrDefault(username,"")+"\nYou: "+message);
+        else chats.put(username, chats.getOrDefault(username,"")+"\n"+username+": "+message);
+    }
+
+    public HashMap<String, String> getChats() {return chats;}
 
     public Player(User user, int connectionId) {
         this.username = user.getUsername();
@@ -567,24 +575,26 @@ public class Player {
         float speed = 200 * delta;
         float dx = 0, dy = 0;
         if (isCurrent) {
-            if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed;
-            else if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed;
-            else if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed;
-            else if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed;
-            setFloatX(getFloatX() + dx);
-            setFloatY(getFloatY() + dy);
-            walkingTime += delta;
-            if (dx != 0 || dy != 0) sprite.setRegion(getAnimationKeyFrame(getDirection(dx, dy)));
-            if (!isWalking && (dx != 0 || dy != 0)) {
-                GameClient.send("startWalking", getDirection(dx, dy));
-            } else if (isWalking && (dx == 0 && dy == 0)) {
-                walkingTime = 0;
-                GameClient.send("stopWalking", List.of(getFloatX(), getFloatY()));
-            } else if (isWalking && lastDirection!=getDirection(dx, dy)) {
-                GameClient.send("startWalking", getDirection(dx, dy));
+            if (!GameView.pauseGame) {
+                if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed;
+                else if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed;
+                else if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed;
+                else if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed;
+                setFloatX(getFloatX() + dx);
+                setFloatY(getFloatY() + dy);
+                walkingTime += delta;
+                if (dx != 0 || dy != 0) sprite.setRegion(getAnimationKeyFrame(getDirection(dx, dy)));
+                if (!isWalking && (dx != 0 || dy != 0)) {
+                    GameClient.send("startWalking", getDirection(dx, dy));
+                } else if (isWalking && (dx == 0 && dy == 0)) {
+                    walkingTime = 0;
+                    GameClient.send("stopWalking", List.of(getFloatX(), getFloatY()));
+                } else if (isWalking && lastDirection!=getDirection(dx, dy)) {
+                    GameClient.send("startWalking", getDirection(dx, dy));
+                }
+                isWalking = (dx != 0 || dy != 0);
+                if (isWalking) lastDirection = getDirection(dx, dy);
             }
-            isWalking = (dx != 0 || dy != 0);
-            lastDirection = getDirection(dx, dy);
         } else if (lastDirection > 0) {
             switch (lastDirection) {
                 case 2:
