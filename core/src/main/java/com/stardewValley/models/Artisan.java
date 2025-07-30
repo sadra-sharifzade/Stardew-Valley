@@ -13,7 +13,7 @@ public class Artisan extends GameObject implements Updatable {
     private boolean isGettable = false;
 
     public Artisan(String name) {
-        super(0, 0, 0, "AR", name);
+        super(0, 0, 0, name, name);
         switch (name) {
             case "bee house" -> items.add(new artisanItem(56, Map.of(), "honey"));
             case "cheese press" -> {

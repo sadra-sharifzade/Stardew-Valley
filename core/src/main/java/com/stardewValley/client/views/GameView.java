@@ -18,9 +18,8 @@ import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.client.controllers.ToolGraphicsManager;
+import com.stardewValley.models.*;
 import com.stardewValley.models.Game;
-import com.stardewValley.models.GameMap;
-import com.stardewValley.models.Player;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
 
@@ -40,6 +39,7 @@ public class GameView implements Screen, InputProcessor {
     private ScreenViewport hudViewport;
     public ClientGameController controller;
     private MenuWindow menuWindow;
+    private CraftingWindow craftingWindow;
     private Label clockLabel;
     private Label clockLabel2;
     private Texture clockTexture;
@@ -124,7 +124,7 @@ public class GameView implements Screen, InputProcessor {
 
         Table weatherTable = new Table();
         weatherTable.setFillParent(true);
-        weatherTable.top().right().padTop(80).padRight(13 0);
+        weatherTable.top().right().padTop(80).padRight(130);
         weatherTable.add(weatherImage).width(55).height(40);
         hudStage.addActor(weatherTable);
 
@@ -160,6 +160,9 @@ public class GameView implements Screen, InputProcessor {
         menuWindow.setVisible(false);
         hudStage.addActor(menuWindow);
 
+        craftingWindow = new CraftingWindow(player, skin);
+        craftingWindow.setVisible(false);
+        hudStage.addActor(craftingWindow);
 
     }
 
@@ -231,6 +234,9 @@ public class GameView implements Screen, InputProcessor {
             );
             return true;
         }
+        //todo
+        //GameObject x = ObjectsRegistry.create("ddf");
+        //x.getSprite().getTexture()
 
         if (keycode == Input.Keys.ESCAPE) {
             boolean willShow = !menuWindow.isVisible();
@@ -252,6 +258,18 @@ public class GameView implements Screen, InputProcessor {
 
         if(keycode == Input.Keys.L) {
             ClientGameController.game.getDateAndTime().nextHour();
+        }
+
+        if (keycode == Input.Keys.B) {
+            boolean willShow = !craftingWindow.isVisible();
+            craftingWindow.setVisible(!craftingWindow.isVisible());
+            if (willShow) {
+                craftingWindow.centerWindow();
+                hudStage.setKeyboardFocus(craftingWindow);
+                hudStage.setScrollFocus(craftingWindow);
+
+            }
+            return true;
         }
 
 
