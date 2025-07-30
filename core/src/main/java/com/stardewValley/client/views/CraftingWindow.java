@@ -11,7 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.GameMenuController;
 import com.stardewValley.models.*;
-
+import org.checkerframework.framework.qual.EnsuresQualifier;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -254,6 +255,7 @@ public class CraftingWindow extends Window {
                     String ingredientName = ingredient.getKey();
                     int requiredQuantity = ingredient.getValue();
                     player.getInventory().removeFromInventory(ingredientName, requiredQuantity);
+                    GameClient.send("updateInventory", List.of(ingredientName, -requiredQuantity));
                 }
 
                 if (!player.getInventory().addToInventory(recipe.getResult(), 1)) {
@@ -262,6 +264,7 @@ public class CraftingWindow extends Window {
                 }
                 player.increaseEnergy(-2);
                 showErrorDialog("You successfully crafted " + recipe.getResult() + "!");
+                GameClient.send("updateInventory", List.of(recipe.getResult(), 1));
                 return;
             }
         }
