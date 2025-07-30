@@ -20,6 +20,7 @@ public class GameAssetManager {
     private HashMap<String,Animation<TextureRegion>> characterAnimations = new HashMap<>();
     private HashMap<String,HashMap<String,Animation<TextureRegion>>> NPCAnimations = new HashMap<>();
     private HashMap<String,Texture> buildingTextures = new HashMap<>();
+    private Animation<TextureRegion> rainAnimation;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -90,4 +91,17 @@ public class GameAssetManager {
         return NPCAnimations.get(direction).get(name);
     }
 
+    public Animation<TextureRegion> getRainSplashAnimation() {
+        TextureRegion[] animationFrames = null;
+        if (rainAnimation == null) {
+            Texture playerTexture = new Texture(Gdx.files.internal("assets/animations/rainSplashAnimation.png"));
+            TextureRegion[][] rain = TextureRegion.split(playerTexture, 16, 16);
+            animationFrames = new TextureRegion[4];
+            for (int i = 0; i < 4; i++) {
+                animationFrames[i] = rain[0][i];
+            }
+            rainAnimation = new Animation<>(0.3f, animationFrames);
+        }
+        return rainAnimation;
+    }
 }

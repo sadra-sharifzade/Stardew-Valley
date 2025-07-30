@@ -41,7 +41,7 @@ public class GameView implements Screen, InputProcessor {
     private Game game;
     private Player player;
     private GameMap gameMap;
-    private OrthographicCamera camera;
+    public OrthographicCamera camera;
     private ScreenViewport viewport;
     private ScreenViewport hudViewport;
     public ClientGameController controller;
@@ -72,6 +72,15 @@ public class GameView implements Screen, InputProcessor {
         this.game = game;
         gameMap = game.getGameMap();
         player = game.getPlayerByConnectionId(GameClient.getInstance().getClient().getID());
+        viewport = new ScreenViewport(camera = new OrthographicCamera());
+        viewport.apply();
+
+
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        //camera.zoom = 4f;
+        hudViewport = new ScreenViewport();
+        hudStage = new Stage(hudViewport, batch);
+        instance = this;
         controller = new ClientGameController(game, player);
         GameClient.setController(controller);
     }
@@ -109,14 +118,7 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public void show() {
-        viewport = new ScreenViewport(camera = new OrthographicCamera());
-        viewport.apply();
 
-
-        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        //camera.zoom = 4f;
-        hudViewport = new ScreenViewport();
-        hudStage = new Stage(hudViewport, batch);
 
         //TODO HUD
         clockTexture = new Texture(Gdx.files.internal("textures/clock/clock.png"));
