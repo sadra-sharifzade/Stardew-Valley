@@ -48,6 +48,7 @@ public class GameView implements Screen, InputProcessor {
     public ClientGameController controller;
     private MenuWindow menuWindow;
     private CraftingWindow craftingWindow;
+    private CookingWindow cookingWindow;
     private Label clockLabel;
     private Label clockLabel2;
     private Texture clockTexture;
@@ -217,6 +218,9 @@ public class GameView implements Screen, InputProcessor {
         craftingWindow = new CraftingWindow(player, skin);
         craftingWindow.setVisible(false);
         hudStage.addActor(craftingWindow);
+        cookingWindow = new CookingWindow(player, skin);
+        cookingWindow.setVisible(false);
+        hudStage.addActor(cookingWindow);
         Texture friendIconTexture = new Texture(Gdx.files.internal("textures/friends.png"));
         ImageButton friendsButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(friendIconTexture)));
 
@@ -335,6 +339,18 @@ public class GameView implements Screen, InputProcessor {
                 craftingWindow.centerWindow();
                 hudStage.setKeyboardFocus(craftingWindow);
                 hudStage.setScrollFocus(craftingWindow);
+
+            }
+            return true;
+        }
+
+        if (keycode == Input.Keys.C) {
+            boolean willShow = !cookingWindow.isVisible();
+            cookingWindow.setVisible(!cookingWindow.isVisible());
+            if (willShow) {
+                cookingWindow.centerWindow();
+                hudStage.setKeyboardFocus(cookingWindow);
+                hudStage.setScrollFocus(cookingWindow);
 
             }
             return true;

@@ -108,6 +108,7 @@ public class Player {
         inventory.addToInventory("wood", 15);
         inventory.addToInventory("stone", 15);
         inventory.addToInventory("copper bar", 1);
+        inventory.addToInventory("egg", 1);
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();
         gainedCraftingRecipes.add(Recipe.MAYONNAISE_MACHINE);

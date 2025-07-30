@@ -163,8 +163,12 @@ public class CraftingWindow extends Window {
         GameObject fishSmoker = ObjectsRegistry.create("fish smoker");
         itemTextures[19] = fishSmoker.getSprite().getTexture();
         itemNames[19] = "fish smoker";
+// آیتم 20: Mystic Tree Seed
+        GameObject mysticTreeSeed = ObjectsRegistry.create("mystic tree seeds");
+        itemTextures[20] = mysticTreeSeed.getSprite().getTexture();
+        itemNames[20] = "mystic tree seeds";
 
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 21; i++) {
             // ساخت ImageButton با تصویر آیتم
             ImageButton itemButton = createItemButton(itemTextures[i], itemNames[i]);
 
