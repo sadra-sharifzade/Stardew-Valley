@@ -1,10 +1,7 @@
 package com.stardewValley.client.views;
 
 import com.badlogic.gdx.*;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
@@ -55,6 +52,11 @@ public class GameView implements Screen, InputProcessor {
     private Texture seasonTexture;
     private Image seasonImage;
     private ChatWindow chatWindow;
+
+    private Color dayNightOverlayColor = new Color(0, 0, 0, 0);
+    private Texture whitePixelTexture;
+
+
 
 
     //for thunder
@@ -117,6 +119,14 @@ public class GameView implements Screen, InputProcessor {
         //camera.zoom = 4f;
         hudViewport = new ScreenViewport();
         hudStage = new Stage(hudViewport, batch);
+
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        whitePixelTexture = new Texture(pixmap);
+        pixmap.dispose();
+
 
         //TODO HUD
         clockTexture = new Texture(Gdx.files.internal("textures/clock/clock.png"));
@@ -253,10 +263,23 @@ public class GameView implements Screen, InputProcessor {
         controller.draw();
         controller.update(delta);
         batch.end();
+
+
+
         clockLabel.setText(controller.getFormattedGameTime());
         clockLabel2.setText(controller.getFormattedGameTime2());
         hudStage.act(delta);
         hudStage.draw();
+        updateDayNightOverlay();
+        if (dayNightOverlayColor.a > 0f) {
+            Gdx.gl.glEnable(GL20.GL_BLEND);
+            hudStage.getBatch().begin();
+            hudStage.getBatch().setColor(dayNightOverlayColor);
+            hudStage.getBatch().draw(whitePixelTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            hudStage.getBatch().setColor(Color.WHITE);
+            hudStage.getBatch().end();
+            Gdx.gl.glDisable(GL20.GL_BLEND);
+        }
 
         //for thunder
         lightningEffect.update(delta);
@@ -288,6 +311,7 @@ public class GameView implements Screen, InputProcessor {
         clockTexture.dispose();
         hudStage.dispose();
         lightningEffect.dispose();
+        whitePixelTexture.dispose();
     }
 
     @Override
@@ -389,6 +413,25 @@ public class GameView implements Screen, InputProcessor {
 
         return 5;
     }
+
+    private void updateDayNightOverlay() {
+        int hour = game.getDateAndTime().getTime();
+
+        float alpha;
+
+        if (hour >= 6 && hour <= 15) {
+            alpha = 0f;
+        } else if (hour >= 16 && hour <= 18) {
+            alpha = 0.2f + 0.1f * (hour - 16);
+        } else if (hour >= 19 || hour <= 5) {
+            alpha = 0.5f;
+        } else {
+            alpha = 0f;
+        }
+
+        dayNightOverlayColor.set(0, 0, 0, alpha);
+    }
+
 
 
     @Override
