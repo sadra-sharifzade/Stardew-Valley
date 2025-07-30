@@ -222,6 +222,8 @@ public class MainServer {
                 ServerGameController.addToPublicChat(connection.getID(),(String)simpleObject.value);
             } else if (simpleObject.requestType.equals("privateChat")){
                 ServerGameController.addToPrivateChat(connection.getID(),(String)simpleObject.value);
+            } else if (simpleObject.requestType.equals("updateUser")) {
+                //todo update user changes in back and db
             }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();

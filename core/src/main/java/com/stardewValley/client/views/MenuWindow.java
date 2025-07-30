@@ -9,9 +9,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.stardewValley.client.GameClient;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
 import com.stardewValley.models.livingThing.NPC;
+
+import java.util.List;
 
 import static com.badlogic.gdx.scenes.scene2d.ui.Table.Debug.table;
 import static com.stardewValley.client.views.GameView.pauseGame;
@@ -119,6 +122,7 @@ public class MenuWindow extends Window {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 player.getInventory().getDaraiy().remove(item);
+                GameClient.send("updateInventory", List.of(item.getName(), -1));
                 showInventoryTab();
             }
         });

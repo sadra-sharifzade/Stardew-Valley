@@ -1,62 +1,71 @@
 package com.stardewValley.client.controllers;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.models.Result;
+import com.stardewValley.models.User;
+import com.stardewValley.util.PasswordUtil;
 
 public class ProfileMenuController {
+
     public static Result changeUsername(String newUsername) {
-        /*Player player = App.getCurrentUser();
-        if (!newUsername.matches("^[a-zA-Z0-9-]+$")) {
-            return new Result(false, "Invalid username. Only letters, numbers and underscore are allowed.");
+        User user = GameClient.getCurrentUser();
+
+        if (!newUsername.matches("^[a-zA-Z0-9_-]+$")) {
+            return new Result(false, "Only letters, digits, underscore or dash allowed.");
         }
 
-        if (newUsername.equals(player.getUsername())) {
-            return new Result(false, "username must be different.");
+        if (newUsername.equals(user.getUsername())) {
+            return new Result(true, "Username is unchanged.");
         }
-        if (App.getUser(newUsername) != null) return new Result(false, "username exist.");
-        player.setUsername(newUsername);*/
 
-        return new Result(true, "Username Changed Successfully.");
+        if (isUsernameTaken(newUsername)) {
+            return new Result(false, "Username is already taken.");
+        }
+
+        user.setUsername(newUsername);
+        return new Result(true, "Username changed.");
     }
 
-    public static Result changeNickname(String newNickName) {
-        /*Player player = App.getCurrentUser();
 
-        if (newNickName.equals(player.getNickName())) {
-            return new Result(false, "nickname must be different.");
+    public static Result changeNickname(String newNickName) {
+        User user = GameClient.getCurrentUser();
+
+        if (newNickName.equals(user.getNickName())) {
+            return new Result(true, "Nickname is unchanged.");
         }
 
-        player.setNickName(newNickName);*/
-        return new Result(true, "nickName Changed Successfully.");
+        user.setNickName(newNickName);
+        return new Result(true, "Nickname changed.");
     }
 
     public static Result changeEmail(String newEmail) {
-        /*Player player = App.getCurrentUser();
+        User user = GameClient.getCurrentUser();
 
-        if (!newEmail.matches(
-                "^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\\.[a-zA-Z]{2,}$") ||
-                newEmail.contains("..")) {
+        String emailPattern = "^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+        if (!newEmail.matches(emailPattern) || newEmail.contains("..")) {
             return new Result(false, "Invalid email format.");
         }
-        if (newEmail.equals(player.getEmail())) {
-            return new Result(false, "email must be different.");
+
+        if (newEmail.equals(user.getEmail())) {
+            return new Result(true, "Email is unchanged.");
         }
 
-        player.setEmail(newEmail);*/
-        return new Result(true, "email Changed Successfully.");
+        user.setEmail(newEmail);
+        return new Result(true, "Email changed.");
     }
 
-    public static Result changePassword(String newPassword, String oldPassword) {
-        /*Player player = App.getCurrentUser();
+    public static Result changePassword(String newPassword) {
+        User user = GameClient.getCurrentUser();
 
-        if (newPassword.length() < 8) {
-            return new Result(false, "Password must be at least 8 characters long");
+        if (newPassword == null || newPassword.isEmpty()) {
+            return new Result(true, "Password unchanged.");
         }
 
-        boolean hasUpper = false;
-        boolean hasLower = false;
-        boolean hasDigit = false;
-        boolean hasSpecial = false;
+        if (newPassword.length() < 8) {
+            return new Result(false, "Password must be at least 8 characters.");
+        }
 
+        boolean hasUpper = false, hasLower = false, hasDigit = false, hasSpecial = false;
         for (char c : newPassword.toCharArray()) {
             if (Character.isUpperCase(c)) hasUpper = true;
             if (Character.isLowerCase(c)) hasLower = true;
@@ -64,51 +73,15 @@ public class ProfileMenuController {
             if ("@#$%^&+=!".indexOf(c) >= 0) hasSpecial = true;
         }
 
-        if (!hasUpper) {
-            return new Result(false, "Password must contain at least one uppercase letter");
-        }
-        if (!hasLower) {
-            return new Result(false, "Password must contain at least one lowercase letter");
-        }
-        if (!hasDigit) {
-            return new Result(false, "Password must contain at least one number");
-        }
-        if (!hasSpecial) {
-            return new Result(false, "Password must contain at least one special character (@#$%^&+=!)");
+        if (!hasUpper || !hasLower || !hasDigit || !hasSpecial) {
+            return new Result(false, "Password must include upper, lower, digit, special (@#$%^&+=!).");
         }
 
-        if (!newPassword.matches("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$")) {
-            return new Result(false, "Password must contain at least one uppercase, one lowercase, " +
-                    "one number, one special character, and be at least 8 characters long.");
-        }
-
-        if (!player.checkPassword(oldPassword)) {
-            return new Result(false, "password is incorrect.");
-        }
-
-
-        if (newPassword.equals(oldPassword)) {
-            return new Result(false, "Password must be different.");
-        }
-
-        player.setPassword(newPassword);*/
-
-        return new Result(true, "password Changed Successfully.");
+        user.setPassword(newPassword);
+        return new Result(true, "Password changed.");
     }
 
-    public static Result showUserInfo() {
-        /*Player player = App.getCurrentUser();
-
-        if (player == null) {
-            return new Result(false, "User not found.");
-        }
-        //TODO
-        String message = "=== User Profile ===\n"
-                + "Username: " + player.getUsername() + "\n"
-                + "Nickname: " + player.getNickName() + "\n"
-                + "Highest Money Earned: $" + player.getMaxMoney() + "\n"
-                + "Number of Games Played: " + player.getGamesPlayed();*/
-
-        return new Result(true, "message");
+    private static boolean isUsernameTaken(String username) {
+        return (boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",username,"isUsernameUnique").value;
     }
 }

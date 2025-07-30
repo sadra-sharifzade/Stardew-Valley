@@ -21,6 +21,16 @@ public class User {
     private int gamesPlayed;
     private Lobby currentLobby = new Lobby();
     private List<Integer> gameIds;
+    private String avatarPath = "assets/textures/avatars/1.png";
+
+    public String getAvatarPath() {
+        return avatarPath;
+    }
+
+    public void setAvatarPath(String avatarPath) {
+        this.avatarPath = avatarPath;
+    }
+
     public User(int id,String username, String passwordHash,String passwordSalt, String nickName, String email, boolean isMale,
                   Map.Entry<Integer, String> question) {
         this.id = id;
