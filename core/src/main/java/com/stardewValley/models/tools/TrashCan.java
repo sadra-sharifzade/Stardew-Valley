@@ -1,7 +1,10 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.models.Player;
 import com.stardewValley.models.Result;
+
+import java.util.List;
 
 public class TrashCan {
     private ToolLevel toolLevel;
@@ -26,6 +29,9 @@ public class TrashCan {
 
         player.setMoney(player.getMoney() - cost);
         player.getInventory().removeFromInventory(oreName, 5);
+
+        GameClient.send("updateInventory", List.of(oreName, -5));
+
         toolLevel = toolLevel.next();
         updateRefundRate();
         player.setUpgradedToolToday(true);

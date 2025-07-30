@@ -1,7 +1,10 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
+
+import java.util.List;
 
 public class Pickaxe extends Tool {
     public Pickaxe() {
@@ -112,10 +115,15 @@ public class Pickaxe extends Tool {
         if (!isSuccessful) {
             return new Result(false, "the inventory is full!");
         }
+
+        GameClient.send("updateInventory", List.of(itemName, randomAmount));
+
         String add = "";
         if (player.getMineLevel() > 1) {
             GameObject object = ObjectsRegistry.getRandomForagingMineral();
             player.getInventory().addToInventory(object, 6 - randomAmount);
+            GameClient.send("updateInventory", List.of(object.getName(), 6-randomAmount));
+
             add = " you also got " + object.getName() + " becuase your mine level is greater than 2";
         }
 
@@ -134,10 +142,15 @@ public class Pickaxe extends Tool {
             if (!isSuccessful) {
                 return new Result(false, "the inventory is full!");
             }
+
+            GameClient.send("updateInventory", List.of(itemName, randomAmount));
+
             String add = "";
             if (player.getMineLevel() > 1) {
                 GameObject object = ObjectsRegistry.getRandomForagingMineral();
                 player.getInventory().addToInventory(object, 6 - randomAmount);
+                GameClient.send("updateInventory", List.of(object.getName(), 6-randomAmount));
+
                 add = " you also got " + object.getName() + " becuase your mine level is greater than 2";
             }
             player.increaseMiningExperience(10);

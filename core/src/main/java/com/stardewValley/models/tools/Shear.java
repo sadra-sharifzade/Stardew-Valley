@@ -1,8 +1,11 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.livingThing.Animal;
+
+import java.util.List;
 
 public class Shear extends Tool {
     public Shear() {
@@ -31,6 +34,9 @@ public class Shear extends Tool {
         GameObject wool = sheep.getProduct("wool");
         if (wool == null) return new Result(false, "the sheep has no wool");
         if (!player.getInventory().addToInventory(wool, 1)) return new Result(false, "inventory is full!");
+
+        GameClient.send("updateInventory", List.of(wool.getName(), 1));
+
         sheep.removeProduct(wool);
         player.increaseFarmExperience(5);
         return new Result(true, "you gained wool from the sheep!");

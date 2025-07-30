@@ -3,6 +3,7 @@ package com.stardewValley.server;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.kryonet.Server;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
@@ -242,6 +243,17 @@ public class MainServer {
                     (String) objs.get(1),  // item name
                     (int) objs.get(2)      // amount
                 );
+            }else if (simpleList.requestType.equals("updateInventory")) {
+                Game game = MainServer.getGameByConnectionId(connection.getID());
+                Player player = game.getPlayerByConnectionId(connection.getID());
+                String itemName = (String) objs.get(0);
+                int delta = (int) objs.get(1);
+                Inventory inv = player.getInventory();
+                if (delta > 0) {
+                    inv.addToInventory(itemName, delta);
+                } else {
+                    inv.removeFromInventory(itemName, -delta);
+                }
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));

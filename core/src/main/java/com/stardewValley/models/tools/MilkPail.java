@@ -1,8 +1,11 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.livingThing.Animal;
+
+import java.util.List;
 
 public class MilkPail extends Tool {
     public MilkPail() {
@@ -45,6 +48,8 @@ public class MilkPail extends Tool {
             } else return new Result(false, "this goat doesn't have a milk!");
         }
         if (!player.getInventory().addToInventory(product, 1)) return new Result(false, "inventory is full!");
+        GameClient.send("updateInventory", List.of(product.getName(), 1));
+
         milkable.removeProduct(product);
         player.increaseFarmExperience(5);
         return new Result(true, "you gained " + product.getName() + " from the " + milkable.getName() + "!");

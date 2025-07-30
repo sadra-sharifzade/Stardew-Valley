@@ -1,5 +1,6 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.naturalResources.Tree;
@@ -38,6 +39,9 @@ public class Axe extends Tool {
             if (!woodAdded || !seedAdded) {
                 return new Result(false, "Inventory is full!");
             }
+            GameClient.send("updateInventory", List.of("wood", woodAmount));
+            GameClient.send("updateInventory", List.of(seed, woodAmount));
+
             player.increaseForagingExperience(10);
             return new Result(true, "Chopped the tree and got " + woodAmount + " wood and 1 " + seed + ".");
         }
@@ -50,6 +54,8 @@ public class Axe extends Tool {
             if (!woodAdded) {
                 return new Result(false, "Inventory is full!");
             }
+            GameClient.send("updateInventory", List.of("wood", 1));
+
             tile.setGameObject(ObjectsRegistry.create("empty"));
             player.increaseForagingExperience(10);
             return new Result(true, "Chopped the wood and got 1 wood.");
