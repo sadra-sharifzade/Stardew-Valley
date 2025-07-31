@@ -199,8 +199,14 @@ public class CraftingWindow extends Window {
         ImageButton button = new ImageButton(style);
 
         Optional<Recipe> recipeOpt = Recipe.getByName(itemName);
-        String infoText = recipeOpt.map(Recipe::getInfo)
-                .orElse("No information available");
+        String infoText = "LOCKED\n" + recipeOpt.map(Recipe::getInfo)
+            .orElse("No information available");
+        for (Recipe recipe : player.getGainedCraftingRecipes()) {
+            if (recipe.getResult().equals(itemName)) {
+                infoText = "UNLOCKED\n" + recipeOpt.map(Recipe::getInfo)
+                    .orElse("No information available");
+            }
+        }
 
         // ساخت tooltip با پس‌زمینه رنگی ساده
         Table tooltip = new Table();

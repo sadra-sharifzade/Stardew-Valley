@@ -212,8 +212,14 @@ public class CookingWindow extends Window {
         ImageButton button = new ImageButton(style);
 
         Optional<Recipe> recipeOpt = Recipe.getByName(itemName);
-        String infoText = recipeOpt.map(Recipe::getInfo)
+        String infoText = "LOCKED\n" + recipeOpt.map(Recipe::getInfo)
             .orElse("No information available");
+        for (Recipe recipe : player.getGainedCookingRecipes()) {
+            if (recipe.getResult().equals(itemName)) {
+                infoText = "UNLOCKED\n" + recipeOpt.map(Recipe::getInfo)
+                    .orElse("No information available");
+            }
+        }
 
         // ساخت tooltip با پس‌زمینه رنگی ساده
         Table tooltip = new Table();
@@ -244,49 +250,6 @@ public class CookingWindow extends Window {
         });
 
         return button;
-    }
-
-    public void craftItem(String itemName) {
-        /*if (player.getInventory().getDaraiy().size() >=
-            player.getInventory().getType().getSize()) {
-            showErrorDialog("You have no space in your inventory!");
-            return;
-        }
-
-        for (Recipe recipe : player.getGainedCraftingRecipes()) {
-            if (recipe.getResult().equals(itemName)) {
-                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
-                    String ingredientName = ingredient.getKey();
-                    int requiredQuantity = ingredient.getValue();
-                    if (!player.getInventory().hasItem(ingredientName, requiredQuantity)) {
-                        showErrorDialog("You don't have enough " + ingredientName + "!");
-                        return;
-                    }
-                }
-                int energy = player.getEnergy();
-                if (energy < 2 || player.getTurnEnergy() + 2 > 50) {
-                    showErrorDialog("Not enough energy!");
-                    return;
-                }
-                for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
-                    String ingredientName = ingredient.getKey();
-                    int requiredQuantity = ingredient.getValue();
-                    player.getInventory().removeFromInventory(ingredientName, requiredQuantity);
-                    GameClient.send("updateInventory", List.of(ingredientName, -requiredQuantity));
-                }
-
-                if (!player.getInventory().addToInventory(recipe.getResult(), 1)) {
-                    showErrorDialog("Inventory is full!");
-                    return;
-                }
-                player.increaseEnergy(-2);
-                showErrorDialog("You successfully crafted " + recipe.getResult() + "!");
-                GameClient.send("updateInventory", List.of(recipe.getResult(), 1));
-                return;
-            }
-        }*/
-
-        showErrorDialog("You don't have the recipe for " + itemName + "!");
     }
 
     public void prepareFoodRecipe(String recipeName) {
