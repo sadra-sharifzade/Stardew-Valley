@@ -122,11 +122,24 @@ public class MenuWindow extends Window {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 player.getInventory().getDaraiy().remove(item);
-                GameClient.send("updateInventory", List.of(item.getName(), -1));
+                GameClient.send("updateInventory", List.of(item.getName(), -player.getInventory().getDaraiy().get(item)));
                 showInventoryTab();
             }
         });
         itemRow.add(removeButton).size(40);
+
+        Texture refrigeratorTexture = new Texture(Gdx.files.internal("textures/fridge.png"));
+        ImageButton refrigeratorButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(refrigeratorTexture)));
+        refrigeratorButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                player.getInventory().getDaraiy().remove(item);
+                player.addToRefrigerator(item, quantity);
+                GameClient.send("updateInventory", List.of(item.getName(), -quantity));
+                showInventoryTab();
+            }
+        });
+        itemRow.add(refrigeratorButton).size(40);
 
         // Tooltip
         TextTooltip tooltip = new TextTooltip(

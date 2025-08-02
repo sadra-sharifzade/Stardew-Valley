@@ -109,6 +109,7 @@ public class Player {
         inventory.addToInventory("stone", 15);
         inventory.addToInventory("copper bar", 1);
         inventory.addToInventory("egg", 1);
+        addToRefrigerator(ObjectsRegistry.create("fried egg"), 2);
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();
         gainedCraftingRecipes.add(Recipe.MAYONNAISE_MACHINE);
@@ -511,6 +512,10 @@ public class Player {
 
     public void setPendingMarriageRequest(Player sender, String ringName) {
         pendingMarriageRequests.put(sender, ringName);
+    }
+
+    public HashMap<GameObject, Integer> getRefrigerator() {
+        return refrigerator;
     }
 
     public String getPendingMarriageRequest(Player sender) {

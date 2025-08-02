@@ -1,11 +1,18 @@
 package com.stardewValley.client.views;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.stardewValley.client.GameClient;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
+
+import java.util.List;
 
 public class RefrigeratorWindow extends Window {
     private final Player player;
@@ -28,11 +35,12 @@ public class RefrigeratorWindow extends Window {
     }
 
     private void showItems() {
+        clearChildren();
         Table table = new Table();
         ScrollPane scrollPane = new ScrollPane(table, skin);
 
-        for (GameObject item : player.getInventory().getDaraiy().keySet()) {
-            int quantity = player.getInventory().getDaraiy().get(item);
+        for (GameObject item : player.getRefrigerator().keySet()) {
+            int quantity = player.getRefrigerator().get(item);
 
             Image icon = new Image(item.getSprite());
             Label nameLabel = new Label(item.getName(), skin);
@@ -40,7 +48,32 @@ public class RefrigeratorWindow extends Window {
 
             table.add(icon).size(40);
             table.add(nameLabel).padLeft(10);
-            table.add(countLabel).padLeft(10);
+            table.add(countLabel).padLeft(10).right();
+
+            Texture trashTexture = new Texture(Gdx.files.internal("textures/trash.png"));
+            ImageButton removeButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(trashTexture)));
+            removeButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    player.getRefrigerator().remove(item);
+                    showItems();
+                }
+            });
+            table.add(removeButton).size(40);
+
+            Texture refrigeratorTexture = new Texture(Gdx.files.internal("textures/backpack.png"));
+            ImageButton refrigeratorButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(refrigeratorTexture)));
+            refrigeratorButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    player.getInventory().addToInventory(item, quantity);
+                    player.getRefrigerator().remove(item);
+                    GameClient.send("updateInventory", List.of(item.getName(), quantity));
+                    showItems();
+                }
+            });
+            table.add(refrigeratorButton).size(40);
+
             table.row();
         }
 
