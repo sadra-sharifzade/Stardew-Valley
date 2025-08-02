@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.client.GameClient;
@@ -30,6 +31,7 @@ public class CookingWindow extends Window {
         setupWindow();
         createContentArea();
         populateItems();
+        createRefrigeratorButton();
     }
 
     public void centerWindow() {
@@ -43,9 +45,30 @@ public class CookingWindow extends Window {
         setModal(false);
         setMovable(false);
         setResizable(false);
-        setSize(950, 400);
+        setSize(950, 600);
         pad(15);
         defaults().pad(5);
+    }
+
+    private void createRefrigeratorButton() {
+        TextButton fridgeBtn = new TextButton("REFRIGERATOR", skin);
+        fridgeBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                // ایجاد پنجره یخچال
+                RefrigeratorWindow fridgeWindow = new RefrigeratorWindow(player, skin);
+
+                // اول پنجره رو به استیج اضافه می‌کنیم
+                getStage().addActor(fridgeWindow);
+
+                // حالا که پنجره به استیج اضافه شده، می‌تونیم مرکزگذاری کنیم
+                fridgeWindow.centerWindow();
+
+                // بستن پنجره پخت و پز
+                setVisible(false);
+            }
+        });
+        add(fridgeBtn).colspan(2).padBottom(5);
     }
 
     private void createContentArea() {
