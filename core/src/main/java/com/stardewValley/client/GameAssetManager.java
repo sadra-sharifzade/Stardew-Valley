@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.Array;
 
 import java.util.*;
 
@@ -21,6 +22,7 @@ public class GameAssetManager {
     private HashMap<String,HashMap<String,Animation<TextureRegion>>> NPCAnimations = new HashMap<>();
     private HashMap<String,Texture> buildingTextures = new HashMap<>();
     private Animation<TextureRegion> rainAnimation;
+    private Array<TextureRegion> snowFlakes;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -94,8 +96,8 @@ public class GameAssetManager {
     public Animation<TextureRegion> getRainSplashAnimation() {
         TextureRegion[] animationFrames = null;
         if (rainAnimation == null) {
-            Texture playerTexture = new Texture(Gdx.files.internal("assets/animations/rainSplashAnimation.png"));
-            TextureRegion[][] rain = TextureRegion.split(playerTexture, 16, 16);
+            Texture rains = new Texture(Gdx.files.internal("assets/animations/rainSplashAnimation.png"));
+            TextureRegion[][] rain = TextureRegion.split(rains, 16, 16);
             animationFrames = new TextureRegion[4];
             for (int i = 0; i < 4; i++) {
                 animationFrames[i] = rain[0][i];
@@ -103,5 +105,19 @@ public class GameAssetManager {
             rainAnimation = new Animation<>(0.3f, animationFrames);
         }
         return rainAnimation;
+    }
+
+    public Array<TextureRegion> getSnowFlakes() {
+        if (snowFlakes == null) {
+            snowFlakes = new Array<>();
+            Texture snows = new Texture(Gdx.files.internal("assets/textures/snowflakes.png"));
+            TextureRegion[][] rain = TextureRegion.split(snows, 9, 9);
+            for (int i = 0; i < 6; i++) {
+                for (int j = 0; j < 3; j++) {
+                    snowFlakes.add(new TextureRegion(rain[j][i]));
+                }
+            }
+        }
+        return snowFlakes;
     }
 }

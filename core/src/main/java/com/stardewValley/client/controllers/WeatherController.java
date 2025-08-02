@@ -11,16 +11,21 @@ public class WeatherController {
     public static Game game;
     public static Player player;
     public RainEffect rainEffect;
+    public SnowEffect snowEffect;
     float lightningTime = 0;
 
     public WeatherController(Game game, Player player) {
         WeatherController.game = game;
         WeatherController.player = player;
         rainEffect = new RainEffect();
+        snowEffect = new SnowEffect();
     }
 
     public void update(float delta) {
         switch (game.getCurrentWeather()) {
+            case SNOWY:
+                snowEffect.update(delta);
+                break;
             case STORMY:
                 lightningTime += delta;
                 if (lightningTime >= 0.5) {
@@ -34,6 +39,9 @@ public class WeatherController {
 
     public void draw() {
         switch (game.getCurrentWeather()) {
+            case SNOWY:
+                snowEffect.draw();
+                break;
             case STORMY:
             case RAINY : rainEffect.draw();
         }

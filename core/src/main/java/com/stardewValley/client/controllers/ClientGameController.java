@@ -40,6 +40,7 @@ public class ClientGameController {
         clockController = new ClockController(ClientGameController.game.getDateAndTime());
         NPCController = new NPCController(game, player);
         weatherController = new WeatherController(game, player);
+        game.setCurrentWeather(Weather.SNOWY);
     }
 
 
