@@ -38,12 +38,11 @@ public class ProfileMenuView implements Screen {
         Gdx.input.setInputProcessor(stage);
 
         user = GameClient.getCurrentUser();
-
+        System.out.println(user.getAvatarPath());
         Table content = new Table(skin);
         content.top().pad(20).defaults().pad(8).left();
 
         content.add(new Label("Profile Settings", skin, "title")).colspan(2).center().padBottom(20).row();
-
         avatarImage = new Image(new Texture(Gdx.files.internal(user.getAvatarPath())));
         Button nextAvatarBtn = new TextButton("Next Avatar", skin);
         nextAvatarBtn.addListener(new ClickListener() {
@@ -89,8 +88,7 @@ public class ProfileMenuView implements Screen {
 
                 user.setAvatarPath(avatarPaths[currentAvatarIndex]);
 
-                //todo call this to update the user
-//                GameClient.send("updateUser",user);
+                GameClient.send("updateUser",user);
 
                 showSuccess("Profile updated successfully.");
             }

@@ -2,7 +2,6 @@ package com.stardewValley.models;
 
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
-import com.stardewValley.client.controllers.GameMenuController;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Quarry;
@@ -10,7 +9,6 @@ import com.stardewValley.models.buildings.Shop;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
 
-import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class DateAndTime {
@@ -47,7 +45,7 @@ public class DateAndTime {
         GameClient.send("changeTime", hour);
     }
 
-    public void nextHour2(Game game) {
+    public void nextHourServer(Game game) {
         hour++;
         game.updateByHour();
         if (hour == 23) {

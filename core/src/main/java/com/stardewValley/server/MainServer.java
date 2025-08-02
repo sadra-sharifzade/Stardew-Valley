@@ -135,7 +135,6 @@ public class MainServer {
             }
 
             public void connected(Connection connection) {
-                //TODO doing basic handshake
                 System.out.println(connection.getRemoteAddressTCP() + " " + connection.getID());
             }
 
@@ -169,7 +168,6 @@ public class MainServer {
     }
 
     private void handleCommand(Connection connection, Object object) {
-        //TODO if (object instanceof command) ...
         if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
             if (simpleObject.requestType.equals("checkUsernameUnique")){
@@ -223,7 +221,7 @@ public class MainServer {
             } else if (simpleObject.requestType.equals("privateChat")){
                 ServerGameController.addToPrivateChat(connection.getID(),(String)simpleObject.value);
             } else if (simpleObject.requestType.equals("updateUser")) {
-                //todo update user changes in back and db
+                RegisterLoginController.updateUser((User)simpleObject.value,connection);
             }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();
@@ -295,7 +293,7 @@ public class MainServer {
     }
 
     private void registerClasses(com.esotericsoftware.kryo.Kryo kryo) {
-        //TODO register all command classes
+        kryo.register(User.class);
         kryo.register(SimpleObject.class);
         kryo.register(RegisterUser.class);
         kryo.register(LoginStatus.class);

@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 public class User {
-    private final int securityQuestionId;
-    private final String securityQuestionAnswer;
+    private int securityQuestionId;
+    private String securityQuestionAnswer;
     private String username;
     private String passwordHash;
     private String passwordSalt;
@@ -19,9 +19,23 @@ public class User {
     private boolean isLoggedIn;
     private int maxMoney;
     private int gamesPlayed;
-    private Lobby currentLobby = new Lobby();
+    private transient Lobby currentLobby = new Lobby();
     private List<Integer> gameIds;
     private String avatarPath = "assets/textures/avatars/1.png";
+
+    public User(int id, String username, String passwordHash, String passwordSalt, String nickname, String email, boolean isMale, int securityQuestionIndex, String securityQuestionAnswer, String path) {
+        this.id = id;
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.passwordSalt = passwordSalt;
+        this.nickName = nickname;
+        this.email = email;
+        this.isMale = isMale;
+        this.securityQuestionId = securityQuestionIndex;
+        this.securityQuestionAnswer = securityQuestionAnswer;
+        avatarPath = path;
+
+    }
 
     public String getAvatarPath() {
         return avatarPath;
@@ -30,7 +44,7 @@ public class User {
     public void setAvatarPath(String avatarPath) {
         this.avatarPath = avatarPath;
     }
-
+    public User(){}
     public User(int id,String username, String passwordHash,String passwordSalt, String nickName, String email, boolean isMale,
                   Map.Entry<Integer, String> question) {
         this.id = id;

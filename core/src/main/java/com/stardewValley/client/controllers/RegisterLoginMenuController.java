@@ -130,7 +130,7 @@ public class RegisterLoginMenuController {
         LoginStatus x = (LoginStatus) GameClient.sendAndWaitForResponse("login", List.of(userName, password), "loginStatus").value;
         if (!x.result.isSuccess()) return x.result;
         RegisterUser reg = x.registerUser;
-        GameClient.setCurrentUser(new User(reg.id,reg.username,reg.passwordHash,reg.passwordSalt,reg.nickname,reg.email,reg.isMale,reg.securityQuestionIndex,reg.securityQuestionAnswer));
+        GameClient.setCurrentUser(new User(reg.id,reg.username,reg.passwordHash,reg.passwordSalt,reg.nickname,reg.email,reg.isMale,reg.securityQuestionIndex,reg.securityQuestionAnswer,reg.avatarPath));
         if (stayLoggedIn) {
             try {
                 Files.createDirectories(Paths.get("userdata"));

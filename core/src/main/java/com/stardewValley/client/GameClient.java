@@ -420,7 +420,7 @@ public class GameClient extends Game {
     }
 
     private void registerClasses(com.esotericsoftware.kryo.Kryo kryo) {
-        //TODO register commands
+        kryo.register(User.class);
         kryo.register(SimpleObject.class);
         kryo.register(RegisterUser.class);
         kryo.register(LoginStatus.class);

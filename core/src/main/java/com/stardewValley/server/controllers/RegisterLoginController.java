@@ -30,7 +30,7 @@ public class RegisterLoginController {
         try (java.sql.Connection conn = DriverManager.getConnection("jdbc:sqlite:game.db")) {
             PreparedStatement stmt = conn.prepareStatement(
                 "INSERT INTO users (username, passwordHash,passwordSalt,nickName,email,isMale,maxMoney,gamesPlayed," +
-                    "gameIds,questionId,questionText,tokenCookie) VALUES (?, ?,?,?,?,?,0,0,\"\",?,?,\"\")");
+                    "gameIds,questionId,questionText,tokenCookie,avatar) VALUES (?, ?,?,?,?,?,0,0,\"\",?,?,\"\",?)");
             stmt.setString(1, reg.username);
             stmt.setString(2, reg.passwordHash);
             stmt.setString(3, reg.passwordSalt);
@@ -39,6 +39,7 @@ public class RegisterLoginController {
             stmt.setInt(6, reg.isMale ? 1 : 0);
             stmt.setInt(7, reg.securityQuestionIndex);
             stmt.setString(8, reg.securityQuestionAnswer);
+            stmt.setString(9,"assets/textures/avatars/1.png");
             stmt.executeUpdate();
             MainServer.addUser(
                 new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale,
@@ -61,10 +62,10 @@ public class RegisterLoginController {
                 RegisterUser reg = new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3),
                                                     rs.getString(5),
                                                     rs.getString(6), rs.getBoolean(7), rs.getInt(8),
-                                                    rs.getString(9));
+                                                    rs.getString(9),rs.getString("avatar"));
                 MainServer.addUser(
                     new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email,
-                             reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer), connection.getID());
+                             reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer,rs.getString("avatar")), connection.getID());
                 return new LoginStatus(new Result(true, ""), generateToken(username, conn), reg);
             } else {
                 return new LoginStatus(new Result(false, "Wrong password!"), "", null);
@@ -103,9 +104,11 @@ public class RegisterLoginController {
 
     public static void changePassword(String username, String newPassword) {
         try (java.sql.Connection conn = DriverManager.getConnection("jdbc:sqlite:game.db")) {
-            PreparedStatement stmt = conn.prepareStatement("UPDATE users SET password = ? WHERE username = ?");
-            stmt.setString(1, newPassword);
-            stmt.setString(2, username);
+            PreparedStatement stmt = conn.prepareStatement("UPDATE users SET passwordHash = ?,passwordSalt=? WHERE username = ?");
+            String salt = PasswordUtil.generateSalt();
+            stmt.setString(1, PasswordUtil.hashPassword(newPassword, salt));
+            stmt.setString(2, salt);
+            stmt.setString(3, username);
         } catch (SQLException e) {
         }
     }
@@ -117,13 +120,28 @@ public class RegisterLoginController {
             ResultSet rs = stmt.executeQuery();
             RegisterUser reg =
                 new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3), rs.getString(5),
-                                 rs.getString(6), rs.getBoolean(7), rs.getInt(8), rs.getString(9));
+                                 rs.getString(6), rs.getBoolean(7), rs.getInt(8), rs.getString(9),rs.getString("avatar"));
             MainServer.addUser(
                 new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale,
-                         reg.securityQuestionIndex, reg.securityQuestionAnswer), connection.getID());
+                         reg.securityQuestionIndex, reg.securityQuestionAnswer,reg.avatarPath), connection.getID());
             return reg;
         } catch (SQLException e) {
             return null;
+        }
+    }
+    public static void updateUser(User user, Connection connection) {
+        try (java.sql.Connection conn = DriverManager.getConnection("jdbc:sqlite:game.db")) {
+            PreparedStatement stmt = conn.prepareStatement("UPDATE users SET passwordHash = ?,passwordSalt=?,nickname=?,email=?,avatar=?,username=? WHERE id = ?");
+            stmt.setString(1, user.getPasswordHash());
+            stmt.setString(2, user.getPasswordSalt());
+            stmt.setString(3, user.getNickName());
+            stmt.setString(4, user.getEmail());
+            stmt.setString(5, user.getAvatarPath());
+            stmt.setString(6, user.getUsername());
+            stmt.setInt(7, user.getId());
+            stmt.executeUpdate();
+            MainServer.addUser(user, connection.getID());
+        } catch (SQLException e) {
         }
     }
 }

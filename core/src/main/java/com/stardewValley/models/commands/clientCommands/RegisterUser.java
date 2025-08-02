@@ -12,6 +12,7 @@ public class RegisterUser extends Command {
     public boolean isMale;
     public int securityQuestionIndex;
     public String securityQuestionAnswer;
+    public String avatarPath;
     public RegisterUser() {}
     public RegisterUser(int id,String username, String passwordSalt,String passwordHash, String nickname, String email, boolean isMale, int securityQuestionIndex, String securityQuestionAnswer) {
         this.id = id;
@@ -23,6 +24,18 @@ public class RegisterUser extends Command {
         this.isMale = isMale;
         this.securityQuestionIndex = securityQuestionIndex;
         this.securityQuestionAnswer = securityQuestionAnswer;
+    }
+    public RegisterUser(int id,String username, String passwordSalt,String passwordHash, String nickname, String email, boolean isMale, int securityQuestionIndex, String securityQuestionAnswer,String avatarPath) {
+        this.id = id;
+        this.username = username;
+        this.passwordSalt = passwordSalt;
+        this.passwordHash = passwordHash;
+        this.nickname = nickname;
+        this.email = email;
+        this.isMale = isMale;
+        this.securityQuestionIndex = securityQuestionIndex;
+        this.securityQuestionAnswer = securityQuestionAnswer;
+        this.avatarPath = avatarPath;
     }
 
 }
