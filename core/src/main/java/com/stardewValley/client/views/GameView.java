@@ -37,7 +37,7 @@ public class GameView implements Screen, InputProcessor {
     private Game game;
     private Player player;
     private GameMap gameMap;
-    private OrthographicCamera camera;
+    public OrthographicCamera camera;
     private ScreenViewport viewport;
     private ScreenViewport hudViewport;
     public ClientGameController controller;
@@ -53,6 +53,7 @@ public class GameView implements Screen, InputProcessor {
     private Texture seasonTexture;
     private Image seasonImage;
     private ChatWindow chatWindow;
+    private TextButton chatToggleButton;
 
     private Color dayNightOverlayColor = new Color(0, 0, 0, 0);
     private Texture whitePixelTexture;
@@ -75,6 +76,15 @@ public class GameView implements Screen, InputProcessor {
         this.game = game;
         gameMap = game.getGameMap();
         player = game.getPlayerByConnectionId(GameClient.getInstance().getClient().getID());
+        viewport = new ScreenViewport(camera = new OrthographicCamera());
+        viewport.apply();
+
+
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        //camera.zoom = 4f;
+        hudViewport = new ScreenViewport();
+        hudStage = new Stage(hudViewport, batch);
+        instance = this;
         controller = new ClientGameController(game, player);
         GameClient.setController(controller);
     }
@@ -112,14 +122,7 @@ public class GameView implements Screen, InputProcessor {
 
     @Override
     public void show() {
-        viewport = new ScreenViewport(camera = new OrthographicCamera());
-        viewport.apply();
 
-
-        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        //camera.zoom = 4f;
-        hudViewport = new ScreenViewport();
-        hudStage = new Stage(hudViewport, batch);
 
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -192,7 +195,7 @@ public class GameView implements Screen, InputProcessor {
         overlayTable.row();
         overlayTable.add(clockLabel2).left().padTop(60);
         hudStage.addActor(overlayTable);
-        TextButton chatToggleButton = new TextButton("Chat", skin);
+        chatToggleButton = new TextButton("Chat", skin);
         chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
         chatToggleButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
@@ -288,12 +291,10 @@ public class GameView implements Screen, InputProcessor {
             Gdx.gl.glDisable(GL20.GL_BLEND);
         }
 
-        //for thunder
         lightningEffect.update(delta);
         lightningEffect.render();
     }
 
-    //todo call this to show thunder
     public void triggerLightning(float screenX, float screenY) {
         lightningEffect.trigger(screenX, screenY);
     }
@@ -302,6 +303,7 @@ public class GameView implements Screen, InputProcessor {
     public void resize(int width, int height) {
         viewport.update(width, height, true);
         hudViewport.update(width, height, true);
+        chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
     }
 
     @Override

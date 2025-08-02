@@ -7,6 +7,7 @@ import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
 import com.stardewValley.models.Tile;
+import com.stardewValley.models.naturalResources.Tree;
 
 
 public class MapController {
@@ -24,7 +25,7 @@ public class MapController {
     }
     public void draw(){
         SpriteBatch batch = GameView.batch;
-        for (int y = 0; y < 100; y++) {
+        for (int y = 99; y >= 0; y--) {
             for (int x = 0; x < 100; x++) {
                 Tile tile = gameMap.getTile(x, y);
                 Sprite groundSprite = tile.getGround().getSprite();
@@ -34,6 +35,9 @@ public class MapController {
                 if (!tile.getGameObject().getName().equals("empty")) {
                     Sprite objectSprite = tile.getGameObject().getSprite();
                     objectSprite.setPosition(x * TILE_SIZE, y * TILE_SIZE);
+                    if (tile.getGameObject() instanceof Tree) {
+                        objectSprite.setPosition((x-0.25f)*TILE_SIZE, y*TILE_SIZE);
+                    }
                     objectSprite.draw(batch);
                 }
             }

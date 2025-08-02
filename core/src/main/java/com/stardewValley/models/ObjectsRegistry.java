@@ -104,7 +104,7 @@ public class ObjectsRegistry {
                 }
 
 
-                GameObject obj = new Crop(0, sellPrice, energy, "general", name,
+                GameObject obj = new Crop(0, sellPrice, energy, name, name,
                                           new CropData(source, numbers, totalHarvestTime, isOneTime, regrowthTime,
                                                        seasons, canBecomeGiant));
 

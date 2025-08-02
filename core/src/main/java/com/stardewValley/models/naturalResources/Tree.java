@@ -1,5 +1,6 @@
 package com.stardewValley.models.naturalResources;
 
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.App;
 import com.stardewValley.models.GameObject;
@@ -10,6 +11,8 @@ import com.stardewValley.models.enums.Weather;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class Tree extends GameObject implements Plantable {
     private final Season season;
@@ -74,6 +77,13 @@ public class Tree extends GameObject implements Plantable {
     }    public boolean isFertilized() {return isFertilized;}
 
     public String getSource() {return source;}    public String getFertilizerName() {return fertilizerName;}
+
+    @Override
+    public Sprite getSprite() {
+        Sprite sprite1 = super.getSprite();
+        sprite1.setSize(TILE_SIZE*1.5f,3*TILE_SIZE);
+        return sprite1;
+    }
 
     @Override
     public void update() {

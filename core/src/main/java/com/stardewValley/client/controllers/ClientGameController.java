@@ -16,6 +16,7 @@ import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.Ground;
 import com.stardewValley.models.Player;
+import com.stardewValley.models.enums.Weather;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class ClientGameController {
     public static BuildingController buildingController;
     public static ClockController clockController;
     public static NPCController NPCController;
+    public static WeatherController weatherController;
     public ClientGameController(Game game, Player player) {
         this.game = game;
         this.player = player;
@@ -37,8 +39,27 @@ public class ClientGameController {
         buildingController = new BuildingController(game, player);
         clockController = new ClockController(ClientGameController.game.getDateAndTime());
         NPCController = new NPCController(game, player);
+        weatherController = new WeatherController(game, player);
+        game.setCurrentWeather(Weather.SNOWY);
     }
 
+
+
+    public void update(float delta) {
+        mapController.update(delta);
+        weatherController.update(delta);
+        playerController.update(delta);
+        buildingController.update(delta);
+        clockController.update(delta);
+        NPCController.update(delta);
+    }
+    public void draw() {
+        mapController.draw();
+        weatherController.draw();
+        playerController.draw();
+        buildingController.draw();
+        NPCController.draw();
+    }
     public static void changeGround(List objs) {
         String groundType = objs.get(0).toString();
         int x = (int)objs.get(1);
@@ -48,21 +69,6 @@ public class ClientGameController {
             game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
         }
     }
-
-    public void update(float delta) {
-        mapController.update(delta);
-        playerController.update(delta);
-        buildingController.update(delta);
-        clockController.update(delta);
-        NPCController.update(delta);
-    }
-    public void draw() {
-        mapController.draw();
-        playerController.draw();
-        buildingController.draw();
-        NPCController.draw();
-    }
-
     public void handleKeyPress(int keycode) {
         if (keycode == Input.Keys.V){
             startPlayerBanVote();
