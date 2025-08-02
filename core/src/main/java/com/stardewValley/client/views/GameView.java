@@ -19,6 +19,7 @@ import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.client.controllers.FriendshipUI;
 import com.stardewValley.client.controllers.GiftUI;
 import com.stardewValley.client.controllers.ToolGraphicsManager;
+import com.stardewValley.models.*;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
@@ -41,6 +42,8 @@ public class GameView implements Screen, InputProcessor {
     private ScreenViewport hudViewport;
     public ClientGameController controller;
     private MenuWindow menuWindow;
+    private CraftingWindow craftingWindow;
+    private CookingWindow cookingWindow;
     private Label clockLabel;
     private Label clockLabel2;
     private Texture clockTexture;
@@ -220,6 +223,12 @@ public class GameView implements Screen, InputProcessor {
         menuWindow.setVisible(false);
         hudStage.addActor(menuWindow);
 
+        craftingWindow = new CraftingWindow(player, skin);
+        craftingWindow.setVisible(false);
+        hudStage.addActor(craftingWindow);
+        cookingWindow = new CookingWindow(player, skin);
+        cookingWindow.setVisible(false);
+        hudStage.addActor(cookingWindow);
         Texture friendIconTexture = new Texture(Gdx.files.internal("textures/friends.png"));
         ImageButton friendsButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(friendIconTexture)));
 
@@ -343,6 +352,30 @@ public class GameView implements Screen, InputProcessor {
 
         if(keycode == Input.Keys.L) {
             ClientGameController.game.getDateAndTime().nextHour();
+        }
+
+        if (keycode == Input.Keys.B) {
+            boolean willShow = !craftingWindow.isVisible();
+            craftingWindow.setVisible(!craftingWindow.isVisible());
+            if (willShow) {
+                craftingWindow.centerWindow();
+                hudStage.setKeyboardFocus(craftingWindow);
+                hudStage.setScrollFocus(craftingWindow);
+
+            }
+            return true;
+        }
+
+        if (keycode == Input.Keys.C) {
+            boolean willShow = !cookingWindow.isVisible();
+            cookingWindow.setVisible(!cookingWindow.isVisible());
+            if (willShow) {
+                cookingWindow.centerWindow();
+                hudStage.setKeyboardFocus(cookingWindow);
+                hudStage.setScrollFocus(cookingWindow);
+
+            }
+            return true;
         }
 
 
