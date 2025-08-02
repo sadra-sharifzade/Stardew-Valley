@@ -55,6 +55,7 @@ public class GameView implements Screen, InputProcessor {
     private Texture seasonTexture;
     private Image seasonImage;
     private ChatWindow chatWindow;
+    private TextButton chatToggleButton;
 
 
     //for thunder
@@ -183,7 +184,7 @@ public class GameView implements Screen, InputProcessor {
         overlayTable.row();
         overlayTable.add(clockLabel2).left().padTop(60);
         hudStage.addActor(overlayTable);
-        TextButton chatToggleButton = new TextButton("Chat", skin);
+        chatToggleButton = new TextButton("Chat", skin);
         chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
         chatToggleButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
@@ -260,12 +261,10 @@ public class GameView implements Screen, InputProcessor {
         hudStage.act(delta);
         hudStage.draw();
 
-        //for thunder
         lightningEffect.update(delta);
         lightningEffect.render();
     }
 
-    //todo call this to show thunder
     public void triggerLightning(float screenX, float screenY) {
         lightningEffect.trigger(screenX, screenY);
     }
@@ -274,6 +273,7 @@ public class GameView implements Screen, InputProcessor {
     public void resize(int width, int height) {
         viewport.update(width, height, true);
         hudViewport.update(width, height, true);
+        chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
     }
 
     @Override
