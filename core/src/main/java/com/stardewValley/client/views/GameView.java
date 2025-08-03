@@ -23,6 +23,7 @@ import com.stardewValley.models.*;
 import com.stardewValley.models.Game;
 import com.stardewValley.models.GameMap;
 import com.stardewValley.models.Player;
+import com.stardewValley.models.enums.FishMovementType;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
 
@@ -353,7 +354,8 @@ public class GameView implements Screen, InputProcessor {
         }
 
         if(keycode == Input.Keys.L) {
-            ClientGameController.game.getDateAndTime().nextHour();
+            GameClient.getInstance().setScreen(new FishingMiniGameScreen(ObjectsRegistry.getRandomFish(game.getDateAndTime().getCurrentSeason(),player), FishMovementType.DART, true));
+//            ClientGameController.game.getDateAndTime().nextHour();
         }
 
         if (keycode == Input.Keys.B) {
