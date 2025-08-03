@@ -151,12 +151,7 @@ public class MenuWindow extends Window {
         eatButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if(item.isEatable()) {
                     player.setCurrentItem(item);
-                }
-                else {
-                    showErrorDialog();
-                }
             }
         });
         itemRow.add(eatButton).size(40);
