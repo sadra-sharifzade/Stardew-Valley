@@ -29,7 +29,7 @@ public class FishingMiniGameScreen implements Screen {
     private ProgressBar catchBar;
 
     private float fishY = 300;
-    private float barY = 250;
+    private float barY = 300;
     private float barSpeed = 200;
     private float catchProgress = 0;
 
