@@ -98,10 +98,8 @@ public class Player {
         this.isEating = true;
         this.eatTimer = EAT_DURATION;
 
-        // افزایش انرژی بازیکن (مقدار انرژی غذا باید در کلاس GameObject تعریف شود)
-        //this.energy = Math.min(200, this.energy + food.getEnergyValue());
+        increaseEnergy(food.getEnergy());
 
-        // حذف غذا از اینونتوری
         this.inventory.removeFromInventory(food.getName(), 1);
     }
 
