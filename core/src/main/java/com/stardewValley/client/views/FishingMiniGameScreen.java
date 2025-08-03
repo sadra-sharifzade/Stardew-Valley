@@ -1,9 +1,7 @@
 package com.stardewValley.client.views;
 
 import com.badlogic.gdx.*;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -11,8 +9,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.models.Player;
 import com.stardewValley.models.enums.FishMovementType;
 import com.stardewValley.models.livingThing.Fish;
+
+import java.util.List;
+import java.util.Set;
 
 public class FishingMiniGameScreen implements Screen {
     private Stage stage;
@@ -31,13 +34,19 @@ public class FishingMiniGameScreen implements Screen {
     private float catchProgress = 0;
 
     private boolean isPerfect = true;
-    private float timer = 0;
+    private boolean caught = false;
     private float maxCatchTime = 10f;
 
     private Fish fish;
     private FishMovementType movementType;
 
-    public FishingMiniGameScreen(Fish fish, FishMovementType type, boolean legendary) {
+    private static final Set<String> LEGENDARY_NAMES = Set.of("legend", "crimsonfish", "glacierfish", "angler");
+    private Texture fishIconTexture;
+    private Texture crownTexture;
+    private Image fishIconImage;
+    private Image crownImage;
+
+    public FishingMiniGameScreen(Fish fish, FishMovementType type) {
         this.fish = fish;
         this.movementType = type;
     }
@@ -69,10 +78,38 @@ public class FishingMiniGameScreen implements Screen {
         catchBar.setSize(300, 30);
         catchBar.setPosition(100, 50);
         stage.addActor(catchBar);
+
+        loadFishIconAndCrown();
+    }
+
+    private void loadFishIconAndCrown() {
+        String fishName = fish.getName().toLowerCase();
+        try {
+            fishIconTexture = new Texture(Gdx.files.internal("textures/fishing/" + fishName + ".png"));
+        } catch (Exception e) {
+            fishIconTexture = new Texture(Gdx.files.internal("textures/fishing/fish.png"));
+        }
+        fishIconImage = new Image(fishIconTexture);
+        fishIconImage.setSize(100, 100);
+        fishIconImage.setPosition(Gdx.graphics.getWidth() / 2f - 50, Gdx.graphics.getHeight() - 120);
+        stage.addActor(fishIconImage);
+
+        if (LEGENDARY_NAMES.contains(fishName)) {
+            crownTexture = new Texture(Gdx.files.internal("textures/fishing/crown.png"));
+            crownImage = new Image(crownTexture);
+            crownImage.setSize(50, 50);
+            crownImage.setPosition(fishIconImage.getX() + 25, fishIconImage.getY() + 60);
+            stage.addActor(crownImage);
+        }
     }
 
     @Override
     public void render(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.Q)) {
+            GameClient.getInstance().setScreen(GameView.getInstance());
+            return;
+        }
+
         stage.act(delta);
         updateFish(delta);
         updateGreenBar(delta);
@@ -91,7 +128,7 @@ public class FishingMiniGameScreen implements Screen {
             case DART -> direction = MathUtils.random(-3, 3);
         }
 
-        fishY += direction * 400 * delta;
+        fishY += direction * 200 * delta;
         fishY = MathUtils.clamp(fishY, 100, 500);
         fishImage.setY(fishY);
     }
@@ -109,6 +146,8 @@ public class FishingMiniGameScreen implements Screen {
     }
 
     private void updateCatchProgress(float delta) {
+        if (caught) return;
+
         float fishCenter = fishImage.getY() + fishImage.getHeight() / 2;
         float barBottom = greenBar.getY();
         float barTop = greenBar.getY() + greenBar.getHeight();
@@ -126,8 +165,22 @@ public class FishingMiniGameScreen implements Screen {
         catchBar.setValue(catchProgress);
 
         if (catchProgress >= 1f) {
-            showResult(true);
+            caught = true;
+
+            if (isPerfect) {
+                Player player = ClientGameController.player;
+                player.setFishingExperience((int) (player.getFishingExperience() * 2.4));
+                fish.upgradeQuality();
+            }
+
+            if (ClientGameController.player.getInventory().addToInventory(fish.getName(), 1)) {
+                GameClient.send("updateInventory", List.of(fish.getName(), 1));
+                showResult(true);
+            } else {
+                showResult(false);
+            }
         } else if (catchProgress <= 0f) {
+            caught = true;
             showResult(false);
         }
     }
@@ -151,10 +204,13 @@ public class FishingMiniGameScreen implements Screen {
     @Override public void pause() {}
     @Override public void resume() {}
     @Override public void hide() {}
-    @Override public void dispose() {
+    @Override
+    public void dispose() {
         stage.dispose();
         fishTexture.dispose();
         greenBarTexture.dispose();
         backgroundTexture.dispose();
+        if (fishIconTexture != null) fishIconTexture.dispose();
+        if (crownTexture != null) crownTexture.dispose();
     }
 }

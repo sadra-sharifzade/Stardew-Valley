@@ -354,7 +354,7 @@ public class GameView implements Screen, InputProcessor {
         }
 
         if(keycode == Input.Keys.L) {
-            GameClient.getInstance().setScreen(new FishingMiniGameScreen(ObjectsRegistry.getRandomFish(game.getDateAndTime().getCurrentSeason(),player), FishMovementType.DART, true));
+            GameClient.getInstance().setScreen(new FishingMiniGameScreen(ObjectsRegistry.getRandomFish(game.getDateAndTime().getCurrentSeason(),player), FishMovementType.randomBehavior()));
 //            ClientGameController.game.getDateAndTime().nextHour();
         }
 
