@@ -30,8 +30,13 @@ public class FishingMiniGameScreen implements Screen {
 
     private float fishY = 300;
     private float barY = 300;
-    private float barSpeed = 200;
+    private float barSpeed = 400;
     private float catchProgress = 0;
+
+    private float direction = 0;
+    private float movementTimer = 0f;
+    private final float DIRECTION_CHANGE_INTERVAL = 0.5f;
+
 
     private boolean isPerfect = true;
     private boolean caught = false;
@@ -45,6 +50,17 @@ public class FishingMiniGameScreen implements Screen {
     private Texture crownTexture;
     private Image fishIconImage;
     private Image crownImage;
+
+    private float movementTypeTimer = 0f;
+    private final float TYPE_CHANGE_INTERVAL = 1f;
+
+    private void updateMovementType(float delta) {
+        movementTypeTimer += delta;
+        if (movementTypeTimer >= TYPE_CHANGE_INTERVAL) {
+            movementTypeTimer = 0f;
+            movementType = FishMovementType.randomBehavior();
+        }
+    }
 
     public FishingMiniGameScreen(Fish fish, FishMovementType type) {
         this.fish = fish;
@@ -114,24 +130,51 @@ public class FishingMiniGameScreen implements Screen {
         updateFish(delta);
         updateGreenBar(delta);
         updateCatchProgress(delta);
+        updateMovementType(delta);
         stage.draw();
     }
 
     private void updateFish(float delta) {
-        float direction = 0;
+        movementTimer += delta;
 
-        switch (movementType) {
-            case MIXED -> direction = MathUtils.random(-1, 1);
-            case SMOOTH -> direction = MathUtils.randomBoolean(0.8f) ? (fishY > 250 ? -1 : 1) : 0;
-            case SINKER -> direction = -1.5f;
-            case FLOATER -> direction = 1.5f;
-            case DART -> direction = MathUtils.random(-3, 3);
+        if (movementTimer >= DIRECTION_CHANGE_INTERVAL) {
+            movementTimer = 0;
+
+            switch (movementType) {
+                case MIXED -> {
+                    int choice = MathUtils.random(0, 2);
+                    if (choice == 0) direction = 5;
+                    else if (choice == 1) direction = -5;
+                    else direction = 0;
+                }
+
+                case SMOOTH -> {
+                    if (MathUtils.randomBoolean(0.8f)) {
+                        direction = direction;
+                    } else {
+                        int choice = MathUtils.random(0, 2);
+                        if (choice == 0) direction = 5;
+                        else if (choice == 1) direction = -5;
+                        else direction = 0;
+                    }
+                }
+
+                case SINKER -> direction = -8;
+                case FLOATER -> direction = 8;
+                case DART -> {
+                    int choice = MathUtils.random(0, 2);
+                    if (choice == 0) direction = 9;
+                    else if (choice == 1) direction = -9;
+                    else direction = 0;
+                }
+            }
         }
 
-        fishY += direction * 200 * delta;
-        fishY = MathUtils.clamp(fishY, 100, 500);
+        fishY += direction * 50 * delta;
+        fishY = MathUtils.clamp(fishY, 50, 850);
         fishImage.setY(fishY);
     }
+
 
     private void updateGreenBar(float delta) {
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
@@ -141,7 +184,7 @@ public class FishingMiniGameScreen implements Screen {
             barY -= barSpeed * delta;
         }
 
-        barY = MathUtils.clamp(barY, 100, 500);
+        barY = MathUtils.clamp(barY, 50, 850);
         greenBar.setY(barY);
     }
 

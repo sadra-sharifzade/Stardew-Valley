@@ -109,7 +109,6 @@ public class Player {
         inventory.addToInventory("stone", 15);
         inventory.addToInventory("copper bar", 1);
         inventory.addToInventory("training rod", 1);
-        inventory.addToInventory("iridium Rod", 1);
 
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();

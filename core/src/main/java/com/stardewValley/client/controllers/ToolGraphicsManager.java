@@ -147,10 +147,6 @@ public class ToolGraphicsManager {
 
 
 
-    private void playToolAnimation(Tool tool) {
-        // TODO: Optional animation
-    }
-
     public boolean isClickOnToolUI(int screenX, int screenY) {
         if (mainTable == null || !mainTable.isVisible()) return false;
 
