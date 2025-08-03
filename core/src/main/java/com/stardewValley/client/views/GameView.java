@@ -378,6 +378,13 @@ public class GameView implements Screen, InputProcessor {
             return true;
         }
 
+        if (keycode == Input.Keys.E) {
+            if(player.getCurrentItem().isEatable()) {
+
+            }
+            return true;
+        }
+
 
         controller.handleKeyPress(keycode);
         return true;
