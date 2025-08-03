@@ -4,7 +4,7 @@ import com.stardewValley.models.Player;
 
 public class IridiumRod extends FishingPole {
     public IridiumRod() {
-        super(7500, 3750, 0, "iridium rod", "iridium Rod");
+        super(7500, 3750, 0, "iridium rod", "iridium rod");
         poleCoefficient = 1.2;
     }
 

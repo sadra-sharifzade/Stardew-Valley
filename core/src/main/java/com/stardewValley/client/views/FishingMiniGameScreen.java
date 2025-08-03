@@ -175,6 +175,8 @@ public class FishingMiniGameScreen implements Screen {
 
             if (ClientGameController.player.getInventory().addToInventory(fish.getName(), 1)) {
                 GameClient.send("updateInventory", List.of(fish.getName(), 1));
+                ClientGameController.player.increaseFishingExperience(5);
+
                 showResult(true);
             } else {
                 showResult(false);

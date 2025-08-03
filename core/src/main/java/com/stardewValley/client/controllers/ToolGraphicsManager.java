@@ -9,7 +9,10 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.client.views.FishingMiniGameScreen;
 import com.stardewValley.models.*;
+import com.stardewValley.models.enums.FishMovementType;
 import com.stardewValley.models.naturalResources.Tree;
 import com.stardewValley.models.tools.*;
 
@@ -42,7 +45,7 @@ public class ToolGraphicsManager {
     }
 
     private void loadToolIcons() {
-        String[] tools = {"hoe", "axe", "pickaxe", "watering_can", "scythe", "milk_pail", "shear"};
+        String[] tools = {"hoe", "axe", "pickaxe", "watering_can", "scythe", "milk_pail", "shear", "bamboo_pole" , "fiberglass_rod" , "iridium_rod", "training_rod"};
         for (String name : tools) {
             toolTextures.put(name, new Texture(Gdx.files.internal("textures/tools/" + name + ".png")));
         }
@@ -58,21 +61,26 @@ public class ToolGraphicsManager {
 
         inventoryTable = new Table();
         for (GameObject obj : player.getInventory().getDaraiy().keySet()) {
-            if (obj instanceof Tool tool) {
-                String name = tool.getName().toLowerCase().replace(" ", "_");
-                Texture texture = toolTextures.getOrDefault(name, new Texture(Gdx.files.internal("textures/tools/none.png")));
+            if (obj instanceof Tool || obj instanceof FishingPole) {
+                GameObject toolLike = obj;
+                String name = toolLike.getName().toLowerCase().replace(" ", "_");
+                Texture texture = toolTextures.get(name);
+
+
                 ImageButton button = new ImageButton(new TextureRegionDrawable(new TextureRegion(texture)));
+
                 button.addListener(new ClickListener() {
                     public void clicked(InputEvent event, float x, float y) {
-                        player.setCurrentItem(tool);
+                        player.setCurrentItem(toolLike);
                         currentToolImage.setDrawable(new TextureRegionDrawable(new TextureRegion(texture)));
-                        showTooltip("Equipped: " + tool.getName());
+                        showTooltip("Equipped: " + toolLike.getName());
                     }
                 });
-                button.getImageCell().size(64, 64);
-                inventoryTable.add(button).pad(10);
 
+                System.out.println("Adding button for: " + name);
+                inventoryTable.add(button).pad(10).size(64);
             }
+
         }
         main.add(inventoryTable).left().row();
 
@@ -87,30 +95,26 @@ public class ToolGraphicsManager {
 
     }
 
+
+
     public void useTool(int direction) {
         GameObject currentItem = player.getCurrentItem();
-        if (!(currentItem instanceof Tool tool)) {
-            showTooltip("No tool equipped.");
-            return;
-        }
-
         Tile tile = player.getTile(direction);
-        if (tile == null) {
-            showTooltip("Invalid tile.");
-            return;
-        }
 
-        boolean used = false;
-
-        if (tool instanceof Tool tool1){
-            Result result = tool1.use(direction);
-            used=result.isSuccess();
+        if (currentItem instanceof Tool tool) {
+            Result result = tool.use(direction);
             showTooltip(result.getMessage());
+        } else if (currentItem instanceof FishingPole) {
+            if (!tile.getGround().equals(Ground.WATER)){
+                showTooltip("no water here");
+                return;
+            }
+            GameClient.getInstance().setScreen(new FishingMiniGameScreen(ObjectsRegistry.getRandomFish(ClientGameController.game.getDateAndTime().getCurrentSeason(),player), FishMovementType.randomBehavior()));
+            showTooltip("Started fishing!");
+        } else {
+            showTooltip("No usable tool equipped.");
         }
 
-        if (used) {
-            playToolAnimation(tool);
-        }
     }
 
 
@@ -158,16 +162,19 @@ public class ToolGraphicsManager {
         inventoryTable.clear();
 
         for (GameObject obj : player.getInventory().getDaraiy().keySet()) {
-            if (obj instanceof Tool tool) {
-                String name = tool.getName().toLowerCase().replace(" ", "_");
+            if (obj instanceof Tool || obj instanceof FishingPole) {
+                GameObject toolLike = obj;
+                String name = toolLike.getName().toLowerCase().replace(" ", "_");
+
                 Texture texture = toolTextures.getOrDefault(name, new Texture(Gdx.files.internal("textures/tools/none.png")));
+
                 ImageButton button = new ImageButton(new TextureRegionDrawable(new TextureRegion(texture)));
 
                 button.addListener(new ClickListener() {
                     public void clicked(InputEvent event, float x, float y) {
-                        player.setCurrentItem(tool);
+                        player.setCurrentItem(toolLike);
                         currentToolImage.setDrawable(new TextureRegionDrawable(new TextureRegion(texture)));
-                        showTooltip("Equipped: " + tool.getName());
+                        showTooltip("Equipped: " + toolLike.getName());
                     }
                 });
 
@@ -175,6 +182,7 @@ public class ToolGraphicsManager {
             }
         }
     }
+
 
 
 }
