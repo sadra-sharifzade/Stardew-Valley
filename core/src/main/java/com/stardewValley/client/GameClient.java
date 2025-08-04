@@ -419,6 +419,9 @@ public class GameClient extends Game {
                     ClientGameController.game.setGameMap(map);
                     ClientGameController.game.getDateAndTime().setTime(9);
                     player.setEnergy(player.getIsPassedOut() ? 150 : 200);
+                    if (player.getIsPassedOut()) {
+                        //
+                    }
                     player.setIsPassedOut(false);
                     player.setUpgradedToolToday(false);
                     for (String npc : player.getNpcGiveGift().keySet()) {

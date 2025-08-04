@@ -357,6 +357,10 @@ public class GameView implements Screen, InputProcessor {
     @Override
     public boolean keyDown(int keycode) {
         //testing thunder
+        if(keycode == Input.Keys.L) {
+            ClientGameController.game.getDateAndTime().nextHour();
+        }
+        if (player.getIsPassedOut()) return false;
         if(keycode ==  Input.Keys.SPACE) {
             triggerLightning(
                 MathUtils.random(Gdx.graphics.getWidth()),
@@ -383,9 +387,7 @@ public class GameView implements Screen, InputProcessor {
             return true;
         }
 
-        if(keycode == Input.Keys.L) {
-            ClientGameController.game.getDateAndTime().nextHour();
-        }
+
 
         if (keycode == Input.Keys.B) {
             boolean willShow = !craftingWindow.isVisible();

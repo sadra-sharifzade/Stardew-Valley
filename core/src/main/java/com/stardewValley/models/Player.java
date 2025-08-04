@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
@@ -103,6 +104,10 @@ public class Player {
 
         this.inventory.removeFromInventory(food.getName(), 1);
     }
+
+    private float passedOutRotation = 0f; // میزان چرخش فعلی (0 تا 90 درجه)
+    private float rotationProgress = 0f; // پیشرفت انیمیشن (0 تا 1)
+    private boolean isRotatingToPassedOut = false; // آیا در حال چرخش به حالت غش است؟
 
     public boolean needToGoHome() {return needToGoHome;}
 
@@ -205,7 +210,11 @@ public class Player {
     }
 
     public void setIsPassedOut(boolean passedOut) {
-        isPassedOut = passedOut;
+        if (this.isPassedOut != passedOut) {
+            this.isPassedOut = passedOut;
+            this.isRotatingToPassedOut = passedOut;
+            this.rotationProgress = 0f; // ریست پیشرفت انیمیشن
+        }
     }
 
     public void addAnimal(Animal animal) {
@@ -293,18 +302,30 @@ public class Player {
 
     public void setEnergy(float energy) {
         this.energy = energy;
+        if(energy <= 0) {
+            setIsPassedOut(true);
+            return;
+        }
+        setIsPassedOut(false);
     }
 
     public void cheatSetEnergy(int energy) {
         this.energy = energy;
     }
 
-    public boolean increaseEnergy(int amount) {
+    public boolean increaseEnergy(float amount) {
         if (unlimitedEnergy) {return true;}
         this.energy += amount;
         if (this.energy > 200) {
             this.energy = 200;
         }
+
+        if(energy <= 5) {
+            energy = 5;
+            setIsPassedOut(true);
+            return true;
+        }
+        setIsPassedOut(false);
         return true;
     }
 
@@ -457,7 +478,7 @@ public class Player {
         int destX = MathUtils.clamp(Math.round(x / TILE_SIZE), 0, 99);
         Tile tile = game.getGameMap().getTile(destX,y);
         if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
-            if (this.x!=destX) energy -=0.05f;
+            if (this.x!=destX) increaseEnergy(-0.05f);
             this.x = destX;
             if (sprite != null) sprite.setX(MathUtils.clamp(x, 0, 99 * TILE_SIZE));
         }
@@ -467,7 +488,7 @@ public class Player {
         int destY = MathUtils.clamp(Math.round(y / TILE_SIZE), 0, 99);
         Tile tile = game.getGameMap().getTile(x,destY);
         if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
-            if (this.y!=destY) energy -=0.05f;
+            if (this.y!=destY) increaseEnergy(-0.05f);
             this.y = destY;
             if (sprite != null) sprite.setY(MathUtils.clamp(y, 0, 99 * TILE_SIZE));
         }
@@ -605,6 +626,21 @@ public class Player {
             needToGoHome = false;
             GameClient.send("dayEnded",1);
         }
+        if (isRotatingToPassedOut || passedOutRotation > 0) {
+            float targetRotation = isPassedOut ? 90f : 0f;
+
+            // محاسبه پیشرفت انیمیشن (2 ثانیه طول می‌کشد)
+            rotationProgress = Math.min(1f, rotationProgress + delta / 2f);
+
+            // محاسبه چرخش با Interpolation برای حرکت نرم
+            passedOutRotation = Interpolation.sine.apply(0f, targetRotation, rotationProgress);
+
+            // اگر انیمیشن تمام شد
+            if (rotationProgress >= 1f) {
+                isRotatingToPassedOut = false;
+            }
+        }
+        if (isPassedOut) return;
         float speed = 200 * delta;
         float dx = 0, dy = 0;
         if (isCurrent) {
@@ -656,6 +692,8 @@ public class Player {
                 currentItem = null; // حذف غذا از دست بازیکن
             }
         }
+
+
     }
 
     public TextureRegion getAnimationKeyFrame(int direction) {
@@ -724,6 +762,7 @@ public class Player {
         if (isEating && currentFood != null) {
             drawEatingAnimation();
         }
+        sprite.setRotation(passedOutRotation);
 
     }
 
@@ -760,4 +799,5 @@ public class Player {
         // بازگرداندن مقادیر به حالت اولیه
         foodSprite.setAlpha(1f);
     }
+
 }
