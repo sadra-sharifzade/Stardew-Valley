@@ -2,6 +2,7 @@ package com.stardewValley.client.views;
 
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.*;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
@@ -55,6 +56,77 @@ public class GameView implements Screen, InputProcessor {
     private Image seasonImage;
     private ChatWindow chatWindow;
     private TextButton chatToggleButton;
+    private TextField energyInput;
+    private Window energyWindow;
+    private boolean energyWindowVisible = false;
+
+    private void createEnergyInputWindow() {
+        // ایجاد پنجره
+        energyWindow = new Window("CHEAT CODE", skin);
+        energyWindow.setModal(false);
+        energyWindow.setMovable(false);
+        energyWindow.setSize(300, 300);
+
+        // ایجاد استایل برای TextField با فونت موجود
+        TextField.TextFieldStyle textFieldStyle = skin.get(TextField.TextFieldStyle.class);
+        if (textFieldStyle == null || textFieldStyle.font == null) {
+            // اگر استایل وجود نداشت، یک استایل ساده ایجاد می‌کنیم
+            textFieldStyle = new TextField.TextFieldStyle();
+            textFieldStyle.font = new BitmapFont(); // فونت پیش‌فرض
+            textFieldStyle.fontColor = Color.WHITE;
+            textFieldStyle.background = skin.getDrawable("default-rect");
+        }
+
+        energyInput = new TextField("", textFieldStyle);
+        energyInput.setMessageText("0-200");
+        energyInput.setTextFieldFilter(new TextField.TextFieldFilter.DigitsOnlyFilter());
+
+        // ایجاد دکمه تایید
+        TextButton applyButton = new TextButton("CONFIRM", skin);
+        applyButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                String input = energyInput.getText();
+                if (!input.isEmpty()) {
+                    try {
+                        int newEnergy = Integer.parseInt(input);
+                        if (newEnergy >= 0 && newEnergy <= 200) {
+                            player.setEnergy(newEnergy);
+                            energyWindow.setVisible(false);
+                            energyWindowVisible = false;
+                        } else {
+                            energyInput.setMessageText("0-200");
+                        }
+                    } catch (NumberFormatException e) {
+                        energyInput.setMessageText("Number!");
+                    }
+                }
+            }
+        });
+
+        // چیدمان المان‌ها
+        Table contentTable = new Table();
+        contentTable.pad(10);
+        contentTable.add(new Label("", skin)).padBottom(10).row();
+        contentTable.add(energyInput).width(250).padBottom(10).row();
+        contentTable.add(applyButton);
+
+        energyWindow.add(contentTable);
+        energyWindow.setVisible(false);
+        hudStage.addActor(energyWindow);
+
+        // وسط چین کردن پنجره
+        centerWindow(energyWindow);
+    }
+
+    private void centerWindow(Window window) {
+        if (window.getStage() != null) {
+            window.setPosition(
+                (hudStage.getWidth() - window.getWidth()) / 2,
+                (hudStage.getHeight() - window.getHeight()) / 2
+            );
+        }
+    }
 
     private Color dayNightOverlayColor = new Color(0, 0, 0, 0);
     private Texture whitePixelTexture;
@@ -278,7 +350,7 @@ public class GameView implements Screen, InputProcessor {
 
 
         createEnergyUI();
-
+        createEnergyInputWindow();
     }
 
     @Override
@@ -320,6 +392,10 @@ public class GameView implements Screen, InputProcessor {
 
         energyBar.setValue(player.getEnergy());
         energyLabel.setText("انرژی: " + player.getEnergy() + "/200");
+
+        if (energyWindowVisible) {
+            centerWindow(energyWindow);
+        }
     }
 
     public void triggerLightning(float screenX, float screenY) {
@@ -423,6 +499,17 @@ public class GameView implements Screen, InputProcessor {
                 showErrorDialog();
             }
             return true;
+        }
+
+        if (keycode == Input.Keys.P) {
+            if (!energyWindowVisible) {
+                energyInput.setText(""); // پاک کردن محتوای قبلی
+                energyWindow.setVisible(true);
+                centerWindow(energyWindow);
+                energyWindowVisible = true;
+                hudStage.setKeyboardFocus(energyInput);
+                return true;
+            }
         }
 
 
