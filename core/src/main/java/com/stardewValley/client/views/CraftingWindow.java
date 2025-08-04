@@ -256,8 +256,8 @@ public class CraftingWindow extends Window {
                         return;
                     }
                 }
-                int energy = player.getEnergy();
-                if (energy < 2 || player.getTurnEnergy() + 2 > 50) {
+                float energy = player.getEnergy();
+                if (energy < 2) {
                     showErrorDialog("Not enough energy!");
                     return;
                 }

@@ -87,7 +87,12 @@ public class Animal extends GameObject implements Updatable {
 
     @Override
     public void update() {
-        GameMap map = ClientGameController.game.getGameMap();
+
+    }
+
+    @Override
+    public void update(Game game) {
+        GameMap map = game.getGameMap();
         if (!(map.getTile(this.getX(), this.getY()).getArea() instanceof AnimalHolder)) {
             owner.increaseAnimalFriendship(this, -20);
         }
@@ -115,7 +120,7 @@ public class Animal extends GameObject implements Updatable {
                 quality = "iridium";
             }
             if (products.size() > 1 && friendship > 100
-                    && random.nextDouble() < ((double) friendship + (150 * (0.5 + random.nextDouble()))) / 1500) {
+                && random.nextDouble() < ((double) friendship + (150 * (0.5 + random.nextDouble()))) / 1500) {
                 GameObject obj = ObjectsRegistry.create(products.get(1));
                 obj.setSellPrice((int) (obj.getSellPrice() * coefficient));
                 currentProductQualities.put(obj, quality);

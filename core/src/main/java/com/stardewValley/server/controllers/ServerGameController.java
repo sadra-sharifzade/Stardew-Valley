@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static com.stardewValley.client.controllers.GameMenuController.getLevelByXp;
@@ -194,9 +195,7 @@ public class ServerGameController {
                 }
             }
         }
-        for (Player player : game.getPlayers()) {
-            System.out.println(player.getX() + " " + player.getY());
-        }
+
         for (int connId : game.getPlayersByConnectionId().keySet()) {
             MainServer.send(MainServer.getConnectionById(connId), "gameGenerated", new SimpleList(game, "hello"));
         }
@@ -293,7 +292,6 @@ public class ServerGameController {
             game.setTimerConnectionId(id);
             game.getDateAndTime().nextHourServer(game);
         }
-        System.out.println(game.getDateAndTime().getTime());
     }
 
     public static void addToPublicChat(int id, String value) {
@@ -656,4 +654,28 @@ public class ServerGameController {
     }
 
 
+    public static void dayEnded(int id, int value) {
+        new Thread(new Runnable() {
+            public void run() {
+                Game game = MainServer.getGameByConnectionId(id);
+                ConcurrentHashMap<Player,Integer> isInHome = game.getIsHomeInNight();
+                isInHome.put(game.getPlayerByConnectionId(id),value);
+                while (isInHome.containsValue(0)) {
+                    System.out.println(id + " " + isInHome);
+                }
+                if (isInHome.containsValue(2)) {
+                    MainServer.send(id, "dayEnd", "wait");
+                } else{
+                    MainServer.send(id, "dayEnd", "smth");
+                    if(id==game.getTimerConnectionId()){
+                        game.getDateAndTime().nextDay(game);
+                        for (Player p : game.getPlayers()) {
+                            MainServer.send(p.getConnectionId(), "map", new SimpleList(game.getGameMap(),"map"));
+                        }
+                    }
+                }
+            }
+        }).start();
+
+    }
 }

@@ -1,5 +1,6 @@
 package com.stardewValley.models.buildings;
 
+import com.stardewValley.models.Game;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
 import com.stardewValley.models.Updatable;
@@ -32,5 +33,10 @@ public class ShippingBin extends GameObject implements Updatable {
                 sales.get(player).remove(entry);
             }
         }
+    }
+
+    @Override
+    public void update(Game game) {
+
     }
 }

@@ -14,11 +14,13 @@ import com.esotericsoftware.kryonet.FrameworkMessage;
 import com.esotericsoftware.kryonet.Listener;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.client.controllers.GiftUI;
+import com.stardewValley.client.controllers.MapController;
 import com.stardewValley.client.views.*;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
+import com.stardewValley.models.buildings.Lake;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleList;
 import com.stardewValley.models.commands.SimpleObject;
@@ -38,7 +40,10 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+
+import static com.stardewValley.client.controllers.ClientGameController.player;
 
 public class GameClient extends Game {
     private Client client;
@@ -131,7 +136,7 @@ public class GameClient extends Game {
         SimpleObject response = null;
         while (true) {
             try {
-                response = (SimpleObject) instance.responseQueue.poll(3, TimeUnit.SECONDS);
+                response = (SimpleObject) instance.responseQueue.poll(10, TimeUnit.SECONDS);
                 if (!Objects.equals(response.requestType, responseType)) {
                     otherResponses.add(response);
                     continue;
@@ -319,7 +324,7 @@ public class GameClient extends Game {
                 });
                 return;
             } else if (simpleObject.requestType.equals("firedFromGame")) {
-                if ((int) simpleObject.value == ClientGameController.player.getConnectionId()) {
+                if ((int) simpleObject.value == player.getConnectionId()) {
                     Gdx.app.postRunnable(new Runnable() {
                         public void run() {
                             Screen screen = instance.getScreen();
@@ -406,6 +411,22 @@ public class GameClient extends Game {
                     Gdx.app.postRunnable(() ->
                         GiftUI.getInstance().showMarriageProposalDialog(username, ring));
 
+                return;
+            } else if (simpleObject.requestType.equals("map")) {
+                GameMap map = (GameMap)((SimpleList)simpleObject.value).deserialize();
+                ThreadLocalRandom random = ThreadLocalRandom.current();
+                Gdx.app.postRunnable(() -> {
+                    ClientGameController.game.setGameMap(map);
+                    ClientGameController.game.getDateAndTime().setTime(9);
+                    player.setEnergy(player.getIsPassedOut() ? 150 : 200);
+                    player.setIsPassedOut(false);
+                    player.setUpgradedToolToday(false);
+                    for (String npc : player.getNpcGiveGift().keySet()) {
+                        if (random.nextBoolean() && player.getNpcGiveGift().get(npc)) {
+                            player.getInventory().addToInventory(NPC.getByName(npc).getFavorites().get(0), 1);
+                        }
+                    }
+                });
                 return;
             }
 

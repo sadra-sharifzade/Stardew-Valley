@@ -2,6 +2,7 @@ package com.stardewValley.models.naturalResources;
 
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.App;
+import com.stardewValley.models.Game;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Ground;
 import com.stardewValley.models.buildings.Greenhouse;
@@ -78,15 +79,21 @@ public class Crop extends GameObject implements Plantable {
 
     @Override
     public void update() {
-        if (isWatered() || ((ClientGameController.game.getCurrentWeather().equals(Weather.RAINY) ||
-                ClientGameController.game.getCurrentWeather().equals(Weather.STORMY)) &&
-                !(ClientGameController.game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
+
+
+    }
+
+    @Override
+    public void update(Game game) {
+        if (isWatered() || ((game.getCurrentWeather().equals(Weather.RAINY) ||
+            game.getCurrentWeather().equals(Weather.STORMY)) &&
+            !(game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;
             if (notWateredCount == 2) {
-                ClientGameController.game.getGameMap().setGameObject(x, y, "empty");
-                ClientGameController.game.getGameMap().setGround(x, y, Ground.SOIL);
+                game.getGameMap().setGameObject(x, y, "empty");
+                game.getGameMap().setGround(x, y, Ground.SOIL);
             }
         }
         isWatered = false;
@@ -100,16 +107,9 @@ public class Crop extends GameObject implements Plantable {
             };
         }
         if (remainingRegrowthTime != 0) remainingRegrowthTime--;
+    }
 
-    }    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
-
-
-
-
-
-
-
-
+    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
 
     public void setRegrowthTime(int regrowthTime) {this.cropData.regrowthTime = regrowthTime;}
 

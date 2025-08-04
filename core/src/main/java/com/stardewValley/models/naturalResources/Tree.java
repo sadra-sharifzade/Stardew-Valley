@@ -3,6 +3,7 @@ package com.stardewValley.models.naturalResources;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.App;
+import com.stardewValley.models.Game;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Ground;
 import com.stardewValley.models.buildings.Greenhouse;
@@ -60,7 +61,8 @@ public class Tree extends GameObject implements Plantable {
         cloned.remainingRegrowthTime = this.remainingRegrowthTime;
         cloned.stages = new ArrayList<>(this.stages);
         return cloned;
-    }    @Override
+    }
+    @Override
     public ArrayList<Season> getSeasons() {
         ArrayList<Season> seasons = new ArrayList<>();
         seasons.add(season);
@@ -87,15 +89,20 @@ public class Tree extends GameObject implements Plantable {
 
     @Override
     public void update() {
-        if (isWatered() || ((ClientGameController.game.getCurrentWeather().equals(Weather.RAINY) ||
-                ClientGameController.game.getCurrentWeather().equals(Weather.STORMY)) &&
-                !(ClientGameController.game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
+
+    }
+
+    @Override
+    public void update(Game game) {
+        if (isWatered() || ((game.getCurrentWeather().equals(Weather.RAINY) ||
+            game.getCurrentWeather().equals(Weather.STORMY)) &&
+            !(game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;
             if (notWateredCount == 2) {
-                ClientGameController.game.getGameMap().setGameObject(x, y, "empty");
-                ClientGameController.game.getGameMap().setGround(x, y, Ground.SOIL);
+                game.getGameMap().setGameObject(x, y, "empty");
+                game.getGameMap().setGround(x, y, Ground.SOIL);
             }
         }
         isWatered = false;
@@ -109,16 +116,12 @@ public class Tree extends GameObject implements Plantable {
             };
         }
         if (remainingRegrowthTime != 0) remainingRegrowthTime--;
-    }    @Override
+    }
+
+    @Override
     public void increaseRemainingRegrowthTime() {
         remainingRegrowthTime++;
     }
-
-
-
-
-
-
 
     public int getRegrowthTime() {return regrowthTime;}
 

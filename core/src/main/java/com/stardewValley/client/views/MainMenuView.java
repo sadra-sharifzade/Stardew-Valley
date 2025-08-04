@@ -3,10 +3,13 @@ package com.stardewValley.client.views;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.stardewValley.client.GameAssetManager;
@@ -98,7 +101,24 @@ public class MainMenuView implements Screen {
         SplitPane splitPane = new SplitPane(menuTable,container,false,skin);
         splitPane.setFillParent(true);
         splitPane.setSplitAmount(0.6f);
-        stage.addActor(splitPane);
+        Texture avatarTexture = new Texture(Gdx.files.internal(GameClient.getCurrentUser().getAvatarPath()));
+        Image avatarImage = new Image(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
+        Label nicknameLabel = new Label(GameClient.getCurrentUser().getNickName(), skin);
+        nicknameLabel.setColor(Color.BLACK);
+        nicknameLabel.setFontScale(1.2f);
+
+        Table rightSideTable = new Table();
+        rightSideTable.top().pad(20);
+        rightSideTable.add(avatarImage).size(128, 128).padBottom(10).row();
+        rightSideTable.add(nicknameLabel).padTop(10).center();
+
+
+        Table fullLayout = new Table();
+        fullLayout.setFillParent(true);
+        fullLayout.add(splitPane).expand().fill();
+        fullLayout.add(rightSideTable).width(200).top().padRight(30).padTop(30);
+
+        stage.addActor(fullLayout);
 
     }
 

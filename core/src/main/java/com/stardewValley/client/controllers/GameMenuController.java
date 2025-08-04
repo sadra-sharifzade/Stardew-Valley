@@ -308,7 +308,6 @@ public class GameMenuController {
     }
 
     public static Result nextTurn() {
-        game.getCurrentPlayer().setTurnEnergy(0);
         game.increaseTurn();
         if (game.getTurn() == 0) game.getDateAndTime().nextHour();
         return new Result(true, "Your turn skipped!");
@@ -935,8 +934,8 @@ public class GameMenuController {
                         return new Result(false, "You don't have enough " + ingredientName + "!");
                     }
                 }
-                int energy = game.getCurrentPlayer().getEnergy();
-                if (energy < 2 || game.getCurrentPlayer().getTurnEnergy() + 2 > 50) {
+                float energy = game.getCurrentPlayer().getEnergy();
+                if (energy < 2 ) {
                     return new Result(false, "Not enough energy! use next turn!");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
@@ -1050,8 +1049,8 @@ public class GameMenuController {
                         return new Result(false, "You don't have enough " + ingredientName + "!");
                     }
                 }
-                int energy = game.getCurrentPlayer().getEnergy();
-                if (energy < 3 || game.getCurrentPlayer().getTurnEnergy() + 3 > 50) {
+                float energy = game.getCurrentPlayer().getEnergy();
+                if (energy < 3) {
                     return new Result(false, "Not enough energy! use next turn");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
