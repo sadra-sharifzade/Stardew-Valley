@@ -59,7 +59,30 @@ public class GameView implements Screen, InputProcessor {
     private Color dayNightOverlayColor = new Color(0, 0, 0, 0);
     private Texture whitePixelTexture;
 
+    private ProgressBar energyBar;
+    private Label energyLabel;
+    private Table energyTable;
 
+    private void createEnergyUI() {
+        // ایجاد ProgressBar با استفاده از skin موجود
+        energyBar = new ProgressBar(0, 200, 1, false, skin);
+        energyBar.setValue(player.getEnergy());
+
+        // ایجاد لیبل انرژی
+        energyLabel = new Label("انرژی: " + player.getEnergy() + "/200", skin);
+
+        // ایجاد جدول برای چیدمان
+        energyTable = new Table();
+        energyTable.setFillParent(true);
+        energyTable.bottom().right().pad(20);
+
+        // اضافه کردن المان‌ها به جدول
+        energyTable.add(energyLabel).padRight(10);
+        energyTable.add(energyBar).width(200).height(20);
+
+        // اضافه کردن به Stage
+        hudStage.addActor(energyTable);
+    }
 
 
     //for thunder
@@ -254,7 +277,7 @@ public class GameView implements Screen, InputProcessor {
         hudStage.addActor(buttonTable);
 
 
-
+        createEnergyUI();
 
     }
 
@@ -294,6 +317,9 @@ public class GameView implements Screen, InputProcessor {
 
         lightningEffect.update(delta);
         lightningEffect.render();
+
+        energyBar.setValue(player.getEnergy());
+        energyLabel.setText("انرژی: " + player.getEnergy() + "/200");
     }
 
     public void triggerLightning(float screenX, float screenY) {
@@ -322,6 +348,10 @@ public class GameView implements Screen, InputProcessor {
         hudStage.dispose();
         lightningEffect.dispose();
         whitePixelTexture.dispose();
+
+        if (energyTable != null) energyTable.remove();
+        if (energyBar != null) energyBar.remove();
+        if (energyLabel != null) energyLabel.remove();
     }
 
     @Override
