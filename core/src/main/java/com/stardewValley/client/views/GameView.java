@@ -381,9 +381,42 @@ public class GameView implements Screen, InputProcessor {
             return true;
         }
 
+        if (keycode == Input.Keys.E) {
+            if(player.getCurrentItem() == null) {
+                showErrorDialog();
+                return true;
+            }
+            if(player.getCurrentItem().isEatable()) {
+                player.startEating(player.getCurrentItem());
+            }
+            else {
+                showErrorDialog();
+            }
+            return true;
+        }
+
 
         controller.handleKeyPress(keycode);
         return true;
+    }
+
+    private void showErrorDialog() {
+        Dialog dialog = new Dialog("Error", skin) {
+            @Override
+            protected void result(Object object) {
+                // وقتی کاربر OK را زد
+                this.hide();
+            }
+        };
+
+        dialog.text("it's not a food");
+        dialog.button("OK", true);
+        dialog.show(hudStage);
+        dialog.setSize(650, 200);
+        dialog.setPosition(
+            (hudStage.getWidth() - dialog.getWidth()) / 2,
+            (hudStage.getHeight() - dialog.getHeight()) / 2
+        );
     }
 
     @Override

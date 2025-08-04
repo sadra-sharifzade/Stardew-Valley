@@ -86,6 +86,23 @@ public class Player {
         if (you) chats.put(username, chats.getOrDefault(username,"")+"\nYou: "+message);
         else chats.put(username, chats.getOrDefault(username,"")+"\n"+username+": "+message);
     }
+    // متغیرهای مربوط به انیمیشن خوردن غذا
+    private transient boolean isEating = false;
+    private transient float eatTimer = 0f;
+    private transient GameObject currentFood = null;
+    private final float EAT_DURATION = 1f; // مدت زمان انیمیشن خوردن (۱ ثانیه)
+
+    public void startEating(GameObject food) {
+        if (isEating) return; // اگر در حال خوردن هستیم، کاری نکن
+
+        this.currentFood = food;
+        this.isEating = true;
+        this.eatTimer = EAT_DURATION;
+
+        increaseEnergy(food.getEnergy());
+
+        this.inventory.removeFromInventory(food.getName(), 1);
+    }
 
     public boolean needToGoHome() {return needToGoHome;}
 
@@ -113,6 +130,8 @@ public class Player {
         inventory.addToInventory("wood", 15);
         inventory.addToInventory("stone", 15);
         inventory.addToInventory("copper bar", 1);
+        inventory.addToInventory("egg", 1);
+        addToRefrigerator(ObjectsRegistry.create("fried egg"), 2);
         inventory.addToInventory("training rod", 1);
 
         this.gainedCookingRecipes = new HashSet<>();
@@ -515,6 +534,10 @@ public class Player {
         pendingMarriageRequests.put(sender, ringName);
     }
 
+    public HashMap<GameObject, Integer> getRefrigerator() {
+        return refrigerator;
+    }
+
     public String getPendingMarriageRequest(Player sender) {
         return pendingMarriageRequests.get(sender);
     }
@@ -625,6 +648,14 @@ public class Player {
             walkingTime += delta;
             sprite.setRegion(getAnimationKeyFrame(lastDirection));
         }
+        if (isEating) {
+            eatTimer -= delta;
+            if (eatTimer <= 0) {
+                isEating = false;
+                currentFood = null;
+                currentItem = null; // حذف غذا از دست بازیکن
+            }
+        }
     }
 
     public TextureRegion getAnimationKeyFrame(int direction) {
@@ -659,7 +690,7 @@ public class Player {
     }
 
     public void draw() {
-        if (currentItem!=null && lastDirection!=8) {
+        if (currentItem!=null && lastDirection!=8 && !isEating) {
             Sprite currentSprite = currentItem.getSprite();
             currentSprite.setSize(50,50);
             switch (lastDirection){
@@ -682,7 +713,7 @@ public class Player {
             currentSprite.draw(batch);
         }
         getSprite().draw(batch);
-        if (lastDirection==8 && currentItem!=null) {
+        if (lastDirection==8 && currentItem!=null && !isEating) {
             Sprite currentSprite = currentItem.getSprite();
             currentSprite.setX(getFloatX());
             currentSprite.setY(getFloatY()+24);
@@ -690,9 +721,43 @@ public class Player {
             currentSprite.draw(batch);
         }
 
+        if (isEating && currentFood != null) {
+            drawEatingAnimation();
+        }
+
     }
 
     public boolean isInFarm() {
         return x>farm.getX() && x<farm.getX()+farm.getWidth() && y>farm.getY() && y<farm.getY()+farm.getHeight();
+    }
+
+    private void drawEatingAnimation() {
+        Sprite foodSprite = currentFood.getSprite();
+
+        // محاسبه مقدار fade (از ۱ به ۰ می‌رود)
+        float alpha = eatTimer / EAT_DURATION;
+
+        // محاسبه اندازه (کمی کوچک می‌شود)
+        float scale = 0.7f + 0.3f * alpha;
+
+        // محاسبه موقعیت (کمی بالا می‌رود)
+        float yOffset = TILE_SIZE * (1 - alpha);
+
+        // تنظیم خصوصیات Sprite
+        foodSprite.setPosition(
+            getFloatX() + TILE_SIZE/2 - foodSprite.getWidth()/2 * scale,
+            getFloatY() + yOffset
+        );
+        foodSprite.setSize(
+            foodSprite.getWidth() * scale,
+            foodSprite.getHeight() * scale
+        );
+        foodSprite.setAlpha(alpha);
+
+        // رسم Sprite
+        foodSprite.draw(batch);
+
+        // بازگرداندن مقادیر به حالت اولیه
+        foodSprite.setAlpha(1f);
     }
 }

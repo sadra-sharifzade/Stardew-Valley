@@ -38,7 +38,7 @@ public class GameObject implements Cloneable {
         } else return name.equalsIgnoreCase("empty");
     }
 
-    protected boolean isEatable() {
+    public boolean isEatable() {
         return energy != 0;
     }
 

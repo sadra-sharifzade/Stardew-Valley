@@ -122,11 +122,39 @@ public class MenuWindow extends Window {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 player.getInventory().getDaraiy().remove(item);
-                GameClient.send("updateInventory", List.of(item.getName(), -1));
+                GameClient.send("updateInventory", List.of(item.getName(), -quantity));
                 showInventoryTab();
             }
         });
         itemRow.add(removeButton).size(40);
+
+        Texture refrigeratorTexture = new Texture(Gdx.files.internal("textures/fridge.png"));
+        ImageButton refrigeratorButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(refrigeratorTexture)));
+        refrigeratorButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if(item.isEatable()) {
+                    player.getInventory().getDaraiy().remove(item);
+                    player.addToRefrigerator(item, quantity);
+                    GameClient.send("updateInventory", List.of(item.getName(), -quantity));
+                    showInventoryTab();
+                }
+                else {
+                    showErrorDialog();
+                }
+            }
+        });
+        itemRow.add(refrigeratorButton).size(40);
+
+        Texture eatTexture = new Texture(Gdx.files.internal("textures/Girl-Eating-Food.png"));
+        ImageButton eatButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(eatTexture)));
+        eatButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                    player.setCurrentItem(item);
+            }
+        });
+        itemRow.add(eatButton).size(40);
 
         // Tooltip
         TextTooltip tooltip = new TextTooltip(
@@ -207,6 +235,25 @@ public class MenuWindow extends Window {
         setPosition(
             (getStage().getWidth() - getWidth()) / 2,
             (getStage().getHeight() - getHeight()) / 2
+        );
+    }
+
+    private void showErrorDialog() {
+        Dialog dialog = new Dialog("Error", skin) {
+            @Override
+            protected void result(Object object) {
+                // وقتی کاربر OK را زد
+                this.hide();
+            }
+        };
+
+        dialog.text("it's not a food");
+        dialog.button("OK", true);
+        dialog.show(getStage());
+        dialog.setSize(650, 200);
+        dialog.setPosition(
+            (getStage().getWidth() - dialog.getWidth()) / 2,
+            (getStage().getHeight() - dialog.getHeight()) / 2
         );
     }
 }
