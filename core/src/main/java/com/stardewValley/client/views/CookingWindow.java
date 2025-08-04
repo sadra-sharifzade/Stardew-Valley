@@ -300,6 +300,7 @@ public class CookingWindow extends Window {
                     String ingredientName = ingredient.getKey();
                     int requiredQuantity = ingredient.getValue();
                     player.getInventory().removeFromInventory(ingredientName, requiredQuantity);
+                    GameClient.send("updateInventory", List.of(ingredientName, -requiredQuantity));
                 }
                 if (!player.getInventory().addToInventory(recipe.getResult(), 1)) {
                     showErrorDialog("Inventory is full!");
