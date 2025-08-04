@@ -44,7 +44,7 @@ public class Player {
     private final HashSet<Recipe> gainedCraftingRecipes;
     private final HashSet<Recipe> gainedCookingRecipes;
     private GameObject currentItem;
-    private int energy = 200;
+    private float energy = 200f;
     private int turnEnergy = 0;
     private boolean unlimitedEnergy = false;
     private int currentGameId = 0;
@@ -80,11 +80,16 @@ public class Player {
     private int connectionId;
     private boolean isCurrent;
     private Game game;
+    private boolean needToGoHome = false;
     private HashMap<String,String> chats = new HashMap<>();
     public void addToChat(String username, String message,boolean you) {
         if (you) chats.put(username, chats.getOrDefault(username,"")+"\nYou: "+message);
         else chats.put(username, chats.getOrDefault(username,"")+"\n"+username+": "+message);
     }
+
+    public boolean needToGoHome() {return needToGoHome;}
+
+    public void setNeedToGoHome(boolean needToGoHome) {this.needToGoHome = needToGoHome;}
 
     public HashMap<String, String> getChats() {return chats;}
 
@@ -144,9 +149,6 @@ public class Player {
 
     public String getUsername() {return username;}
 
-    public int getTurnEnergy() {return turnEnergy;}
-
-    public void setTurnEnergy(int turnEnergy) {this.turnEnergy = turnEnergy;}
 
     public Set<Recipe> getGainedCraftingRecipes() {
         return gainedCraftingRecipes;
@@ -267,22 +269,19 @@ public class Player {
     public ArrayList<String> getActiveQuests() {return activeQuests;}
 
 
-    public int getEnergy() {return energy;}
+    public float getEnergy() {return energy;}
 
-    public void setEnergy(int energy) {
+    public void setEnergy(float energy) {
         this.energy = energy;
     }
 
     public void cheatSetEnergy(int energy) {
         this.energy = energy;
-        turnEnergy = 0;
     }
 
     public boolean increaseEnergy(int amount) {
         if (unlimitedEnergy) {return true;}
-        if (turnEnergy - amount > 50) return false;
         this.energy += amount;
-        turnEnergy -= amount;
         if (this.energy > 200) {
             this.energy = 200;
         }
@@ -438,6 +437,7 @@ public class Player {
         int destX = MathUtils.clamp(Math.round(x / TILE_SIZE), 0, 99);
         Tile tile = game.getGameMap().getTile(destX,y);
         if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
+            if (this.x!=destX) energy -=0.05f;
             this.x = destX;
             if (sprite != null) sprite.setX(MathUtils.clamp(x, 0, 99 * TILE_SIZE));
         }
@@ -447,6 +447,7 @@ public class Player {
         int destY = MathUtils.clamp(Math.round(y / TILE_SIZE), 0, 99);
         Tile tile = game.getGameMap().getTile(x,destY);
         if (tile != null && !tile.getGround().equals(Ground.WATER) && !tile.getGround().equals(Ground.MOSAIC) && tile.getGameObject().getName().equals("empty")) {
+            if (this.y!=destY) energy -=0.05f;
             this.y = destY;
             if (sprite != null) sprite.setY(MathUtils.clamp(y, 0, 99 * TILE_SIZE));
         }
@@ -576,6 +577,10 @@ public class Player {
 
 
     public void update(float delta) {
+        if (needToGoHome && isInFarm()) {
+            needToGoHome = false;
+            GameClient.send("dayEnded",1);
+        }
         float speed = 200 * delta;
         float dx = 0, dy = 0;
         if (isCurrent) {
@@ -684,5 +689,9 @@ public class Player {
             currentSprite.draw(batch);
         }
 
+    }
+
+    public boolean isInFarm() {
+        return x>farm.getX() && x<farm.getX()+farm.getWidth() && y>farm.getY() && y<farm.getY()+farm.getHeight();
     }
 }

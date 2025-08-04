@@ -57,7 +57,7 @@ public class ObjectsRegistry {
                     case "foraging crop" -> new ForagingCrops(shopPrice, sellPrice, energy, texturePath, name,
                                                               Season.valueOf(nextLine[6].toUpperCase()));
                     case "foraging minerals" -> new ForagingMinerals(shopPrice, sellPrice, energy,
-                                                                     "\u001B[34m" + texturePath + "\u001B[30m",
+                                                                     texturePath,
                                                                      name);
                     case "foraging seed" -> new ForagingSeed(shopPrice, sellPrice, energy, texturePath, name,
                                                              Season.valueOf(nextLine[6].trim().toUpperCase()));

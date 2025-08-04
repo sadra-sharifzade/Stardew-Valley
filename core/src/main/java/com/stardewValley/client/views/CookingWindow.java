@@ -269,10 +269,9 @@ public class CookingWindow extends Window {
                         return;
                     }
                 }
-                int energy = player.getEnergy();
-                if (energy < 3 || player.getTurnEnergy() + 3 > 50) {
-                    showErrorDialog("Not enough energy! use next turn");
-                    return;
+                float energy = player.getEnergy();
+                if (energy < 3) {
+                    showErrorDialog("Not enough energy!");
                 }
                 for (Map.Entry<String, Integer> ingredient : recipe.getIngredients().entrySet()) {
                     String ingredientName = ingredient.getKey();

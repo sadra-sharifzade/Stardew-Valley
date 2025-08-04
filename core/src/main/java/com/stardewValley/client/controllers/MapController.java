@@ -13,12 +13,10 @@ import com.stardewValley.models.naturalResources.Tree;
 public class MapController {
     public Game game;
     public Player player;
-    public GameMap gameMap;
     public static int TILE_SIZE = 64;
     public MapController(Game game, Player player) {
         this.game = game;
         this.player = player;
-        gameMap = game.getGameMap();
     }
     public void update(float delta) {
 
@@ -27,7 +25,7 @@ public class MapController {
         SpriteBatch batch = GameView.batch;
         for (int y = 99; y >= 0; y--) {
             for (int x = 0; x < 100; x++) {
-                Tile tile = gameMap.getTile(x, y);
+                Tile tile = game.getGameMap().getTile(x, y);
                 Sprite groundSprite = tile.getGround().getSprite();
                 groundSprite.setPosition(x * TILE_SIZE, y * TILE_SIZE);
                 groundSprite.draw(batch);

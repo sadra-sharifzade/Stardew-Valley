@@ -88,6 +88,10 @@ public class Artisan extends GameObject implements Updatable {
         }
     }
 
+    @Override
+    public void update(Game game) {
+    }
+
     public class artisanItem {
         private final int processingTime; //in hours
         public Map<String, Integer> ingredients = new HashMap<>();

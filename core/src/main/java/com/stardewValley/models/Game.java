@@ -6,6 +6,7 @@ import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.server.MainServer;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Game {
@@ -28,6 +29,9 @@ public class Game {
     private short forceTerminateVote;
     private int timerConnectionId = -1;
     private String publicChat = "";
+    private ConcurrentHashMap<Player,Integer> isHomeInNight = new ConcurrentHashMap<>(); //0 don't know, 1 in home or fainted, 2 can walk home
+
+    public ConcurrentHashMap<Player, Integer> getIsHomeInNight() {return isHomeInNight;}
 
     public String getPublicChat() {return publicChat;}
     public void addToPublicChat(String chat) {publicChat += "\n"+chat;}
@@ -38,6 +42,7 @@ public class Game {
         for (Player player : playersByConnectionId.values()) {
             players.add(player);
             player.setGame(this);
+            isHomeInNight.put(player,0);
         }
         ;
         this.playersByConnectionId = playersByConnectionId;
@@ -45,6 +50,11 @@ public class Game {
             remainingConnectionsToChooseMap.add(id.intValue());
         }
         id = idCounter++;
+    }
+    public void resetInHome(){
+        for (Player player : players) {
+            isHomeInNight.put(player,0);
+        }
     }
 
     public void startExitVote(String username) {
@@ -106,11 +116,6 @@ public class Game {
 
     public void setOwner(Player owner) {this.owner = owner;}
 
-    private void thor() {
-        if (currentWeather == Weather.STORMY) {
-
-        }
-    }
 
     public Player getCurrentPlayer() {
         return players.get(turn);
@@ -134,7 +139,6 @@ public class Game {
         for (Player player : players) {
             player.setEnergy(player.getIsPassedOut() ? 150 : 200);
             player.setIsPassedOut(false);
-            player.setTurnEnergy(0);
             player.setUpgradedToolToday(false);
             for (String npc : player.getNpcGiveGift().keySet()) {
                 if (random.nextBoolean() && player.getNpcGiveGift().get(npc)) {
@@ -143,7 +147,7 @@ public class Game {
             }
         }
         for (Updatable u : updateByDayObjects) {
-            u.update();
+            u.update(this);
         }
     }
 

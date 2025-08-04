@@ -2,6 +2,7 @@ package com.stardewValley.models;
 
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Quarry;
@@ -39,27 +40,42 @@ public class DateAndTime {
         hour++;
         game.updateByHour();
         if (hour == 23) {
-            hour = 9;
-            nextDay(game);
+            Player player = ClientGameController.player;
+            String response;
+            if (player.isInFarm()){
+                response = (String) GameClient.sendAndWaitForResponse("dayEnded",1,"dayEnd").value;
+            } else{
+                if ((Math.abs(player.getX()-player.getFarm().getHome().getX()) + Math.abs(player.getY()-player.getFarm().getHome().getY())*0.05<player.getEnergy())) {
+                    response= (String) GameClient.sendAndWaitForResponse("dayEnded",2,"dayEnd").value;
+                    GameView.showNotif("GO TO YOUR FARM!!!!");
+                    player.setNeedToGoHome(true);
+                }
+                else {
+                    response = (String) GameClient.sendAndWaitForResponse("dayEnded",1,"dayEnd").value;
+                    //TODO غش کردن
+                }
+            }
+            if (response.equals("wait") && !player.needToGoHome()) {
+                GameView.showNotif("Wait until all players come home");
+            }
         }
-        GameClient.send("changeTime", hour);
+        else GameClient.send("changeTime", hour);
     }
 
     public void nextHourServer(Game game) {
         hour++;
         game.updateByHour();
-        if (hour == 23) {
-            hour = 9;
-            nextDay(game);
-        }
     }
 
     public void nextDay(Game game) {
+        hour=9;
         day++;
         dayOfWeek = dayOfWeek.next();
+        game.resetInHome();
         game.updateByDay();
         game.setCurrentWeather(game.getNextDayWeather());
         game.setNextDayWeather(Weather.getRandomWeather(currentSeason));
+
         ThreadLocalRandom random = ThreadLocalRandom.current();
         GameMap map = game.getGameMap();
         for (Player player : game.getPlayers()) {
@@ -127,6 +143,10 @@ public class DateAndTime {
 
     public DayOfWeek getDayOfWeek() {
         return dayOfWeek;
+    }
+
+    public void setTime(int i) {
+        hour = i;
     }
 
     public enum DayOfWeek {

@@ -196,7 +196,7 @@ public class GameView implements Screen, InputProcessor {
         overlayTable.add(clockLabel2).left().padTop(60);
         hudStage.addActor(overlayTable);
         chatToggleButton = new TextButton("Chat", skin);
-        chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
+        chatToggleButton.setPosition(10,120);
         chatToggleButton.addListener(new ClickListener() {
             public void clicked(InputEvent event, float x, float y) {
                 if (chatWindow==null){
@@ -303,7 +303,7 @@ public class GameView implements Screen, InputProcessor {
     public void resize(int width, int height) {
         viewport.update(width, height, true);
         hudViewport.update(width, height, true);
-        chatToggleButton.setPosition(Gdx.graphics.getWidth()-chatToggleButton.getWidth()-10, 10);
+        chatToggleButton.setPosition(10,120);
     }
 
     @Override

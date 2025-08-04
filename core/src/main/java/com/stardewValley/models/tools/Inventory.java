@@ -82,7 +82,6 @@ public class Inventory {
                 return;
             }
         }
-        throw new RuntimeException("use hasItem!");
     }
 
     public boolean hasItem(String gameObjectName, int quantity) {

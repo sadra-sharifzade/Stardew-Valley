@@ -8,6 +8,7 @@ import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
+import com.stardewValley.models.buildings.Lake;
 import com.stardewValley.models.commands.Command;
 import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.SimpleList;
@@ -222,6 +223,8 @@ public class MainServer {
                 ServerGameController.addToPrivateChat(connection.getID(),(String)simpleObject.value);
             } else if (simpleObject.requestType.equals("updateUser")) {
                 RegisterLoginController.updateUser((User)simpleObject.value,connection);
+            } else if (simpleObject.requestType.equals("dayEnded")) {
+                ServerGameController.dayEnded(connection.getID(),(int) simpleObject.value);
             }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();
