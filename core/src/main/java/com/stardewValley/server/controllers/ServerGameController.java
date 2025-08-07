@@ -678,4 +678,35 @@ public class ServerGameController {
         }).start();
 
     }
+
+    public static void setGameObject(int id,GameObject s, int x, int y) {
+        Game game = MainServer.getGameByConnectionId(id);
+        game.getGameMap().setGameObject(x,y,s);
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()!=id){
+                MainServer.send(p.getConnectionId(), "setGameObject", List.of(x,y,s));
+            }
+        }
+    }
+
+    public static void addToUpdate(int id, boolean byDay, int x, int y) {
+        Game game = MainServer.getGameByConnectionId(id);
+        if (byDay) game.addToUpdateByDayObjects((Updatable) game.getGameMap().getGameObject(x,y));
+        else game.addToUpdateByTimeObjects((Updatable) game.getGameMap().getGameObject(x,y));
+    }
+
+    public static void watered(int id, int x, int y) {
+        Game game = MainServer.getGameByConnectionId(id);
+        GameObject obj = game.getGameMap().getGameObject(x,y);
+        if (obj instanceof Crop crop) {
+            crop.setWatered(true);
+        } else if (obj instanceof Tree tree) {
+            tree.setWatered(true);
+        }
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()!=id){
+                MainServer.send(p.getConnectionId(), "watered", List.of(x,y));
+            }
+        }
+    }
 }

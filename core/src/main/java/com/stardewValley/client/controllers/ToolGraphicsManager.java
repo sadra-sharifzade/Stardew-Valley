@@ -77,7 +77,6 @@ public class ToolGraphicsManager {
                     }
                 });
 
-                System.out.println("Adding button for: " + name);
                 inventoryTable.add(button).pad(10).size(64);
             }
 

@@ -93,7 +93,7 @@ public class Player {
     private final float EAT_DURATION = 1f; // مدت زمان انیمیشن خوردن (۱ ثانیه)
 
     public void startEating(GameObject food) {
-        if (isEating) return; // اگر در حال خوردن هستیم، کاری نکن
+        if (isEating) return;
 
         this.currentFood = food;
         this.isEating = true;
@@ -127,12 +127,8 @@ public class Player {
         inventory.addToInventory("axe", 1);
         inventory.addToInventory("watering can", 1);
         inventory.addToInventory("scythe", 1);
-        inventory.addToInventory("wood", 15);
-        inventory.addToInventory("stone", 15);
-        inventory.addToInventory("copper bar", 1);
-        inventory.addToInventory("egg", 1);
-        addToRefrigerator(ObjectsRegistry.create("fried egg"), 2);
-        inventory.addToInventory("training rod", 1);
+        inventory.addToInventory("mixed seeds",5);
+        inventory.addToInventory("sunflower seeds",5);
 
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();

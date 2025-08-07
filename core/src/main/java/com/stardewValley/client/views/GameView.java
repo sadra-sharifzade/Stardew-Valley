@@ -26,6 +26,7 @@ import com.stardewValley.models.Player;
 import com.stardewValley.models.enums.FishMovementType;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
+import com.stardewValley.models.tools.Tool;
 
 import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
@@ -434,8 +435,7 @@ public class GameView implements Screen, InputProcessor {
         Dialog dialog = new Dialog("Error", skin) {
             @Override
             protected void result(Object object) {
-                // وقتی کاربر OK را زد
-                this.hide();
+                this.remove();
             }
         };
 
@@ -472,7 +472,10 @@ public class GameView implements Screen, InputProcessor {
                 return true;
             } else{
                 int dir = getDirectionFromMouse(screenX, screenY);
-                ToolGraphicsManager.getInstance().useTool(dir);
+                GameObject currentItem = player.getCurrentItem();
+                if (currentItem == null) return false;
+                if(currentItem instanceof Tool)ToolGraphicsManager.getInstance().useTool(dir);
+                else if (currentItem.getName().contains("seed")) controller.plant(dir,currentItem.getName());
                 return true;
             }
 

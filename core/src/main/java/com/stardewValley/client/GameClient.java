@@ -43,6 +43,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
+import static com.stardewValley.client.controllers.ClientGameController.game;
 import static com.stardewValley.client.controllers.ClientGameController.player;
 
 public class GameClient extends Game {
@@ -267,6 +268,7 @@ public class GameClient extends Game {
                 Gdx.app.postRunnable(() -> {
                     GiftUI.getInstance().showGiftHistory(history.get(0), history.get(1));
                 });
+                return;
             }else if (requestType.equals("updateInventory")) {
                 String itemName = (String) objects.get(0);
                 int delta = (int) objects.get(1);
@@ -276,6 +278,16 @@ public class GameClient extends Game {
                 } else {
                     inv.removeFromInventory(itemName, -delta);
                 }
+                return;
+            } else if (requestType.equals("setGameObject")) {
+                game.getGameMap().setGameObject((int) objects.get(0),(int) objects.get(1),(GameObject) objects.get(2));
+                return;
+            } else if (requestType.equals("tileGroundChanged")) {
+                controller.changeGround(objects);
+                return;
+            } else if (requestType.equals("watered")){
+                controller.watered((int)objects.get(0),(int)objects.get(1));
+                return;
             }
 
         } else if (object instanceof SimpleObject) {
@@ -418,6 +430,7 @@ public class GameClient extends Game {
                 Gdx.app.postRunnable(() -> {
                     ClientGameController.game.setGameMap(map);
                     ClientGameController.game.getDateAndTime().setTime(9);
+                    game.getDateAndTime().nextDay();
                     player.setEnergy(player.getIsPassedOut() ? 150 : 200);
                     player.setIsPassedOut(false);
                     player.setUpgradedToolToday(false);

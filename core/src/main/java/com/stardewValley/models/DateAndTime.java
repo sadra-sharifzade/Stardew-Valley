@@ -3,13 +3,14 @@ package com.stardewValley.models;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.client.views.GameView;
-import com.stardewValley.models.buildings.Area;
-import com.stardewValley.models.buildings.Building;
-import com.stardewValley.models.buildings.Quarry;
-import com.stardewValley.models.buildings.Shop;
+import com.stardewValley.models.buildings.*;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
+import com.stardewValley.models.naturalResources.Plantable;
 
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class DateAndTime {
@@ -66,7 +67,13 @@ public class DateAndTime {
         hour++;
         game.updateByHour();
     }
-
+    public void nextDay() {
+        day++;
+        if (day > 28) {
+            day = 1;
+            nextSeason();
+        }
+    }
     public void nextDay(Game game) {
         hour=9;
         day++;
@@ -78,6 +85,7 @@ public class DateAndTime {
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
         GameMap map = game.getGameMap();
+        crowAttack(game);
         for (Player player : game.getPlayers()) {
             if (game.getCurrentWeather().equals(Weather.STORMY)) {
                 for (int i = 0; i < 3; i++) {
@@ -129,6 +137,38 @@ public class DateAndTime {
             nextSeason();
         }
 
+    }
+
+    private void crowAttack(Game game) {
+        for (Player player : game.getPlayers()) {
+            Farm farm = player.getFarm();
+            ArrayList<Map.Entry<Integer, Integer>> cropPositions = new ArrayList<>();
+            int numCrops = 0;
+            for (int i = 1; i < farm.getWidth() - 1; i++) {
+                for (int j = 1; j < farm.getHeight() - 1; j++) {
+                    if (!(game.getGameMap().getTile(farm.getX() + i,
+                                                    farm.getY() + j).getArea() instanceof Greenhouse)) {
+                        if (game.getGameMap().getTile(farm.getX() + i,
+                                                      farm.getY() + j).getGameObject() instanceof Plantable) {
+                            numCrops++;
+                            cropPositions.add(new AbstractMap.SimpleEntry<>(farm.getX() + i, farm.getY() + j));
+                        }
+                    }
+                }
+            }
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            for (int i = 0; i < numCrops / 16; i++) {
+                if (random.nextBoolean() && random.nextBoolean()) {
+                    int j = random.nextInt(0, cropPositions.size());
+                    Map.Entry<Integer, Integer> cropPosition = cropPositions.get(j);
+                    cropPositions.remove(j);
+                    Plantable crop =
+                        (Plantable) game.getGameMap().getGameObject(cropPosition.getKey(), cropPosition.getValue());
+                    if (crop.getRegrowthTime() != 0) crop.increaseRemainingRegrowthTime();
+                    else game.getGameMap().setGameObject(cropPosition.getKey(), cropPosition.getValue(), "empty");
+                }
+            }
+        }
     }
 
     public void nextSeason() {

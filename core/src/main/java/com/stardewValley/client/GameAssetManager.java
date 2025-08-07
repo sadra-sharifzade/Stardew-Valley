@@ -2,6 +2,7 @@ package com.stardewValley.client;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -9,6 +10,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
+import com.stardewValley.models.ObjectsRegistry;
+import com.stardewValley.models.naturalResources.Crop;
 
 import java.util.*;
 
@@ -23,6 +26,7 @@ public class GameAssetManager {
     private HashMap<String,Texture> buildingTextures = new HashMap<>();
     private Animation<TextureRegion> rainAnimation;
     private Array<TextureRegion> snowFlakes;
+    private HashMap<String,ArrayList<TextureRegion>> cropStages;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -119,5 +123,32 @@ public class GameAssetManager {
             }
         }
         return snowFlakes;
+    }
+
+    public ArrayList<TextureRegion> getCropStages(String name) {
+        if (cropStages == null) {
+            cropStages = new HashMap<>();
+            for (Object obj : ObjectsRegistry.registry.values()){
+                if (obj instanceof Crop crop){
+                    cropStages.put(crop.getName(),loadCropStages(crop.getName()));
+                }
+            }
+        }
+        return cropStages.get(name);
+    }
+    private ArrayList<TextureRegion> loadCropStages(String filename) {
+        Texture texture = new Texture(Gdx.files.internal("assets/textures/crops/" + filename + ".png"));
+        int stageWidth = 16;
+        int stageHeight = texture.getHeight();
+
+        int numStages = texture.getWidth() / stageWidth;
+
+        ArrayList<TextureRegion> stages = new ArrayList<>();
+        for (int i = 0; i < numStages; i++) {
+            TextureRegion region = new TextureRegion(texture, i * stageWidth, 0, stageWidth, stageHeight);
+            stages.add(region);
+        }
+
+        return stages;
     }
 }

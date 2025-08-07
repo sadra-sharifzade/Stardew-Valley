@@ -13,14 +13,19 @@ import com.stardewValley.client.views.ChooseMapView;
 import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
 import com.stardewValley.client.views.MessageMenuView;
-import com.stardewValley.models.Game;
-import com.stardewValley.models.Ground;
-import com.stardewValley.models.Player;
+import com.stardewValley.models.*;
+import com.stardewValley.models.buildings.Greenhouse;
 import com.stardewValley.models.enums.Weather;
+import com.stardewValley.models.naturalResources.Crop;
+import com.stardewValley.models.naturalResources.Plantable;
+import com.stardewValley.models.naturalResources.Seed;
+import com.stardewValley.models.naturalResources.Tree;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static com.stardewValley.client.views.GameView.hudStage;
+import static com.stardewValley.client.views.GameView.showNotif;
 
 public class ClientGameController {
     public static Game game;
@@ -46,24 +51,25 @@ public class ClientGameController {
 
     public void update(float delta) {
         mapController.update(delta);
-        weatherController.update(delta);
         playerController.update(delta);
+        weatherController.update(delta);
         buildingController.update(delta);
         clockController.update(delta);
         NPCController.update(delta);
     }
     public void draw() {
-        mapController.draw();
-        weatherController.draw();
+        mapController.drawGround();
         playerController.draw();
+        mapController.drawObjects();
+        weatherController.draw();
         buildingController.draw();
         NPCController.draw();
     }
-    public static void changeGround(List objs) {
+    public void changeGround(List objs) {
         String groundType = objs.get(0).toString();
         int x = (int)objs.get(1);
         int y = (int)objs.get(2);
-        System.out.println(groundType + " " + x + " " + y);
+        System.out.println(x + " " + y);
         if (groundType.equals("plowed_soil")) {
             game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
         }
@@ -277,5 +283,55 @@ public class ClientGameController {
         sender.getFriendshipWithOtherUsers().merge(reciever, amount, Integer::sum);
         reciever.getFriendshipWithOtherUsers().merge(sender, amount, Integer::sum);
 
+    }
+
+    public void plant(int direction,String seedName) {
+        Tile tile = player.getTile(direction);
+        if (!tile.getGameObject().getName().equals("empty")) {
+            showNotif("the tile is not empty.");
+            return;
+        }
+        if (!tile.getGround().equals(Ground.PLOWED_SOIL)) {
+            showNotif("you can only plant in plowed soil");
+            return;
+        }
+        Seed seed = (Seed) player.getInventory().getGameObject(seedName);
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        String name = seed.getPlantName();
+        if (seedName.equals("mixed seeds")) {
+            String[] spring = {"cauliflower", "parsnip", "potato", "blue jazz", "tulip"};
+            String[] summer = {"corn", "hot pepper", "radish", "wheat", "poppy", "sunflower", "summer spangle"};
+            String[] fall = {"artichoke", "corn", "eggplant", "pumpkin", "sunflower", "fairy rose"};
+            name = switch (game.getDateAndTime().getCurrentSeason()) {
+                case SPRING -> spring[random.nextInt(0, spring.length)];
+                case SUMMER -> summer[random.nextInt(0, summer.length)];
+                case FALL -> fall[random.nextInt(0, fall.length)];
+                case WINTER -> "powdermelon";
+                default -> throw new IllegalStateException(
+                    "Unexpected value: " + game.getDateAndTime().getCurrentSeason());
+            };
+        }
+        Plantable plantObject = (Plantable) ObjectsRegistry.create(name);
+        if (!plantObject.getSeasons().contains(game.getDateAndTime().getCurrentSeason()) &&
+            !(tile.getArea() instanceof Greenhouse)) {
+            showNotif("You can't plant this seed in this season out of greenhouse");
+            return;
+        }
+        player.getInventory().removeFromInventory(seedName, 1);
+        if (!player.getInventory().hasItem(seedName,1)) player.setCurrentItem(null);
+        GameClient.send("updateInventory",List.of(seedName,-1));
+        tile.setGameObject((GameObject) plantObject);
+        GameClient.send("setGameObject",List.of(tile.getX(),tile.getY(),plantObject));
+        game.addToUpdateByDayObjects((Plantable) tile.getGameObject());
+        GameClient.send("addToUpdateByDayObjects",List.of(tile.getX(),tile.getY()));
+    }
+
+    public void watered(int x, int y) {
+        GameObject obj = game.getGameMap().getGameObject(x,y);
+        if (obj instanceof Crop crop) {
+            crop.setWatered(true);
+        } else if (obj instanceof Tree tree) {
+            tree.setWatered(true);
+        }
     }
 }

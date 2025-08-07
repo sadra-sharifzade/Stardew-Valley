@@ -82,6 +82,7 @@ public class Inventory {
                 return;
             }
         }
+        System.out.println(daraiy);
     }
 
     public boolean hasItem(String gameObjectName, int quantity) {
