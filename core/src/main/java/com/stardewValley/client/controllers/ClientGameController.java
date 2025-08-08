@@ -9,13 +9,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
-import com.stardewValley.client.views.ChooseMapView;
 import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
-import com.stardewValley.client.views.MessageMenuView;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Greenhouse;
-import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Plantable;
 import com.stardewValley.models.naturalResources.Seed;
@@ -36,6 +33,7 @@ public class ClientGameController {
     public static ClockController clockController;
     public static NPCController NPCController;
     public static WeatherController weatherController;
+
     public ClientGameController(Game game, Player player) {
         this.game = game;
         this.player = player;
@@ -48,7 +46,6 @@ public class ClientGameController {
     }
 
 
-
     public void update(float delta) {
         mapController.update(delta);
         playerController.update(delta);
@@ -57,6 +54,7 @@ public class ClientGameController {
         clockController.update(delta);
         NPCController.update(delta);
     }
+
     public void draw() {
         mapController.drawGround();
         playerController.draw();
@@ -65,19 +63,21 @@ public class ClientGameController {
         buildingController.draw();
         NPCController.draw();
     }
+
     public void changeGround(List objs) {
         String groundType = objs.get(0).toString();
-        int x = (int)objs.get(1);
-        int y = (int)objs.get(2);
+        int x = (int) objs.get(1);
+        int y = (int) objs.get(2);
         System.out.println(x + " " + y);
         if (groundType.equals("plowed_soil")) {
-            game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
+            game.getGameMap().getTile(x, y).setGround(Ground.PLOWED_SOIL);
         }
     }
+
     public void handleKeyPress(int keycode) {
-        if (keycode == Input.Keys.V){
+        if (keycode == Input.Keys.V) {
             startPlayerBanVote();
-        } else if (keycode == Input.Keys.Q){
+        } else if (keycode == Input.Keys.Q) {
             startForceTerminate();
         }
     }
@@ -93,7 +93,7 @@ public class ClientGameController {
         yes.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                GameClient.send("startForceTerminate","");
+                GameClient.send("startForceTerminate", "");
                 window.remove();
             }
         });
@@ -119,7 +119,7 @@ public class ClientGameController {
         com.badlogic.gdx.scenes.scene2d.ui.List<String> players = new com.badlogic.gdx.scenes.scene2d.ui.List<>(skin);
         Array<String> playerNames = new Array<>();
         for (Player p : game.getPlayers()) {
-            if  (!p.getUsername().equals(player.getUsername())) {
+            if (!p.getUsername().equals(player.getUsername())) {
                 playerNames.add(p.getUsername());
             }
         }
@@ -127,7 +127,7 @@ public class ClientGameController {
         players.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                GameClient.send("startVote",player.getUsername()+"88888"+players.getSelected());
+                GameClient.send("startVote", player.getUsername() + "88888" + players.getSelected());
                 chooseWindow.remove();
                 players.remove();
             }
@@ -148,27 +148,28 @@ public class ClientGameController {
     }
 
     public void stopWalking(List<Float> objects) {
-        game.getPlayerByConnectionId(objects.get(0).intValue()).stopWalking(objects.get(1),objects.get(2));
+        game.getPlayerByConnectionId(objects.get(0).intValue()).stopWalking(objects.get(1), objects.get(2));
     }
 
     public boolean touchedLeft(float x, float y) {
-        return buildingController.touched(x,y) || NPCController.touchedLeft(x,y);
+        return buildingController.touched(x, y) || NPCController.touchedLeft(x, y);
     }
-
 
 
     public void voteForExit(String value) {
         Skin skin = GameAssetManager.getInstance().getSkin();
         Window window = new Window("Vote Player", skin);
         window.pad(20);
-        window.add(new Label(value.split("88888")[0]+" started vote for " + value.split("88888")[1] + "\nDo You agree with it?", skin)).pad(20);
+        window.add(new Label(
+            value.split("88888")[0] + " started vote for " + value.split("88888")[1] + "\nDo You agree with it?",
+            skin)).pad(20);
         window.row();
         TextButton yes = new TextButton("Yes", skin);
         TextButton no = new TextButton("No", skin);
         yes.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                GameClient.send("addPlayerVote","");
+                GameClient.send("addPlayerVote", "");
                 window.remove();
             }
         });
@@ -204,14 +205,16 @@ public class ClientGameController {
         Skin skin = GameAssetManager.getInstance().getSkin();
         Window window = new Window("Vote Force Terminate", skin);
         window.pad(20);
-        window.add(new Label(game.getPlayerByConnectionId(value).getUsername()+" started force terminate game. do you agree?",skin)).pad(20);
+        window.add(new Label(
+            game.getPlayerByConnectionId(value).getUsername() + " started force terminate game. do you agree?",
+            skin)).pad(20);
         window.row();
         TextButton yes = new TextButton("Yes", skin);
         TextButton no = new TextButton("No", skin);
         yes.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                GameClient.send("addForceTerminateVote","");
+                GameClient.send("addForceTerminateVote", "");
                 window.remove();
             }
         });
@@ -231,28 +234,29 @@ public class ClientGameController {
     }
 
     public boolean touchedRight(float screenX, float screenY) {
-        return NPCController.touchedRight(screenX,screenY)||PlayerController.touchedRight(screenX,screenY);
+        return NPCController.touchedRight(screenX, screenY) || PlayerController.touchedRight(screenX, screenY);
     }
 
     public String getFormattedGameTime() {
         return ClientGameController.game.getDateAndTime().getFormattedTime();
     }
+
     public String getFormattedGameTime2() {
         return ClientGameController.game.getDateAndTime().getFormattedTime2();
     }
 
     public void addToPublicChat(String value) {
         game.addToPublicChat(value);
-        if (value.contains("@"+player.getUsername())) {
-            GameView.showNotif(value.split(": ")[0]+" mentioned you in public chat!");
+        if (value.contains("@" + player.getUsername())) {
+            GameView.showNotif(value.split(": ")[0] + " mentioned you in public chat!");
         }
         GameView.refreshChat();
     }
 
     public void addToPrivateChat(String value) {
-        player.addToChat(value.split(": ")[0],value.split(": ")[1],false);
-        if (value.contains("@"+player.getUsername())) {
-            GameView.showNotif(value.split(": ")[0]+" mentioned you in private chat!");
+        player.addToChat(value.split(": ")[0], value.split(": ")[1], false);
+        if (value.contains("@" + player.getUsername())) {
+            GameView.showNotif(value.split(": ")[0] + " mentioned you in private chat!");
         }
         GameView.refreshChat();
     }
@@ -274,9 +278,9 @@ public class ClientGameController {
             }
         }
 
-        if (amount==-1000){
-            sender.getFriendshipWithOtherUsers().put(reciever,0);
-            reciever.getFriendshipWithOtherUsers().put(sender,0);
+        if (amount == -1000) {
+            sender.getFriendshipWithOtherUsers().put(reciever, 0);
+            reciever.getFriendshipWithOtherUsers().put(sender, 0);
             return;
         }
 
@@ -285,7 +289,7 @@ public class ClientGameController {
 
     }
 
-    public void plant(int direction,String seedName) {
+    public void plant(int direction, String seedName) {
         Tile tile = player.getTile(direction);
         if (!tile.getGameObject().getName().equals("empty")) {
             showNotif("the tile is not empty.");
@@ -318,20 +322,37 @@ public class ClientGameController {
             return;
         }
         player.getInventory().removeFromInventory(seedName, 1);
-        if (!player.getInventory().hasItem(seedName,1)) player.setCurrentItem(null);
-        GameClient.send("updateInventory",List.of(seedName,-1));
+        if (!player.getInventory().hasItem(seedName, 1)) player.setCurrentItem(null);
+        GameClient.send("updateInventory", List.of(seedName, -1));
         tile.setGameObject((GameObject) plantObject);
-        GameClient.send("setGameObject",List.of(tile.getX(),tile.getY(),plantObject));
+        GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(), plantObject));
         game.addToUpdateByDayObjects((Plantable) tile.getGameObject());
-        GameClient.send("addToUpdateByDayObjects",List.of(tile.getX(),tile.getY()));
+        GameClient.send("addToUpdateByDayObjects", List.of(tile.getX(), tile.getY()));
     }
 
     public void watered(int x, int y) {
-        GameObject obj = game.getGameMap().getGameObject(x,y);
+        GameObject obj = game.getGameMap().getGameObject(x, y);
         if (obj instanceof Crop crop) {
             crop.setWatered(true);
         } else if (obj instanceof Tree tree) {
             tree.setWatered(true);
         }
+    }
+
+    public void fertilize(String fertilizerName, int direction) {
+        Tile tile = player.getTile(direction);
+        if (!(tile.getGameObject() instanceof Plantable plant)) {
+            showNotif("There is no plant in this tile");
+            return;
+        }
+        if (!player.getInventory().hasItem(fertilizerName, 1)) {
+            showNotif("you don't have " + fertilizerName + " in your inventory");
+            return;
+        }
+        player.getInventory().removeFromInventory(fertilizerName, 1);
+        if (fertilizerName.equals("speed-gro")) plant.growStage();
+        plant.setFertilized(true);
+        plant.setFertilizerName(fertilizerName);
+        ((Crop)plant).getSprite().setColor(0.5f, 0.5f, 0.5f, 1f);
     }
 }

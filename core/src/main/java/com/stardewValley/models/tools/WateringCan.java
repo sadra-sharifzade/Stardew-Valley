@@ -64,6 +64,7 @@ public class WateringCan extends Tool {
             this.amountOfUsed = 0;
             return new Result(true, "watering can got full again!");
         }
+        player.setIsWatering(true);
 
         return new Result(true, "the " + object.getName() + " watered. ");
 

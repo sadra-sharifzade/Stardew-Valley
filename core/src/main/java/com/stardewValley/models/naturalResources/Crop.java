@@ -57,9 +57,7 @@ public class Crop extends GameObject implements Plantable {
             sprite = new Sprite(stagesTextures.get(0));
             sprite.setSize(TILE_SIZE,TILE_SIZE);
         }
-        TextureRegion region = stagesTextures.get(getCurrentStage() - 1);
-        sprite.setRegion(region);
-        sprite.setSize(TILE_SIZE, TILE_SIZE); // make sure size matches
+        sprite.setRegion(stagesTextures.get(getCurrentStage() - 1));
         return sprite;
     }
 

@@ -476,6 +476,7 @@ public class GameView implements Screen, InputProcessor {
                 if (currentItem == null) return false;
                 if(currentItem instanceof Tool)ToolGraphicsManager.getInstance().useTool(dir);
                 else if (currentItem.getName().contains("seed")) controller.plant(dir,currentItem.getName());
+                else if (currentItem.getName().equals("speed-gro")) controller.fertilize("speed-gro",dir);
                 return true;
             }
 
