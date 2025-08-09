@@ -57,21 +57,17 @@ public class GameView implements Screen, InputProcessor {
     private TextButton chatToggleButton;
     private TextField energyInput;
     private Window energyWindow;
-    private boolean energyWindowVisible = false;
 
     private void createEnergyInputWindow() {
-        // ایجاد پنجره
         energyWindow = new Window("CHEAT CODE", skin);
         energyWindow.setModal(false);
         energyWindow.setMovable(false);
         energyWindow.setSize(300, 300);
 
-        // ایجاد استایل برای TextField با فونت موجود
         TextField.TextFieldStyle textFieldStyle = skin.get(TextField.TextFieldStyle.class);
         if (textFieldStyle == null || textFieldStyle.font == null) {
-            // اگر استایل وجود نداشت، یک استایل ساده ایجاد می‌کنیم
             textFieldStyle = new TextField.TextFieldStyle();
-            textFieldStyle.font = new BitmapFont(); // فونت پیش‌فرض
+            textFieldStyle.font = new BitmapFont();
             textFieldStyle.fontColor = Color.WHITE;
             textFieldStyle.background = skin.getDrawable("default-rect");
         }
@@ -80,7 +76,6 @@ public class GameView implements Screen, InputProcessor {
         energyInput.setMessageText("0-200");
         energyInput.setTextFieldFilter(new TextField.TextFieldFilter.DigitsOnlyFilter());
 
-        // ایجاد دکمه تایید
         TextButton applyButton = new TextButton("CONFIRM", skin);
         applyButton.addListener(new ClickListener() {
             @Override
@@ -91,8 +86,8 @@ public class GameView implements Screen, InputProcessor {
                         int newEnergy = Integer.parseInt(input);
                         if (newEnergy >= 0 && newEnergy <= 200) {
                             player.setEnergy(newEnergy);
-                            energyWindow.setVisible(false);
-                            energyWindowVisible = false;
+                            energyWindow.remove();
+                            energyWindow = null;
                         } else {
                             energyInput.setMessageText("0-200");
                         }
@@ -103,7 +98,6 @@ public class GameView implements Screen, InputProcessor {
             }
         });
 
-        // چیدمان المان‌ها
         Table contentTable = new Table();
         contentTable.pad(10);
         contentTable.add(new Label("", skin)).padBottom(10).row();
@@ -111,10 +105,8 @@ public class GameView implements Screen, InputProcessor {
         contentTable.add(applyButton);
 
         energyWindow.add(contentTable);
-        energyWindow.setVisible(false);
         hudStage.addActor(energyWindow);
 
-        // وسط چین کردن پنجره
         centerWindow(energyWindow);
     }
 
@@ -320,7 +312,6 @@ public class GameView implements Screen, InputProcessor {
 
 
         createEnergyUI();
-        createEnergyInputWindow();
     }
 
     public static void showWeatherAndSeason() {
@@ -376,9 +367,6 @@ public class GameView implements Screen, InputProcessor {
         energyBar.setValue(player.getEnergy());
         energyLabel.setText("انرژی: " + player.getEnergy() + "/200");
 
-        if (energyWindowVisible) {
-            centerWindow(energyWindow);
-        }
     }
 
     public void triggerLightning(float screenX, float screenY) {
@@ -487,14 +475,13 @@ public class GameView implements Screen, InputProcessor {
         }
 
         if (keycode == Input.Keys.P) {
-            if (!energyWindowVisible) {
-                energyInput.setText(""); // پاک کردن محتوای قبلی
-                energyWindow.setVisible(true);
-                centerWindow(energyWindow);
-                energyWindowVisible = true;
-                hudStage.setKeyboardFocus(energyInput);
-                return true;
+            if (energyWindow==null){
+                createEnergyInputWindow();
+            } else {
+                energyWindow.remove();
+                energyWindow = null;
             }
+            return true;
         }
 
 
