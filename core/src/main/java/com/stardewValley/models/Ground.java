@@ -3,28 +3,23 @@ package com.stardewValley.models;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.GameAssetManager;
 
 import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public enum Ground {
-    SOIL("soil.png"),
-    PLOWED_SOIL("plowed_soil.png"),
-    MOSAIC("soil.png"),
-    ROCK("rock.png"),
-    WATER("water.png"),
-    ;
-    private String representation;
-    private String color;
+    SOIL,
+    PLOWED_SOIL,
+    MOSAIC,
+    ROCK,
+    WATER;
     private transient Sprite sprite;
 
     Ground() {}
 
-    Ground(String path) {
-        this.representation = path;
-    }
 
     public void loadSprite() {
-        sprite = new Sprite(new Texture(Gdx.files.internal("assets/textures/ground/" + representation)));
+        sprite = new Sprite(GameAssetManager.getInstance().getGroundTexture(name(),"fall"));
         sprite.setSize(TILE_SIZE,TILE_SIZE);
     }
 
@@ -32,9 +27,8 @@ public enum Ground {
         if (sprite == null) loadSprite();
         return sprite;
     }
-
-    public String getRepresentation() {return representation;}
-
-    public String getColor() {return color;}
+    public void changeSeason(String season) {
+        sprite.setTexture(GameAssetManager.getInstance().getGroundTexture(name(),season));
+    }
 }
 

@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
+import com.stardewValley.models.Ground;
 import com.stardewValley.models.ObjectsRegistry;
 import com.stardewValley.models.enums.Season;
 import com.stardewValley.models.enums.Weather;
@@ -32,6 +33,7 @@ public class GameAssetManager {
     private Animation<TextureRegion> harvestAnimation;
     private HashMap<Weather,Texture> weatherTextures;
     private HashMap<Season,Texture> seasonTextures;
+    private HashMap<String,HashMap<String,Texture>> groundTextures;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -190,5 +192,19 @@ public class GameAssetManager {
             }
         }
         return seasonTextures.get(currentSeason);
+    }
+
+    public Texture getGroundTexture(String name, String season) {
+        if (groundTextures==null){
+            groundTextures = new HashMap<>();
+            for (Ground ground : Ground.values()) {
+                HashMap<String,Texture> seasonTextures = new HashMap<>();
+                for (Season season1 : Season.values()) {
+                    if(!season1.equals(Season.SPECIAL))seasonTextures.put(season1.name().toLowerCase(),new Texture(Gdx.files.internal("assets/textures/ground/"+ground.name().toLowerCase()+"_"+season1.name().toLowerCase()+".png")));
+                }
+                groundTextures.put(ground.name().toLowerCase(),seasonTextures);
+            }
+        }
+        return groundTextures.get(name.toLowerCase()).get(season);
     }
 }

@@ -71,11 +71,16 @@ public class DateAndTime {
         hour++;
         game.updateByHour();
     }
-    public void nextDay() {
+    public void nextDayClient(Game game) {
         day++;
         if (day > 28) {
             day = 1;
             nextSeason();
+            for (int x = 0; x < 100; x++) {
+                for (int y = 0; y < 100; y++) {
+                    game.getGameMap().getGround(x,y).changeSeason(currentSeason.name().toLowerCase());
+                }
+            }
         }
     }
     public void nextDay(Game game) {

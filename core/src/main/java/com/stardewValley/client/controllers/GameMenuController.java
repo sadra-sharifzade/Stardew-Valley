@@ -113,7 +113,7 @@ public class GameMenuController {
         game.setOwner(App.getCurrentUser());
 
         selectFarm(scanner);
-        generateMap();
+        //generateMap();
         App.setIsGameStarted(true);
         return new Result(true, "Game started!");
     }
@@ -162,7 +162,7 @@ public class GameMenuController {
         return new Result(true, "cheat added");
     }
 
-    public static void generateMap() {
+    /*public static void generateMap() {
         var map = game.getGameMap();
         map.addBuilding(FishShop.getInstance());
         map.addBuilding(JojaMart.getInstance());
@@ -200,7 +200,7 @@ public class GameMenuController {
             map.setGameObject(29, i + 75, "empty");
             map.setGameObject(70, i, "empty");
             map.setGameObject(70, i + 75, "empty");
-        }*/
+        }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (Player player : game.getPlayers()) {
             while (true) {
@@ -273,7 +273,7 @@ public class GameMenuController {
                 }
             }
         }
-    }
+    }*/
 
     public static void fillArea(GameMap map, Area area) {
         for (int i = 0; i < area.getWidth(); i++) {
@@ -602,9 +602,7 @@ public class GameMenuController {
                 "help for reading map:\nthe map is a 100x100 grid that for print the width is 2 character and height " +
                         "is one line for each block. \nThere are 5 types of ground in our game and they are shown by " +
                         "background color:\n");
-        for (Ground ground : Ground.values()) {
-            help.append(ground.getColor() + ground.name().toLowerCase() + "\u001B[0m\n");
-        }
+
         help.append("the character used for each object:\n");
         for (GameObject gameObject : ObjectsRegistry.registry.values()) {
             if (gameObject != null && !gameObject.getRepresentation().isEmpty()) help.append(

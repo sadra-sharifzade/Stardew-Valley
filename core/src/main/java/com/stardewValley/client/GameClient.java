@@ -431,7 +431,7 @@ public class GameClient extends Game {
                 Gdx.app.postRunnable(() -> {
                     ClientGameController.game.setGameMap(map);
                     ClientGameController.game.getDateAndTime().setTime(9);
-                    game.getDateAndTime().nextDay();
+                    game.getDateAndTime().nextDayClient(game);
                     game.setCurrentWeather(game.getNextDayWeather());
                     game.getDateAndTime().setDayOfWeek(game.getDateAndTime().getDayOfWeek().next());
                     GameView.showWeatherAndSeason();
