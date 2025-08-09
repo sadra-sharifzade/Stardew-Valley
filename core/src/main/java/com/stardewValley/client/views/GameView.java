@@ -50,10 +50,8 @@ public class GameView implements Screen, InputProcessor {
     private Label clockLabel2;
     private Texture clockTexture;
     private Image clockImage;
-    private Texture weatherTexture;
-    private Image weatherImage;
-    private Texture seasonTexture;
-    private Image seasonImage;
+    private static Image weatherImage = new Image() ;
+    private static Image seasonImage = new Image() ;
     private ChatWindow chatWindow;
     private TextButton chatToggleButton;
 
@@ -157,44 +155,15 @@ public class GameView implements Screen, InputProcessor {
         pixmap.dispose();
 
 
-        //TODO HUD
         clockTexture = new Texture(Gdx.files.internal("textures/clock/clock.png"));
         clockImage = new Image(clockTexture);
-        if(ClientGameController.game.getCurrentWeather() == Weather.SNOWY) {
-            weatherTexture = new Texture(Gdx.files.internal("textures/clock/snowy.png"));
-            weatherImage = new Image(weatherTexture);
-        } else if(ClientGameController.game.getCurrentWeather() == Weather.RAINY) {
-            weatherTexture = new Texture(Gdx.files.internal("textures/clock/rainy.png"));
-            weatherImage = new Image(weatherTexture);
-        } else if(ClientGameController.game.getCurrentWeather() == Weather.SUNNY) {
-            weatherTexture = new Texture(Gdx.files.internal("textures/clock/sunny.png"));
-            weatherImage = new Image(weatherTexture);
-        } else {
-            weatherTexture = new Texture(Gdx.files.internal("textures/clock/stormy.png"));
-            weatherImage = new Image(weatherTexture);
-        }
-        if(ClientGameController.game.getDateAndTime().getCurrentSeason() == Season.SPRING) {
-            seasonTexture = new Texture(Gdx.files.internal("textures/clock/spring.png"));
-            seasonImage = new Image(seasonTexture);
-        } else if (ClientGameController.game.getDateAndTime().getCurrentSeason() == Season.SUMMER) {
-            seasonTexture = new Texture(Gdx.files.internal("textures/clock/summer.png"));
-            seasonImage = new Image(seasonTexture);
-        } else if(ClientGameController.game.getDateAndTime().getCurrentSeason() == Season.WINTER) {
-            seasonTexture = new Texture(Gdx.files.internal("textures/clock/winter.png"));
-            seasonImage = new Image(seasonTexture);
-        } else {
-            seasonTexture = new Texture(Gdx.files.internal("textures/clock/fall.png"));
-            seasonImage = new Image(seasonTexture);
-        }
-
-
 
         Table clockTable = new Table();
         clockTable.setFillParent(true);
         clockTable.top().right().padTop(15).padRight(15);
         clockTable.add(clockImage).width(288).height(236);
         hudStage.addActor(clockTable);
-
+        showWeatherAndSeason();
         Table weatherTable = new Table();
         weatherTable.setFillParent(true);
         weatherTable.top().right().padTop(80).padRight(130);
@@ -280,6 +249,19 @@ public class GameView implements Screen, InputProcessor {
 
         createEnergyUI();
 
+    }
+
+    public static void showWeatherAndSeason() {
+        weatherImage.setDrawable(
+            new TextureRegionDrawable(
+                new TextureRegion(GameAssetManager.getInstance().getWeatherTexture(ClientGameController.game.getCurrentWeather()))
+            )
+        );
+        seasonImage.setDrawable(
+            new TextureRegionDrawable(
+                new TextureRegion(GameAssetManager.getInstance().getSeasonTexture(ClientGameController.game.getDateAndTime().getCurrentSeason()))
+            )
+        );
     }
 
     @Override

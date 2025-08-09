@@ -57,7 +57,12 @@ public class Crop extends GameObject implements Plantable {
             sprite = new Sprite(stagesTextures.get(0));
             sprite.setSize(TILE_SIZE,TILE_SIZE);
         }
-        sprite.setRegion(stagesTextures.get(getCurrentStage() - 1));
+        if (getCurrentStage()!=0)sprite.setRegion(stagesTextures.get(getCurrentStage() - 1));
+        else {
+            if (!isOneTime() && remainingRegrowthTime>0)sprite.setRegion(stagesTextures.get(stages.size()));
+            else sprite.setRegion(stagesTextures.get(stages.size()-1));
+
+        }
         return sprite;
     }
 
@@ -150,7 +155,7 @@ public class Crop extends GameObject implements Plantable {
         for (int i = 0; i < stages.size(); i++) {
             if (stages.get(i) != 0) return i + 1;
         }
-        return stages.size();
+        return 0;
     }
 
 

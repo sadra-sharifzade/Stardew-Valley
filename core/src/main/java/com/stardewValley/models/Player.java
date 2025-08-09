@@ -86,11 +86,10 @@ public class Player {
         if (you) chats.put(username, chats.getOrDefault(username,"")+"\nYou: "+message);
         else chats.put(username, chats.getOrDefault(username,"")+"\n"+username+": "+message);
     }
-    // متغیرهای مربوط به انیمیشن خوردن غذا
     private transient boolean isEating = false;
     private transient float eatTimer = 0f;
     private transient GameObject currentFood = null;
-    private final float EAT_DURATION = 1f; // مدت زمان انیمیشن خوردن (۱ ثانیه)
+    private final float EAT_DURATION = 1f;
     private boolean isWatering = false;
     private float wateringTime = 0;
 
@@ -131,6 +130,7 @@ public class Player {
         inventory.addToInventory("scythe", 1);
         inventory.addToInventory("mixed seeds",5);
         inventory.addToInventory("speed-gro",5);
+        inventory.addToInventory("pepper seeds",5);
 
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();

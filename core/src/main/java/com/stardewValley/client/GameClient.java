@@ -138,6 +138,7 @@ public class GameClient extends Game {
         while (true) {
             try {
                 response = (SimpleObject) instance.responseQueue.poll(10, TimeUnit.SECONDS);
+                if (response == null) return response;
                 if (!Objects.equals(response.requestType, responseType)) {
                     otherResponses.add(response);
                     continue;
@@ -431,6 +432,9 @@ public class GameClient extends Game {
                     ClientGameController.game.setGameMap(map);
                     ClientGameController.game.getDateAndTime().setTime(9);
                     game.getDateAndTime().nextDay();
+                    game.setCurrentWeather(game.getNextDayWeather());
+                    game.getDateAndTime().setDayOfWeek(game.getDateAndTime().getDayOfWeek().next());
+                    GameView.showWeatherAndSeason();
                     player.setEnergy(player.getIsPassedOut() ? 150 : 200);
                     player.setIsPassedOut(false);
                     player.setUpgradedToolToday(false);
@@ -440,6 +444,9 @@ public class GameClient extends Game {
                         }
                     }
                 });
+                return;
+            } else if (simpleObject.requestType.equals("tomorrowWeather")) {
+                game.setNextDayWeather((Weather) simpleObject.value);
                 return;
             }
 

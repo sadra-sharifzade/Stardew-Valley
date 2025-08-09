@@ -11,6 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.stardewValley.models.ObjectsRegistry;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.naturalResources.Crop;
 
 import java.util.*;
@@ -27,6 +29,9 @@ public class GameAssetManager {
     private Animation<TextureRegion> rainAnimation;
     private Array<TextureRegion> snowFlakes;
     private HashMap<String,ArrayList<TextureRegion>> cropStages;
+    private Animation<TextureRegion> harvestAnimation;
+    private HashMap<Weather,Texture> weatherTextures;
+    private HashMap<Season,Texture> seasonTextures;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -150,5 +155,40 @@ public class GameAssetManager {
         }
 
         return stages;
+    }
+
+    public Animation<TextureRegion> getHarvestAnimation() {
+        TextureRegion[] animationFrames = null;
+        if (harvestAnimation == null) {
+            Texture harvests = new Texture(Gdx.files.internal("assets/animations/harvestingAnimation.png"));
+            TextureRegion[][] h = TextureRegion.split(harvests, 16, 16);
+            animationFrames = new TextureRegion[7];
+            for (int i = 0; i < 7; i++) {
+                animationFrames[i] = h[0][i];
+            }
+            harvestAnimation = new Animation<>(0.3f, animationFrames);
+        }
+        return harvestAnimation;
+    }
+
+    public Texture getWeatherTexture(Weather currentWeather) {
+        if (weatherTextures==null){
+            weatherTextures = new HashMap<>();
+            for (Weather weather : Weather.values()) {
+                weatherTextures.put(weather,new Texture(Gdx.files.internal("assets/textures/clock/"+weather.name().toLowerCase()+".png")));
+            }
+        }
+        return weatherTextures.get(currentWeather);
+    }
+
+
+    public Texture getSeasonTexture(Season currentSeason) {
+        if (seasonTextures==null){
+            seasonTextures = new HashMap<>();
+            for (Season season : Season.values()) {
+                if(!season.equals(Season.SPECIAL))seasonTextures.put(season,new Texture(Gdx.files.internal("assets/textures/clock/"+season.name().toLowerCase()+".png")));
+            }
+        }
+        return seasonTextures.get(currentSeason);
     }
 }

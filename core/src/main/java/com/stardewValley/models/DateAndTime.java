@@ -43,21 +43,25 @@ public class DateAndTime {
         if (hour == 23) {
             Player player = ClientGameController.player;
             String response;
-            if (player.isInFarm()){
-                response = (String) GameClient.sendAndWaitForResponse("dayEnded",1,"dayEnd").value;
-            } else{
-                if ((Math.abs(player.getX()-player.getFarm().getHome().getX()) + Math.abs(player.getY()-player.getFarm().getHome().getY())*0.05<player.getEnergy())) {
-                    response= (String) GameClient.sendAndWaitForResponse("dayEnded",2,"dayEnd").value;
-                    GameView.showNotif("GO TO YOUR FARM!!!!");
-                    player.setNeedToGoHome(true);
+            try {
+                if (player.isInFarm()) {
+                    response = (String) GameClient.sendAndWaitForResponse("dayEnded", 1, "dayEnd").value;
+                } else {
+                    if ((Math.abs(player.getX() - player.getFarm().getHome().getX()) +
+                        Math.abs(player.getY() - player.getFarm().getHome().getY()) * 0.05 < player.getEnergy())) {
+                        response = (String) GameClient.sendAndWaitForResponse("dayEnded", 2, "dayEnd").value;
+                        GameView.showNotif("GO TO YOUR FARM!!!!");
+                        player.setNeedToGoHome(true);
+                    } else {
+                        response = (String) GameClient.sendAndWaitForResponse("dayEnded", 1, "dayEnd").value;
+                        //TODO غش کردن
+                    }
                 }
-                else {
-                    response = (String) GameClient.sendAndWaitForResponse("dayEnded",1,"dayEnd").value;
-                    //TODO غش کردن
+                if (response.equals("wait") && !player.needToGoHome()) {
+                    GameView.showNotif("Wait until all players come home");
                 }
-            }
-            if (response.equals("wait") && !player.needToGoHome()) {
-                GameView.showNotif("Wait until all players come home");
+            } catch (Exception e) {
+                hour = 9;
             }
         }
         else GameClient.send("changeTime", hour);
@@ -215,5 +219,5 @@ public class DateAndTime {
         return String.format("%s.%02d", dayOfWeek, day);
     }
 
-
+    public void setDayOfWeek(DayOfWeek dayOfWeek) {this.dayOfWeek = dayOfWeek;}
 }

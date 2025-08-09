@@ -660,8 +660,9 @@ public class ServerGameController {
                 Game game = MainServer.getGameByConnectionId(id);
                 ConcurrentHashMap<Player,Integer> isInHome = game.getIsHomeInNight();
                 isInHome.put(game.getPlayerByConnectionId(id),value);
-                while (isInHome.containsValue(0)) {
-                    System.out.println(id + " " + isInHome);
+                int tries = 0;
+                while (isInHome.containsValue(0) && tries < 1000000) {
+                    tries++;
                 }
                 if (isInHome.containsValue(2)) {
                     MainServer.send(id, "dayEnd", "wait");
@@ -671,6 +672,7 @@ public class ServerGameController {
                         game.getDateAndTime().nextDay(game);
                         for (Player p : game.getPlayers()) {
                             MainServer.send(p.getConnectionId(), "map", new SimpleList(game.getGameMap(),"map"));
+                            MainServer.send(p.getConnectionId(),"tomorrowWeather",game.getNextDayWeather());
                         }
                     }
                 }
