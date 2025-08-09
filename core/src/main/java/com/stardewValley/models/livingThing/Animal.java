@@ -19,7 +19,7 @@ public class Animal extends GameObject implements Updatable {
     private HashMap<GameObject, String> currentProductQualities = new HashMap<>();
 
     public Animal(String name, String givenName, Player owner) {
-        super(0, 0, 0, "\u001B[36m" + name.substring(0, 2).toUpperCase() + "\u001B[30m", name);
+        super(0, 0, 0, name, name);
         switch (name) {
             case "chicken" -> {
                 products = List.of("egg", "large egg");

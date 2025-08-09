@@ -1,5 +1,9 @@
 package com.stardewValley.models.naturalResources;
 
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.App;
 import com.stardewValley.models.Game;
@@ -12,6 +16,8 @@ import com.stardewValley.models.enums.Weather;
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
+
 public class Crop extends GameObject implements Plantable {
     CropData cropData;
     boolean isWatered;
@@ -21,6 +27,7 @@ public class Crop extends GameObject implements Plantable {
     int remainingRegrowthTime = 0;
     ArrayList<Integer> stages;
     String texturePath;
+    transient ArrayList<TextureRegion> stagesTextures = new ArrayList<>();
 
     public Crop(int shopPrice, int sellPrice, int energy, String representation, String name, CropData cropData) {
         super(shopPrice, sellPrice, energy, representation, name);
@@ -38,11 +45,29 @@ public class Crop extends GameObject implements Plantable {
         cloned.fertilizerName = this.fertilizerName;
         cloned.notWateredCount = this.notWateredCount;
         cloned.remainingRegrowthTime = this.remainingRegrowthTime;
-        cloned.stages = new ArrayList<>(this.stages); // <-- deep copy of the list
+        cloned.stages = new ArrayList<>(this.stages);
+        cloned.stagesTextures = new ArrayList<>(this.stagesTextures);
         return cloned;
     }
 
-    public CropData getCropData() {return cropData;}    @Override
+    @Override
+    public Sprite getSprite() {
+        if (stagesTextures==null||stagesTextures.isEmpty()) {
+            stagesTextures = GameAssetManager.getInstance().getCropStages(name);
+            sprite = new Sprite(stagesTextures.get(0));
+            sprite.setSize(TILE_SIZE,TILE_SIZE);
+        }
+        if (getCurrentStage()!=0)sprite.setRegion(stagesTextures.get(getCurrentStage() - 1));
+        else {
+            if (!isOneTime() && remainingRegrowthTime>0)sprite.setRegion(stagesTextures.get(stages.size()));
+            else sprite.setRegion(stagesTextures.get(stages.size()-1));
+
+        }
+        return sprite;
+    }
+
+    public CropData getCropData() {return cropData;}
+    @Override
     public void increaseRemainingRegrowthTime() {
         remainingRegrowthTime++;
     }
@@ -75,7 +100,8 @@ public class Crop extends GameObject implements Plantable {
         int t;
         if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) - 1);
 
-    }    public int getRegrowthTime() {return cropData.getRegrowthTime();}
+    }
+    public int getRegrowthTime() {return cropData.getRegrowthTime();}
 
     @Override
     public void update() {

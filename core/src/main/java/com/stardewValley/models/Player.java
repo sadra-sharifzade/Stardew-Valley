@@ -87,14 +87,15 @@ public class Player {
         if (you) chats.put(username, chats.getOrDefault(username,"")+"\nYou: "+message);
         else chats.put(username, chats.getOrDefault(username,"")+"\n"+username+": "+message);
     }
-    // متغیرهای مربوط به انیمیشن خوردن غذا
     private transient boolean isEating = false;
     private transient float eatTimer = 0f;
     private transient GameObject currentFood = null;
-    private final float EAT_DURATION = 1f; // مدت زمان انیمیشن خوردن (۱ ثانیه)
+    private final float EAT_DURATION = 1f;
+    private boolean isWatering = false;
+    private float wateringTime = 0;
 
     public void startEating(GameObject food) {
-        if (isEating) return; // اگر در حال خوردن هستیم، کاری نکن
+        if (isEating) return;
 
         this.currentFood = food;
         this.isEating = true;
@@ -132,12 +133,9 @@ public class Player {
         inventory.addToInventory("axe", 1);
         inventory.addToInventory("watering can", 1);
         inventory.addToInventory("scythe", 1);
-        inventory.addToInventory("wood", 15);
-        inventory.addToInventory("stone", 15);
-        inventory.addToInventory("copper bar", 1);
-        inventory.addToInventory("egg", 1);
-        addToRefrigerator(ObjectsRegistry.create("fried egg"), 2);
-        inventory.addToInventory("training rod", 1);
+        inventory.addToInventory("mixed seeds",5);
+        inventory.addToInventory("speed-gro",5);
+        inventory.addToInventory("pepper seeds",5);
 
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();
@@ -646,9 +644,9 @@ public class Player {
         if (isCurrent) {
             if (!GameView.pauseGame) {
                 if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed;
-                else if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed;
-                else if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed;
-                else if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed;
+                if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed;
+                if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed;
+                if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed;
                 setFloatX(getFloatX() + dx);
                 setFloatY(getFloatY() + dy);
                 walkingTime += delta;
@@ -666,6 +664,9 @@ public class Player {
             }
         } else if (lastDirection > 0) {
             switch (lastDirection) {
+                case 1:
+                case 3:
+                    dx = dx + (lastDirection-2) * speed;
                 case 2:
                     dy += speed;
                     break;
@@ -675,6 +676,9 @@ public class Player {
                 case 6:
                     dx += speed;
                     break;
+                case 7:
+                case 9:
+                    dx = dx + (lastDirection-8) * speed;
                 case 8:
                     dy -= speed;
                     break;
@@ -692,8 +696,22 @@ public class Player {
                 currentItem = null; // حذف غذا از دست بازیکن
             }
         }
-
-
+        if (isWatering){
+            wateringTime += delta;
+            if (wateringTime<1.4){
+                if (currentItem.getSprite().isFlipX()) currentItem.getSprite().rotate(0.5f);
+                else currentItem.getSprite().rotate(-0.5f);
+            }
+            if (wateringTime>1.4){
+                if (currentItem.getSprite().isFlipX()) currentItem.getSprite().rotate(-0.5f);
+                else currentItem.getSprite().rotate(0.5f);
+                if (wateringTime>2.8) {
+                    isWatering = false;
+                    wateringTime = 0;
+                    currentItem.getSprite().setRotation(0);
+                }
+            }
+        }
     }
 
     public TextureRegion getAnimationKeyFrame(int direction) {
@@ -704,12 +722,16 @@ public class Player {
             animationWalkLeft = GameAssetManager.getInstance().getCharacterAnimation("walkLeft");
         }
         switch (direction) {
+            case 1:
             case 2:
+            case 3:
                 return animationWalkUp.getKeyFrame(walkingTime, true);
             case 4:
                 return animationWalkLeft.getKeyFrame(walkingTime, true);
             case 6:
                 return animationWalkRight.getKeyFrame(walkingTime, true);
+            case 7:
+            case 8:
             default:
                 return animationWalkDown.getKeyFrame(walkingTime, true);
         }
@@ -732,7 +754,9 @@ public class Player {
             Sprite currentSprite = currentItem.getSprite();
             currentSprite.setSize(50,50);
             switch (lastDirection){
+                case 1:
                 case 2:
+                case 3:
                     currentSprite.setX(getFloatX());
                     currentSprite.setY(getFloatY()+24);
                     currentSprite.setFlip(false, false);
@@ -751,7 +775,7 @@ public class Player {
             currentSprite.draw(batch);
         }
         getSprite().draw(batch);
-        if (lastDirection==8 && currentItem!=null && !isEating) {
+        if (lastDirection>6 && currentItem!=null && !isEating) {
             Sprite currentSprite = currentItem.getSprite();
             currentSprite.setX(getFloatX());
             currentSprite.setY(getFloatY()+24);
@@ -800,4 +824,7 @@ public class Player {
         foodSprite.setAlpha(1f);
     }
 
+    public void setIsWatering(boolean b) {
+        isWatering = b;
+    }
 }

@@ -257,6 +257,16 @@ public class MainServer {
                 } else {
                     inv.removeFromInventory(itemName, -delta);
                 }
+            } else if (simpleList.requestType.equals("setGameObject")) {
+                ServerGameController.setGameObject(connection.getID(),(GameObject) objs.get(2),(int) objs.get(0),(int) objs.get(1));
+            } else if (simpleList.requestType.equals("addToUpdateByDayObjects")) {
+                ServerGameController.addToUpdate(connection.getID(),true,(int)objs.get(0),(int)objs.get(1));
+            } else if (simpleList.requestType.equals("addToUpdateByTimeObjects")) {
+                ServerGameController.addToUpdate(connection.getID(),false,(int)objs.get(0),(int)objs.get(1));
+            } else if (simpleList.requestType.equals("tileGroundChanged")) {
+                ServerGameController.tileGroundCChanged(connection,objs);
+            } else if (simpleList.requestType.equals("watered")) {
+                ServerGameController.watered(connection.getID(),(int)objs.get(0),(int)objs.get(1));
             }
         } else if (object instanceof RegisterUser) {
             send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));

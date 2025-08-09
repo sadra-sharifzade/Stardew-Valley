@@ -660,8 +660,9 @@ public class ServerGameController {
                 Game game = MainServer.getGameByConnectionId(id);
                 ConcurrentHashMap<Player,Integer> isInHome = game.getIsHomeInNight();
                 isInHome.put(game.getPlayerByConnectionId(id),value);
-                while (isInHome.containsValue(0)) {
-                    System.out.println(id + " " + isInHome);
+                int tries = 0;
+                while (isInHome.containsValue(0) && tries < 1000000) {
+                    tries++;
                 }
                 if (isInHome.containsValue(2)) {
                     MainServer.send(id, "dayEnd", "wait");
@@ -671,11 +672,43 @@ public class ServerGameController {
                         game.getDateAndTime().nextDay(game);
                         for (Player p : game.getPlayers()) {
                             MainServer.send(p.getConnectionId(), "map", new SimpleList(game.getGameMap(),"map"));
+                            MainServer.send(p.getConnectionId(),"tomorrowWeather",game.getNextDayWeather());
                         }
                     }
                 }
             }
         }).start();
 
+    }
+
+    public static void setGameObject(int id,GameObject s, int x, int y) {
+        Game game = MainServer.getGameByConnectionId(id);
+        game.getGameMap().setGameObject(x,y,s);
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()!=id){
+                MainServer.send(p.getConnectionId(), "setGameObject", List.of(x,y,s));
+            }
+        }
+    }
+
+    public static void addToUpdate(int id, boolean byDay, int x, int y) {
+        Game game = MainServer.getGameByConnectionId(id);
+        if (byDay) game.addToUpdateByDayObjects((Updatable) game.getGameMap().getGameObject(x,y));
+        else game.addToUpdateByTimeObjects((Updatable) game.getGameMap().getGameObject(x,y));
+    }
+
+    public static void watered(int id, int x, int y) {
+        Game game = MainServer.getGameByConnectionId(id);
+        GameObject obj = game.getGameMap().getGameObject(x,y);
+        if (obj instanceof Crop crop) {
+            crop.setWatered(true);
+        } else if (obj instanceof Tree tree) {
+            tree.setWatered(true);
+        }
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()!=id){
+                MainServer.send(p.getConnectionId(), "watered", List.of(x,y));
+            }
+        }
     }
 }

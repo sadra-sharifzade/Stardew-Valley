@@ -15,7 +15,7 @@ unmilled rice,rice shoot,1-2-2-3,8,TRUE,0,30,TRUE,3,Spring,FALSE
 blueberry,blueberry seeds,1-3-3-4-2,13,FALSE,4,50,TRUE,25,Summer,FALSE
 corn,corn seeds,2-3-3-3-3,14,FALSE,4,50,TRUE,25,Summer & Fall,FALSE
 hops,hops starter,1-1-2-3-4,11,FALSE,1,25,TRUE,45,Summer,FALSE
-hot pepper,pepper seeds,1-1-1-1-1,5,FALSE,3,40,TRUE,13,Summer,FALSE
+hot pepper,pepper seeds,1-1-1-1-1,5,FALSE,3,40,TRUE,13,Summer & Spring,FALSE
 melon,melon seeds,1-2-3-3-3,12,TRUE,0,250,TRUE,113,Summer,TRUE
 poppy,poppy seeds,1-2-2-2,7,TRUE,0,140,TRUE,45,Summer,FALSE
 radish,radish seeds,2-1-2-1,6,TRUE,0,90,TRUE,45,Summer,FALSE

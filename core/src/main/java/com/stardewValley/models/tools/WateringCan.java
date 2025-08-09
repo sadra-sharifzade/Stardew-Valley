@@ -1,9 +1,12 @@
 package com.stardewValley.models.tools;
 
+import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.ClientGameController;
 import com.stardewValley.models.*;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Tree;
+
+import java.util.List;
 
 public class WateringCan extends Tool {
     int amountOfUsed;
@@ -49,9 +52,11 @@ public class WateringCan extends Tool {
 
         if (object instanceof Tree tree) {
             tree.setWatered(true);
+            GameClient.send("watered", List.of(tile.getX(), tile.getY()));
             this.amountOfUsed++;
         } else if (object instanceof Crop crop) {
             crop.setWatered(true);
+            GameClient.send("watered", List.of(tile.getX(), tile.getY()));
             this.amountOfUsed++;
         }
 
@@ -59,6 +64,7 @@ public class WateringCan extends Tool {
             this.amountOfUsed = 0;
             return new Result(true, "watering can got full again!");
         }
+        player.setIsWatering(true);
 
         return new Result(true, "the " + object.getName() + " watered. ");
 
