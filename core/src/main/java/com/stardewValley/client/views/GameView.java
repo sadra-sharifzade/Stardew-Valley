@@ -319,7 +319,7 @@ public class GameView implements Screen, InputProcessor {
         lightningEffect.render();
 
         energyBar.setValue(player.getEnergy());
-        energyLabel.setText("انرژی: " + player.getEnergy() + "/200");
+        energyLabel.setText(String.format("%.2f/200", player.getEnergy()));
     }
 
     public void triggerLightning(float screenX, float screenY) {
