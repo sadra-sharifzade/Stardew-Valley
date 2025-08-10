@@ -372,7 +372,7 @@ public class GameView implements Screen, InputProcessor {
         lightningEffect.render();
 
         energyBar.setValue(player.getEnergy());
-        energyLabel.setText("Energy: " + player.getEnergy() + "/200");
+        energyLabel.setText("Energy: " + String.format("%.2f/200", player.getEnergy()));
         if (showMiniMap) {
             int miniX = 0;
             int miniY = 0;

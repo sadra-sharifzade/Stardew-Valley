@@ -49,7 +49,7 @@ public class StarDropSaloon extends Shop {
         products.put("bread", UNLIMITED);
         products.put("spaghetti", UNLIMITED);
         products.put("pizza", UNLIMITED);
-        products.put("coffe", UNLIMITED);
+        products.put("coffee", UNLIMITED);
     }
 
 }

@@ -59,7 +59,7 @@ public class Player {
     private int mineExperience;
     private int natureExperience;
     private int fishingExperience;
-    private int money;
+    private int money = 1000;
     private boolean hasMessage;
     private boolean hasGift;
     private boolean hasTrade;
