@@ -136,6 +136,17 @@ public class ServerGameController {
                     break;
                 }
             }
+            while (true) {
+                int rnd = random.nextInt(1, 29);
+                int rnd1 = random.nextInt(1, 24);
+                int shippingBinX = player.getFarm().getX() + rnd;
+                int shippingBinY = player.getFarm().getY() + rnd1;
+                if (map.getGround(shippingBinX, shippingBinY).equals(Ground.SOIL)) {
+                    player.getFarm().setShippingBin(new ShippingBin(player));
+                    map.setGameObject(shippingBinX, shippingBinY,player.getFarm().getShippingBin());
+                    break;
+                }
+            }
         }
         for (int i = 0; i < 70; i++) {
             int random1 = random.nextInt(0, 100);

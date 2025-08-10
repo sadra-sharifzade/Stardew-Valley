@@ -34,6 +34,10 @@ public class GameAssetManager {
     private HashMap<Weather,Texture> weatherTextures;
     private HashMap<Season,Texture> seasonTextures;
     private HashMap<String,HashMap<String,Texture>> groundTextures;
+    private Texture trashTexture;
+    private Texture eatTexture;
+    private Texture fridgeTexture;
+    private Texture giftTexture;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -206,5 +210,30 @@ public class GameAssetManager {
             }
         }
         return groundTextures.get(name.toLowerCase()).get(season);
+    }
+
+    public Texture getTrashTexture() {
+        if (trashTexture == null) {
+            trashTexture = new Texture(Gdx.files.internal("assets/textures/trash.png"));
+        }
+        return trashTexture;
+    }
+    public Texture getEatTexture(){
+        if (eatTexture == null) {
+            eatTexture = new Texture(Gdx.files.internal("assets/textures/Girl-Eating-Food.png"));
+        }
+        return eatTexture;
+    }
+    public Texture getFridgeTexture(){
+        if (fridgeTexture == null) {
+            fridgeTexture = new Texture(Gdx.files.internal("assets/textures/fridge.png"));
+        }
+        return fridgeTexture;
+    }
+    public Texture getGiftTexture(){
+        if (giftTexture == null) {
+            giftTexture = new Texture(Gdx.files.internal("assets/textures/gifts.png"));
+        }
+        return giftTexture;
     }
 }

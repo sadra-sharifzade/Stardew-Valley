@@ -275,8 +275,7 @@ public class NPCController {
         itemRow.add(new Label(item.getName(), skin)).width(200).left();
         itemRow.add(new Label("x" + quantity, skin)).width(60).right();
 
-        Texture trashTexture = new Texture(Gdx.files.internal("textures/gift.png"));
-        ImageButton removeButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(trashTexture)));
+        ImageButton removeButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(GameAssetManager.getInstance().getGiftTexture())));
         removeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

@@ -1592,7 +1592,7 @@ public class GameMenuController {
             return new Result(false, "you don't have enough " + productName);
         GameObject obj = player.getInventory().getGameObject(productName);
         if (obj.getSellPrice() == 0) return new Result(false, "this item is not sellable");
-        shippingBin.addToSales(player, obj, count);
+        //shippingBin.addToSales(player, obj, count);
         player.getInventory().removeFromInventory(productName, count);
         return new Result(true, count + " number of " + productName + " put into shipping bin");
     }

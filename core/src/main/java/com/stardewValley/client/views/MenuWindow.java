@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
@@ -92,6 +93,7 @@ public class MenuWindow extends Window {
         closeBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                GameView.showMiniMap = false;
                 setVisible(false);
                 getStage().unfocus(MenuWindow.this);
             }
@@ -120,8 +122,7 @@ public class MenuWindow extends Window {
         itemRow.add(new Label(item.getName(), skin)).width(200).left();
         itemRow.add(new Label("x" + quantity, skin)).width(60).right();
 
-        Texture trashTexture = new Texture(Gdx.files.internal("textures/trash.png"));
-        ImageButton removeButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(trashTexture)));
+        ImageButton removeButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(GameAssetManager.getInstance().getTrashTexture())));
         removeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -132,8 +133,7 @@ public class MenuWindow extends Window {
         });
         itemRow.add(removeButton).size(40);
 
-        Texture refrigeratorTexture = new Texture(Gdx.files.internal("textures/fridge.png"));
-        ImageButton refrigeratorButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(refrigeratorTexture)));
+        ImageButton refrigeratorButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(GameAssetManager.getInstance().getFridgeTexture())));
         refrigeratorButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -150,8 +150,7 @@ public class MenuWindow extends Window {
         });
         itemRow.add(refrigeratorButton).size(40);
 
-        Texture eatTexture = new Texture(Gdx.files.internal("textures/Girl-Eating-Food.png"));
-        ImageButton eatButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(eatTexture)));
+        ImageButton eatButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(GameAssetManager.getInstance().getEatTexture())));
         eatButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
