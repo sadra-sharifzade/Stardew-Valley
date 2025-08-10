@@ -41,7 +41,7 @@ public class MenuWindow extends Window {
         setModal(true);
         setMovable(false);
         setResizable(false);
-        setSize(800, 600);
+        setSize(1000, 600);
         pad(15);
         defaults().pad(5);
     }
@@ -53,17 +53,20 @@ public class MenuWindow extends Window {
         TextButton skillsBtn = new TextButton("Skills", skin);
         TextButton socialBtn = new TextButton("Social", skin);
         TextButton mapBtn = new TextButton("Map", skin);
+        TextButton questBtn = new TextButton("Quest", skin);
 
 
         inventoryBtn.addListener(createTabListener(this::showInventoryTab));
         skillsBtn.addListener(createTabListener(this::showSkillsTab));
         socialBtn.addListener(createTabListener(this::showSocialTab));
         mapBtn.addListener(createTabListener(this::showMapTab));
+        questBtn.addListener(createTabListener(this::showQuestTab));
 
-        tabBar.add(inventoryBtn).width(150).pad(5);
+        tabBar.add(inventoryBtn).width(250).pad(5);
         tabBar.add(skillsBtn).width(150).pad(5);
         tabBar.add(socialBtn).width(150).pad(5);
         tabBar.add(mapBtn).width(150).pad(5);
+        tabBar.add(questBtn).width(150).pad(5);
 
         add(tabBar).colspan(2).row();
     }
@@ -98,6 +101,7 @@ public class MenuWindow extends Window {
 
     private void showInventoryTab() {
         currentTab.clear();
+        GameView.showMiniMap = false;
         currentTab.defaults().pad(5).fillX();
 
         for (GameObject item : player.getInventory().getDaraiy().keySet()) {
@@ -168,6 +172,7 @@ public class MenuWindow extends Window {
 
     private void showSkillsTab() {
         currentTab.clear();
+        GameView.showMiniMap = false;
         currentTab.defaults().pad(10).fillX();
 
         addSkillRow("Farming", player.getFarmLevel(),
@@ -200,6 +205,7 @@ public class MenuWindow extends Window {
 
     private void showSocialTab() {
         currentTab.clear();
+        GameView.showMiniMap = false;
         currentTab.defaults().pad(5).fillX();
         Label nameCol = new Label("Name", skin);
         Label pointsCol = new Label("Points", skin);
@@ -220,11 +226,11 @@ public class MenuWindow extends Window {
 
     private void showMapTab() {
         currentTab.clear();
-
-        // Map image
-//        Image map = new Image(skin, "maps/2.png"); // Replace with actual texture
-//        currentTab.add(map).size(400, 400).row();
-
+        GameView.showMiniMap = true;
+    }
+    private void showQuestTab() {
+        currentTab.clear();
+        GameView.showMiniMap = false;
         currentTab.add(new Label("Active Quests:", skin, "title")).left().padTop(20).row();
         for (String quest : player.getActiveQuests()) {
             currentTab.add(new Label("- " + quest, skin)).left().row();
@@ -242,8 +248,7 @@ public class MenuWindow extends Window {
         Dialog dialog = new Dialog("Error", skin) {
             @Override
             protected void result(Object object) {
-                // وقتی کاربر OK را زد
-                this.hide();
+                this.remove();
             }
         };
 

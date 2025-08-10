@@ -57,6 +57,8 @@ public class GameView implements Screen, InputProcessor {
     private TextButton chatToggleButton;
     private TextField energyInput;
     private Window energyWindow;
+    private OrthographicCamera miniMapCamera;
+    public static boolean showMiniMap = false;
 
     private void createEnergyInputWindow() {
         energyWindow = new Window("CHEAT CODE", skin);
@@ -174,6 +176,10 @@ public class GameView implements Screen, InputProcessor {
         instance = this;
         controller = new ClientGameController(game, player);
         GameClient.setController(controller);
+        miniMapCamera = new OrthographicCamera(100*TILE_SIZE, 100*TILE_SIZE);
+        miniMapCamera.position.set(50*TILE_SIZE,50*TILE_SIZE, 0);
+        miniMapCamera.zoom=3f;
+        miniMapCamera.update();
     }
 
     public static void init(Game game) {
@@ -205,6 +211,7 @@ public class GameView implements Screen, InputProcessor {
         container.setFillParent(true);
         container.add(window);
         hudStage.addActor(container);
+
     }
 
     @Override
@@ -365,8 +372,21 @@ public class GameView implements Screen, InputProcessor {
         lightningEffect.render();
 
         energyBar.setValue(player.getEnergy());
-        energyLabel.setText("انرژی: " + player.getEnergy() + "/200");
-
+        energyLabel.setText("Energy: " + player.getEnergy() + "/200");
+        if (showMiniMap) {
+            int miniX = 0;
+            int miniY = 0;
+            int miniW = 2000;
+            int miniH = 2000;
+            Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+            Gdx.gl.glScissor(miniX, miniY, miniW, miniH);
+            miniMapCamera.update();
+            batch.setProjectionMatrix(miniMapCamera.combined);
+            batch.begin();
+            controller.draw();
+            batch.end();
+            Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+        }
     }
 
     public void triggerLightning(float screenX, float screenY) {
@@ -420,6 +440,7 @@ public class GameView implements Screen, InputProcessor {
             boolean willShow = !menuWindow.isVisible();
             menuWindow.setVisible(!menuWindow.isVisible());
             menuWindow.getCurrentTab().clear();
+            GameView.showMiniMap = false;
             if (willShow) {
                 menuWindow.centerWindow();
                 hudStage.setKeyboardFocus(menuWindow);
@@ -447,6 +468,7 @@ public class GameView implements Screen, InputProcessor {
             }
             return true;
         }
+        if (keycode==Input.Keys.M) showMiniMap = !showMiniMap;
 
         if (keycode == Input.Keys.C) {
             boolean willShow = !cookingWindow.isVisible();

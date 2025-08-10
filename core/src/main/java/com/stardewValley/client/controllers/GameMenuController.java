@@ -388,7 +388,7 @@ public class GameMenuController {
                 map.setGameObject(greenhouse.getX() + t - 1, greenhouse.getY() + i, "fence");
             }
             for (int j = 1; j < greenhouse.getWidth() - 1; j++) {
-                if (i != greenhouse.getHeight() - 1)
+                if (i < greenhouse.getHeight() - 3)
                     map.setGround(greenhouse.getX() + j, greenhouse.getY() + i, Ground.PLOWED_SOIL);
                 else map.setGameObject(greenhouse.getX() + j, greenhouse.getY() + i, "fence");
             }

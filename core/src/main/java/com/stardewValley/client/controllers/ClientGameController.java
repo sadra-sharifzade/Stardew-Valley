@@ -57,6 +57,7 @@ public class ClientGameController {
 
     public void draw() {
         mapController.drawGround();
+        buildingController.drawGreenhouses();
         mapController.drawObjects();
         playerController.draw();
         mapController.drawTrees();
