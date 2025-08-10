@@ -11,6 +11,7 @@ public class Lobby {
     private String password = "";
     private int adminId = 0;
     private ArrayList<Integer> playerIds = new ArrayList<>();
+    private transient boolean isJoined = false;
     public Lobby() {}
     public Lobby(String nickName, String id, boolean isPrivate, boolean isInvisible,String password, int adminId) {
         this.nickName = nickName;
@@ -20,6 +21,10 @@ public class Lobby {
         this.isInvisible = isInvisible;
         this.adminId = adminId;
     }
+
+    public void setJoined(boolean joined) {isJoined = joined;}
+
+    public boolean isJoined() {return isJoined;}
 
     public String getPassword() {return password;}
     public String getPlayerIdByIndex(int index) {

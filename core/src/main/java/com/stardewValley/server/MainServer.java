@@ -3,15 +3,13 @@ package com.stardewValley.server;
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
 import com.esotericsoftware.kryonet.Server;
-import com.stardewValley.client.views.GameView;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Area;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Farm;
-import com.stardewValley.models.buildings.Lake;
 import com.stardewValley.models.commands.Command;
-import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.SimpleList;
+import com.stardewValley.models.commands.SimpleObject;
 import com.stardewValley.models.commands.clientCommands.*;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 import com.stardewValley.models.commands.serverCommands.LoginStatus;
@@ -22,9 +20,9 @@ import com.stardewValley.models.livingThing.Animal;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.models.tools.Inventory;
 import com.stardewValley.models.tools.TrashCan;
-import com.stardewValley.server.controllers.ServerGameController;
 import com.stardewValley.server.controllers.LobbyController;
 import com.stardewValley.server.controllers.RegisterLoginController;
+import com.stardewValley.server.controllers.ServerGameController;
 
 import java.io.IOException;
 import java.util.*;
@@ -38,82 +36,104 @@ public class MainServer {
     private ConcurrentHashMap<Integer, User> onlineUsersByConnectionId = new ConcurrentHashMap<>();
     private ConcurrentHashMap<Integer, User> onlineUsersById = new ConcurrentHashMap<>();
     private ConcurrentHashMap<Integer, Integer> onlineUserIdsByConnectionId = new ConcurrentHashMap<>();
-    private ConcurrentHashMap<String,Lobby> activeLobbiesById = new ConcurrentHashMap<>();
-    private ConcurrentHashMap<Integer,String> playerCurrentLobbyIdByUserId = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<String, Lobby> activeLobbiesById = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Integer, String> playerCurrentLobbyIdByUserId = new ConcurrentHashMap<>();
     ConcurrentHashMap<Integer, ScheduledFuture<?>> disconnectTasks = new ConcurrentHashMap<>();
     ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
     public static void removeOnlinePlayerByConnectionId(int connectionId) {
         instance.activeGamesByPlayerConnectionId.remove(connectionId);
     }
+
     public static void terminateGameById(int gameId) {
         instance.activeGamesById.remove(gameId);
     }
+
     public static void addUser(final User user, final int connId) {
         instance.onlineUsersByConnectionId.put(connId, user);
         instance.onlineUsersById.put(user.getId(), user);
         instance.onlineUserIdsByConnectionId.put(connId, user.getId());
         sendUpdatedPlayers();
     }
-    public static void addPlayerConnection(final int connId,Game game) {
+
+    public static void addPlayerConnection(final int connId, Game game) {
         instance.activeGamesByPlayerConnectionId.put(connId, game);
     }
+
     public static Game getGameByConnectionId(final int connId) {
         return instance.activeGamesByPlayerConnectionId.get(connId);
     }
+
     public static void addGameById(final int gameId, final Game game) {
         instance.activeGamesById.put(gameId, game);
     }
+
     public static Game getGameById(final int gameId) {
         return instance.activeGamesById.get(gameId);
     }
+
     public static ConcurrentHashMap<String, Lobby> getActiveLobbiesById() {return instance.activeLobbiesById;}
 
     public static Lobby getLobby(final String lobbyId) {return instance.activeLobbiesById.get(lobbyId);}
+
     public static Connection getConnectionByUserId(final int userId) {
         for (Map.Entry<Integer, Integer> entry : instance.onlineUserIdsByConnectionId.entrySet()) {
             if (entry.getValue() == userId) return getConnectionById(entry.getKey());
         }
         return null;
     }
+
     public static Connection getConnectionById(final int connectionId) {
         for (Connection connection : instance.server.getConnections()) {
             if (connectionId == connection.getID()) return connection;
         }
         return null;
     }
-    public static int getUserIdByConnectionId(final int connId) {return instance.onlineUserIdsByConnectionId.getOrDefault(connId,0);}
+
+    public static int getUserIdByConnectionId(
+        final int connId) {return instance.onlineUserIdsByConnectionId.getOrDefault(connId, 0);}
+
     public static void addLobby(final Lobby lobby) {
-        instance.activeLobbiesById.put(lobby.getId(),lobby);
+        instance.activeLobbiesById.put(lobby.getId(), lobby);
     }
+
     public static void removeLobby(final Lobby lobby) {
+        send(getConnectionByUserId(lobby.getAdminId()), "leaveLobby","");
+        for (int id: lobby.getPlayerIds()){
+            send(getConnectionByUserId(id), "leaveLobby","");
+        }
         instance.activeLobbiesById.remove(lobby.getId());
+
     }
+
     public static void joinLobby(Integer userId, String lobbyId) {
         instance.playerCurrentLobbyIdByUserId.put(userId, lobbyId);
         Lobby lobby = instance.activeLobbiesById.get(lobbyId);
         instance.onlineUsersById.get(userId).setCurrentLobby(lobby);
-        if(lobby.getAdminId()!=userId)lobby.addPlayerId(userId);
+        if (lobby.getAdminId() != userId) lobby.addPlayerId(userId);
         sendUpdatedLobby(lobby.getAdminId());
-        for (int i:lobby.getPlayerIds()) {
+        for (int i : lobby.getPlayerIds()) {
             sendUpdatedLobby(i);
         }
         sendUpdatedPlayers();
+        lobby.setJoined(true);
     }
 
     public static void sendUpdatedLobby(int userId) {
-        send(getConnectionByUserId(userId),"updateLobby",new LobbyWrapper(getUserById(userId).getCurrentLobby()));
+        send(getConnectionByUserId(userId), "updateLobby", new LobbyWrapper(getUserById(userId).getCurrentLobby()));
     }
 
-    public static User getUserById(int id){
+    public static User getUserById(int id) {
         return instance.onlineUsersById.get(id);
     }
+
     public static void sendUpdatedPlayers() {
         List<String> playersAndCurrentLobbies = new ArrayList<>();
         for (User u : instance.onlineUsersByConnectionId.values()) {
             playersAndCurrentLobbies.add(u.getUsername());
             playersAndCurrentLobbies.add(u.getCurrentLobby().getNickName());
         }
-        for (Connection c :instance.server.getConnections()){
+        for (Connection c : instance.server.getConnections()) {
             c.sendTCP(new SimpleList(playersAndCurrentLobbies, "updateOnlinePlayers"));
         }
     }
@@ -124,8 +144,9 @@ public class MainServer {
         instance.onlineUserIdsByConnectionId.remove(connId);
         sendUpdatedPlayers();
     }
+
     public MainServer(String[] args) throws IOException {
-        server = new Server(64*10*1024,20*1024*1024);
+        server = new Server(64 * 10 * 1024, 20 * 1024 * 1024);
         instance = this;
         ObjectsRegistry.loadObjects();
         DBHelper.initializeDatabase();
@@ -147,7 +168,7 @@ public class MainServer {
                     Player player = game.getPlayerByConnectionId(connectionId);
 
                     //TODO saveGame(game);
-                    ServerGameController.broadcastPlayerLeft(player.getUsername(),game);
+                    ServerGameController.broadcastPlayerLeft(player.getUsername(), game);
                     removeUser(connectionId);
                     activeGamesById.remove(game.getId());
                     for (Player p : game.getPlayers()) {
@@ -164,89 +185,115 @@ public class MainServer {
 
         server.bind(54555, 54777);
         server.start();
-        System.out.println("Server started.");
+        new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(300000);
+                    for (Lobby lobby : instance.activeLobbiesById.values()) {
+                        if (!lobby.isJoined()) MainServer.removeLobby(lobby);
+                        else lobby.setJoined(false);
+                    }
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
 
+        }).start();
     }
 
     private void handleCommand(Connection connection, Object object) {
         if (object instanceof SimpleObject) {
             SimpleObject simpleObject = (SimpleObject) object;
-            if (simpleObject.requestType.equals("checkUsernameUnique")){
-                send(connection, "isUsernameUnique", RegisterLoginController.checkUsernameUnique((String)simpleObject.value));
+            if (simpleObject.requestType.equals("checkUsernameUnique")) {
+                send(connection, "isUsernameUnique",
+                     RegisterLoginController.checkUsernameUnique((String) simpleObject.value));
             } else if (simpleObject.requestType.equals("getUserSecurityQuestion")) {
-                User user = DBHelper.getUserByUsername((String)simpleObject.value);
+                User user = DBHelper.getUserByUsername((String) simpleObject.value);
                 if (user != null) send(connection, "userSecurityQuestionIndex", user.getQuestion().getKey());
                 else send(connection, "userSecurityQuestionIndex", -1);
             } else if (simpleObject.requestType.equals("defaultLogin")) {
-                send(connection, "loginNow", RegisterLoginController.checkToken((String)simpleObject.value,connection));
+                send(connection, "loginNow",
+                     RegisterLoginController.checkToken((String) simpleObject.value, connection));
             } else if (simpleObject.requestType.equals("logout")) {
                 removeUser(connection.getID());
             } else if (simpleObject.requestType.equals("leaveLobby")) {
                 LobbyController.leaveLobby(connection);
             } else if (simpleObject.requestType.equals("joinLobby")) {
-                LobbyController.joinLobby(connection,(String)simpleObject.value);
+                LobbyController.joinLobby(connection, (String) simpleObject.value);
             } else if (simpleObject.requestType.equals("getAllLobbies")) {
-                sendNormal(connection,"allLobbiesInfo",LobbyController.getAllLobbiesInfo());
+                sendNormal(connection, "allLobbiesInfo", LobbyController.getAllLobbiesInfo());
             } else if (simpleObject.requestType.equals("startGame")) {
                 ServerGameController.startGame(connection.getID());
             } else if (simpleObject.requestType.equals("mapChoose")) {
-                ServerGameController.selectFarm(connection.getID(), (int)simpleObject.value);
+                ServerGameController.selectFarm(connection.getID(), (int) simpleObject.value);
             } else if (simpleObject.requestType.equals("startWalking")) {
-                ServerGameController.startWalk(connection.getID(), (int)simpleObject.value);
+                ServerGameController.startWalk(connection.getID(), (int) simpleObject.value);
             } else if (simpleObject.requestType.equals("reconnect")) {
-                int userId = (int)simpleObject.value;
+                int userId = (int) simpleObject.value;
+                System.out.println("Reconnecting " + userId);
+                System.out.println(onlineUserIdsByConnectionId);
+                System.out.println(onlineUsersByConnectionId);
+
                 int lastConnectionId = 0;
-                for (int i: onlineUserIdsByConnectionId.keySet()){
-                    if (onlineUserIdsByConnectionId.get(i) == userId){
+                for (int i : onlineUserIdsByConnectionId.keySet()) {
+                    if (onlineUserIdsByConnectionId.get(i) == userId) {
                         lastConnectionId = i;
                         break;
                     }
                 }
-                onlineUserIdsByConnectionId.put(connection.getID(),onlineUserIdsByConnectionId.remove(lastConnectionId));
-                onlineUsersById.put(userId,onlineUsersByConnectionId.remove(lastConnectionId));
-                activeGamesByPlayerConnectionId.put(connection.getID(),activeGamesByPlayerConnectionId.remove(lastConnectionId));
-                activeGamesByPlayerConnectionId.get(connection.getID()).changePlayerConnectionId(lastConnectionId,connection.getID(),true);
-                send(connection,"gameGenerated",new SimpleList(activeGamesByPlayerConnectionId.get(connection.getID()),"hello"));
+                onlineUserIdsByConnectionId.put(connection.getID(),
+                                                onlineUserIdsByConnectionId.remove(lastConnectionId));
+                onlineUsersById.put(userId, onlineUsersByConnectionId.remove(lastConnectionId));
+                onlineUsersByConnectionId.put(connection.getID(), onlineUsersById.get(userId));
+                activeGamesByPlayerConnectionId.put(connection.getID(),
+                                                    activeGamesByPlayerConnectionId.remove(lastConnectionId));
+                activeGamesByPlayerConnectionId.get(connection.getID()).changePlayerConnectionId(lastConnectionId,
+                                                                                                 connection.getID(),
+                                                                                                 true);
+                send(connection, "gameGenerated",
+                     new SimpleList(activeGamesByPlayerConnectionId.get(connection.getID()), "hello"));
             } else if (simpleObject.requestType.equals("startVote")) {
-                ServerGameController.voteForExit(connection.getID(),(String) simpleObject.value);
+                ServerGameController.voteForExit(connection.getID(), (String) simpleObject.value);
             } else if (simpleObject.requestType.equals("addPlayerVote")) {
                 ServerGameController.addPlayerVote(connection.getID());
             } else if (simpleObject.requestType.equals("startForceTerminate")) {
                 ServerGameController.startForceTerminate(connection.getID());
             } else if (simpleObject.requestType.equals("addForceTerminateVote")) {
                 ServerGameController.addForceTerminateVote(connection.getID());
-            } else if(simpleObject.requestType.equals("changeTime")){
-                ServerGameController.timeChange(connection.getID(),(int)simpleObject.value);
-            } else if (simpleObject.requestType.equals("publicChat")){
-                ServerGameController.addToPublicChat(connection.getID(),(String)simpleObject.value);
-            } else if (simpleObject.requestType.equals("privateChat")){
-                ServerGameController.addToPrivateChat(connection.getID(),(String)simpleObject.value);
+            } else if (simpleObject.requestType.equals("changeTime")) {
+                ServerGameController.timeChange(connection.getID(), (int) simpleObject.value);
+            } else if (simpleObject.requestType.equals("publicChat")) {
+                ServerGameController.addToPublicChat(connection.getID(), (String) simpleObject.value);
+            } else if (simpleObject.requestType.equals("privateChat")) {
+                ServerGameController.addToPrivateChat(connection.getID(), (String) simpleObject.value);
             } else if (simpleObject.requestType.equals("updateUser")) {
-                RegisterLoginController.updateUser((User)simpleObject.value,connection);
+                RegisterLoginController.updateUser((User) simpleObject.value, connection);
             } else if (simpleObject.requestType.equals("dayEnded")) {
-                ServerGameController.dayEnded(connection.getID(),(int) simpleObject.value);
+                ServerGameController.dayEnded(connection.getID(), (int) simpleObject.value);
             }
         } else if (object instanceof SimpleList simpleList) {
             List objs = (List) simpleList.deserialize();
-            if (simpleList.requestType.equals("forgetPassword")){
-                send(connection, "securityQuestionCheck", RegisterLoginController.checkSecurityQuestion((String) objs.get(0), (String) objs.get(1)));
-            }  else if (simpleList.requestType.equals("changePassword")) {
+            if (simpleList.requestType.equals("forgetPassword")) {
+                send(connection, "securityQuestionCheck",
+                     RegisterLoginController.checkSecurityQuestion((String) objs.get(0), (String) objs.get(1)));
+            } else if (simpleList.requestType.equals("changePassword")) {
                 RegisterLoginController.changePassword((String) objs.get(0), (String) objs.get(1));
             } else if (simpleList.requestType.equals("login")) {
-                send(connection, "loginStatus", RegisterLoginController.login((String)objs.get(0),(String)objs.get(1),connection));
+                send(connection, "loginStatus",
+                     RegisterLoginController.login((String) objs.get(0), (String) objs.get(1), connection));
             } else if (simpleList.requestType.equals("createLobby")) {
-                LobbyController.createLobby(connection,(List<String>) objs);
+                LobbyController.createLobby(connection, (List<String>) objs);
             } else if (simpleList.requestType.equals("stopWalking")) {
-                ServerGameController.stopWalk(connection.getID(),(List<Float>) objs);
+                ServerGameController.stopWalk(connection.getID(), (List<Float>) objs);
             } else if (simpleList.requestType.equals("reconnect")) {
-            }else if (simpleList.requestType.equals("sendGift")) {
+            } else if (simpleList.requestType.equals("sendGift")) {
                 ServerGameController.handleSendGift(
                     connection.getID(),
                     (String) objs.get(0),  // receiver username
                     (String) objs.get(1),  // item name
                     (int) objs.get(2)      // amount
                 );
-            }else if (simpleList.requestType.equals("updateInventory")) {
+            } else if (simpleList.requestType.equals("updateInventory")) {
                 Game game = MainServer.getGameByConnectionId(connection.getID());
                 Player player = game.getPlayerByConnectionId(connection.getID());
                 String itemName = (String) objs.get(0);
@@ -258,21 +305,23 @@ public class MainServer {
                     inv.removeFromInventory(itemName, -delta);
                 }
             } else if (simpleList.requestType.equals("setGameObject")) {
-                ServerGameController.setGameObject(connection.getID(),(GameObject) objs.get(2),(int) objs.get(0),(int) objs.get(1));
+                ServerGameController.setGameObject(connection.getID(), (GameObject) objs.get(2), (int) objs.get(0),
+                                                   (int) objs.get(1));
             } else if (simpleList.requestType.equals("addToUpdateByDayObjects")) {
-                ServerGameController.addToUpdate(connection.getID(),true,(int)objs.get(0),(int)objs.get(1));
+                ServerGameController.addToUpdate(connection.getID(), true, (int) objs.get(0), (int) objs.get(1));
             } else if (simpleList.requestType.equals("addToUpdateByTimeObjects")) {
-                ServerGameController.addToUpdate(connection.getID(),false,(int)objs.get(0),(int)objs.get(1));
+                ServerGameController.addToUpdate(connection.getID(), false, (int) objs.get(0), (int) objs.get(1));
             } else if (simpleList.requestType.equals("tileGroundChanged")) {
-                ServerGameController.tileGroundCChanged(connection,objs);
+                ServerGameController.tileGroundCChanged(connection, objs);
             } else if (simpleList.requestType.equals("watered")) {
-                ServerGameController.watered(connection.getID(),(int)objs.get(0),(int)objs.get(1));
+                ServerGameController.watered(connection.getID(), (int) objs.get(0), (int) objs.get(1));
             }
         } else if (object instanceof RegisterUser) {
-            send(connection,"userIdAfterRegister",RegisterLoginController.registerUser((RegisterUser) object,connection));
-        }else if (object instanceof TalkMessage talkMessage) {
+            send(connection, "userIdAfterRegister",
+                 RegisterLoginController.registerUser((RegisterUser) object, connection));
+        } else if (object instanceof TalkMessage talkMessage) {
             ServerGameController.handleTalkMessage(connection, talkMessage);
-        }else if (object instanceof SendGiftMessage) {
+        } else if (object instanceof SendGiftMessage) {
             SendGiftMessage msg = (SendGiftMessage) object;
             ServerGameController.handleSendGift(
                 connection.getID(),
@@ -280,26 +329,24 @@ public class MainServer {
                 msg.getItemName(),
                 msg.getAmount()
             );
-        }
-        else if (object instanceof RateGiftMessage) {
+        } else if (object instanceof RateGiftMessage) {
             ServerGameController.handleRateGift(
                 connection.getID(),
                 (RateGiftMessage) object
             );
-        }
-        else if (object instanceof RequestGiftHistory) {
+        } else if (object instanceof RequestGiftHistory) {
             ServerGameController.handleGiftHistoryRequest(
                 connection.getID(),
                 (RequestGiftHistory) object
             );
-        }else if (object instanceof HugMessage) {
-            ServerGameController.handleHug(connection.getID(), (HugMessage)object);
+        } else if (object instanceof HugMessage) {
+            ServerGameController.handleHug(connection.getID(), (HugMessage) object);
         } else if (object instanceof BuyFlowerMessage) {
-            ServerGameController.handleBuyFlower(connection.getID(), (BuyFlowerMessage)object);
+            ServerGameController.handleBuyFlower(connection.getID(), (BuyFlowerMessage) object);
         } else if (object instanceof AskMarriageMessage) {
-            ServerGameController.handleAskMarriage(connection.getID(), (AskMarriageMessage)object);
+            ServerGameController.handleAskMarriage(connection.getID(), (AskMarriageMessage) object);
         } else if (object instanceof RespondMarriageMessage) {
-            ServerGameController.handleRespondMarriage(connection.getID(), (RespondMarriageMessage)object);
+            ServerGameController.handleRespondMarriage(connection.getID(), (RespondMarriageMessage) object);
         }
 
 
@@ -368,6 +415,7 @@ public class MainServer {
             e.printStackTrace();
         }
     }
+
     public static void send(int connectionId, String requestType, Object object) {
         try {
             Connection connection = getConnectionById(connectionId);
@@ -378,6 +426,7 @@ public class MainServer {
             e.printStackTrace();
         }
     }
+
     public static void sendNormal(Connection connection, String requestType, Object object) {
         connection.sendTCP(new SimpleObject(requestType, object));
     }

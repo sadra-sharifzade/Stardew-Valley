@@ -29,6 +29,8 @@ public class LobbyController {
         if (user.getId() == lobby.getAdminId()) {
             if (lobby.getPlayerIds().isEmpty()) {
                 MainServer.removeLobby(lobby);
+                MainServer.sendUpdatedPlayers();
+                return;
             } else {
                 lobby.setAdminId(lobby.getPlayerIds().get(0));
                 lobby.getPlayerIds().remove(0);

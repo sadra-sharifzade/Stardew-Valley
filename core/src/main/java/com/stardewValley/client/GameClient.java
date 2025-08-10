@@ -186,14 +186,17 @@ public class GameClient extends Game {
                     }
                 });
                 new Thread(() -> {
-                    try {
-                        Thread.sleep(2000);
-                        client.connect(15000, "localhost", 54555, 54777);
-                        if (currentUser != null) send("reconnect", currentUser.getId());
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
+                    for (int i=0;i<5;i++){
+                        try {
+                            Thread.sleep(5000);
+                            client.connect(15000, "localhost", 54555, 54777);
+                            if (currentUser != null) send("reconnect", currentUser.getId());
+                            break;
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
                     }
                 }).start();
             }
@@ -450,6 +453,15 @@ public class GameClient extends Game {
                 return;
             } else if (simpleObject.requestType.equals("tomorrowWeather")) {
                 game.setNextDayWeather((Weather) simpleObject.value);
+                return;
+            } else if (simpleObject.requestType.equals("leaveLobby")) {
+                Gdx.app.postRunnable(new Runnable() {
+                    public void run() {
+                        Screen screen = instance.getScreen();
+                        instance.setScreen(new LobbyMenuView());
+                        screen.dispose();
+                    }
+                });
                 return;
             }
 
