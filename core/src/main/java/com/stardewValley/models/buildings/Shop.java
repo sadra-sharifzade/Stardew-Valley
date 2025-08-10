@@ -81,11 +81,11 @@ public class Shop extends Building {
                 if (recipe.getResult().equals(name)) {
                     if (currentuser.getMoney() >= recipe.getShopPrice()) {
                         currentuser.setMoney(currentuser.getMoney() - ObjectsRegistry.create(name).getShopPrice());
-                        if (currentuser.getCurrentBuilding() instanceof StarDropSaloon) {
+                        //if (currentuser.getCurrentBuilding() instanceof StarDropSaloon) {
                             currentuser.getGainedCookingRecipes().add(recipe);
-                        } else {
-                            currentuser.getGainedCraftingRecipes().add(recipe);
-                        }
+                        //} else {
+                        //    currentuser.getGainedCraftingRecipes().add(recipe);
+                        //}
                         return new Result(true, "successfully purchased");
                     }
                     return new Result(false, "Not enough money!");

@@ -95,11 +95,11 @@ public class ShopWindow extends Window {
             addProductItem(name, stock);
         }
         //TODO
-        /*for(Recipe recipe : shop.getRecipes()) {
+        for(Recipe recipe : shop.getRecipes()) {
             String name  = recipe.getResult();
             int    stock = 1;
             addProductItem(name, stock);
-        }*/
+        }
     }
 
     /** Tab 2: فقط کالاهای موجود (stock > 0) */
