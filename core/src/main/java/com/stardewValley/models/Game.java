@@ -5,12 +5,24 @@ import com.stardewValley.models.enums.Weather;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.server.MainServer;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Game {
-    private static int idCounter = 1;
+    static {
+        try {
+            Files.createDirectories(Paths.get("gamesData"));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+    private static int idCounter = new File("./gamesData").listFiles().length + 1;
     private int id;
     private final ArrayList<Updatable> updateByTimeObjects = new ArrayList<>();
     private final ArrayList<Updatable> updateByDayObjects = new ArrayList<>();
@@ -30,12 +42,24 @@ public class Game {
     private int timerConnectionId = -1;
     private String publicChat = "";
     private ConcurrentHashMap<Player,Integer> isHomeInNight = new ConcurrentHashMap<>(); //0 don't know, 1 in home or fainted, 2 can walk home
-
+    private transient ConcurrentHashMap<Player,Boolean> loadedGame = new ConcurrentHashMap<>();
     public ConcurrentHashMap<Player, Integer> getIsHomeInNight() {return isHomeInNight;}
 
     public String getPublicChat() {return publicChat;}
     public void addToPublicChat(String chat) {publicChat += "\n"+chat;}
-
+    public boolean playerLoaded(int userId,int connectionId) {
+        if (playersByConnectionId.size() == players.size()) playersByConnectionId.clear();
+        for (Player player : players) {
+            if (player.getUserID() == userId) {
+                player.setConnectionId(connectionId);
+                playersByConnectionId.put(connectionId, player);
+                loadedGame.put(player,true);
+                if (loadedGame.size() == players.size()) return true;
+                break;
+            }
+        }
+        return false;
+    }
     public Game() {}
 
     public Game(HashMap<Integer, Player> playersByConnectionId) {

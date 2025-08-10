@@ -236,7 +236,6 @@ public class GameClient extends Game {
     }
 
     private void handleCommand(Connection connection, Object object) {
-        //TODO if(object instanceof command)...
         if (object instanceof SimpleList) {
             String requestType = ((SimpleList) object).requestType;
             List objects = (List) ((SimpleList) object).deserialize();

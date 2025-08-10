@@ -86,7 +86,6 @@ public class CookingWindow extends Window {
         // فرض کنید یک آرایه از Texture آیتم‌ها دارید
         Texture[] itemTextures = new Texture[24];
         String[] itemNames = new String[24];
-        // TODO: اینجا textureهای آیتم‌ها را لود کنید (مثلاً از AssetManager)
 
 
 // آیتم 0: Seafoam Pudding

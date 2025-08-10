@@ -63,7 +63,6 @@ public class CraftingWindow extends Window {
         // فرض کنید یک آرایه از Texture آیتم‌ها دارید
         Texture[] itemTextures = new Texture[21];
         String[] itemNames = new String[21];
-        // TODO: اینجا textureهای آیتم‌ها را لود کنید (مثلاً از AssetManager)
         // آیتم 0: Cherry Bomb
         GameObject cherryBomb = ObjectsRegistry.create("cherry bomb");
         itemNames[0] = "cherry bomb";

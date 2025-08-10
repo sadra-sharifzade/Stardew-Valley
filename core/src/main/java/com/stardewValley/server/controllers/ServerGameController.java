@@ -33,6 +33,8 @@ public class ServerGameController {
                                                                                                   i).getID()));
             MainServer.send(MainServer.getConnectionByUserId(i), "chooseMap", "");
         }
+        MainServer.justRemoveLobby(lobby);
+        MainServer.sendUpdatedPlayers();
         MainServer.addPlayerConnection(connectionId, new Game(playersByConnectionId));
         Game game = MainServer.getGameByConnectionId(connectionId);
         MainServer.addGameById(game.getId(), game);

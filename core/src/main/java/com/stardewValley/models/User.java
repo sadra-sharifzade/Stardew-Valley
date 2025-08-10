@@ -3,6 +3,7 @@ package com.stardewValley.models;
 import com.stardewValley.util.PasswordUtil;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -20,10 +21,10 @@ public class User {
     private int maxMoney;
     private int gamesPlayed;
     private transient Lobby currentLobby = new Lobby();
-    private List<Integer> gameIds;
+    private List<Integer> gameIds = new ArrayList<>();
     private String avatarPath = "assets/textures/avatars/1.png";
 
-    public User(int id, String username, String passwordHash, String passwordSalt, String nickname, String email, boolean isMale, int securityQuestionIndex, String securityQuestionAnswer, String path) {
+    public User(int id, String username, String passwordHash, String passwordSalt, String nickname, String email, boolean isMale, int securityQuestionIndex, String securityQuestionAnswer, String path,String gameIds,int maxMoney, int gamesPlayed) {
         this.id = id;
         this.username = username;
         this.passwordHash = passwordHash;
@@ -34,9 +35,13 @@ public class User {
         this.securityQuestionId = securityQuestionIndex;
         this.securityQuestionAnswer = securityQuestionAnswer;
         avatarPath = path;
-
+        setGameIds(gameIds);
+        this.maxMoney = maxMoney;
+        this.gamesPlayed = gamesPlayed;
     }
 
+    public void addGameId(int gameId) {gameIds.add(gameId);}
+    public List<Integer> getGameIds() {return gameIds;}
     public String getAvatarPath() {
         return avatarPath;
     }
@@ -45,18 +50,6 @@ public class User {
         this.avatarPath = avatarPath;
     }
     public User(){}
-    public User(int id,String username, String passwordHash,String passwordSalt, String nickName, String email, boolean isMale,
-                  Map.Entry<Integer, String> question) {
-        this.id = id;
-        this.username = username;
-        this.passwordSalt = passwordSalt;
-        this.passwordHash = passwordHash;
-        this.nickName = nickName;
-        this.email = email;
-        this.isMale = isMale;
-        this.securityQuestionId = question.getKey();
-        this.securityQuestionAnswer = question.getValue();
-    }
     public User(int id,String username, String passwordHash,String passwordSalt, String nickName, String email, boolean isMale,
                 int questionId, String answer) {
         this.id = id;
@@ -134,5 +127,23 @@ public class User {
     }
     public boolean checkPassword(String oldPassword) {
         return PasswordUtil.hashPassword(oldPassword, passwordSalt).equals(passwordHash);
+    }
+
+    public void setGameIds(String gameIds) {
+        this.gameIds.clear();
+        if(!gameIds.isEmpty()){
+            for (String gameId : gameIds.split(",")) {
+                this.gameIds.add(Integer.parseInt(gameId));
+            }
+        }
+    }
+    public String getGameIdsString() {
+        StringBuilder builder = new StringBuilder();
+        for (int i : gameIds) {
+            builder.append(i);
+            builder.append(",");
+        }
+        if(!builder.isEmpty())builder.deleteCharAt(builder.length()-1);
+        return builder.toString();
     }
 }

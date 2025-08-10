@@ -54,7 +54,7 @@ public class DateAndTime {
                         player.setNeedToGoHome(true);
                     } else {
                         response = (String) GameClient.sendAndWaitForResponse("dayEnded", 1, "dayEnd").value;
-                        //TODO غش کردن
+                        player.setIsPassedOut(true);
                     }
                 }
                 if (response.equals("wait") && !player.needToGoHome()) {

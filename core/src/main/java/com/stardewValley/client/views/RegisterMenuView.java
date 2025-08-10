@@ -129,7 +129,8 @@ public class RegisterMenuView implements Screen {
             }
             RegisterUser reg;
             if ((reg = (RegisterUser) GameClient.sendAndWaitForResponse("defaultLogin",token,"loginNow").value) != null){
-                GameClient.setCurrentUser(new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer));
+                GameClient.setCurrentUser(new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer,reg.avatarPath,
+                                                   reg.gameIds,reg.maxMoney,reg.gamesPlayed));
                 Gdx.app.postRunnable(new Runnable() {
                     public void run() {
                         GameClient.getInstance().setScreen(new MainMenuView());

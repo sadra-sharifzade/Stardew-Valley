@@ -5,7 +5,4 @@ public class Placeable extends GameObject {
         super(shopPrice, sellPrice, energy, representation, name);
     }
 
-    public void place() {
-        //TODO @alireza
-    }
 }

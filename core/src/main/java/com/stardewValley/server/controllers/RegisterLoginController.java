@@ -59,13 +59,13 @@ public class RegisterLoginController {
             String passwordHash = rs.getString("passwordHash");
             String passwordSalt = rs.getString("passwordSalt");
             if (PasswordUtil.hashPassword(password, passwordSalt).equals(passwordHash)) {
-                RegisterUser reg = new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3),
-                                                    rs.getString(5),
-                                                    rs.getString(6), rs.getBoolean(7), rs.getInt(8),
-                                                    rs.getString(9),rs.getString("avatar"));
+                RegisterUser reg = new RegisterUser(rs.getInt("id"), rs.getString("username"), rs.getString("passwordSalt"), rs.getString("passwordHash"),
+                                                    rs.getString("nickname"),
+                                                    rs.getString("email"), rs.getBoolean("isMale"), rs.getInt("questionId"),
+                                                    rs.getString("questionText"),rs.getString("avatar"),rs.getString("gameIds"),rs.getInt("maxMoney"),rs.getInt("gamesPlayed"));
                 MainServer.addUser(
                     new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email,
-                             reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer,rs.getString("avatar")), connection.getID());
+                             reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer,reg.avatarPath,reg.gameIds,reg.maxMoney,reg.gamesPlayed), connection.getID());
                 return new LoginStatus(new Result(true, ""), generateToken(username, conn), reg);
             } else {
                 return new LoginStatus(new Result(false, "Wrong password!"), "", null);
@@ -118,12 +118,13 @@ public class RegisterLoginController {
             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE tokenCookie = ?");
             stmt.setString(1, token);
             ResultSet rs = stmt.executeQuery();
-            RegisterUser reg =
-                new RegisterUser(rs.getInt(1), rs.getString(2), rs.getString(4), rs.getString(3), rs.getString(5),
-                                 rs.getString(6), rs.getBoolean(7), rs.getInt(8), rs.getString(9),rs.getString("avatar"));
+            RegisterUser reg = new RegisterUser(rs.getInt("id"), rs.getString("username"), rs.getString("passwordSalt"), rs.getString("passwordHash"),
+                                                    rs.getString("nickname"),
+                                                    rs.getString("email"), rs.getBoolean("isMale"), rs.getInt("questionId"),
+                                                    rs.getString("questionText"),rs.getString("avatar"),rs.getString("gameIds"),rs.getInt("maxMoney"),rs.getInt("gamesPlayed"));
             MainServer.addUser(
-                new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email, reg.isMale,
-                         reg.securityQuestionIndex, reg.securityQuestionAnswer,reg.avatarPath), connection.getID());
+                new User(reg.id, reg.username, reg.passwordHash, reg.passwordSalt, reg.nickname, reg.email,
+                         reg.isMale, reg.securityQuestionIndex, reg.securityQuestionAnswer,reg.avatarPath,reg.gameIds,reg.maxMoney,reg.gamesPlayed), connection.getID());
             return reg;
         } catch (SQLException e) {
             return null;

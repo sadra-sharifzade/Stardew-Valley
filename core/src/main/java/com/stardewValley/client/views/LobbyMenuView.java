@@ -95,7 +95,36 @@ public class LobbyMenuView implements Screen {
         chooseFromSavedGamesButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-
+                Dialog dialog = new Dialog("Create Lobby", skin) {
+                    @Override
+                    protected void result(Object object) {
+                    }
+                };
+                dialog.pad(20);
+                com.badlogic.gdx.scenes.scene2d.ui.List<Integer> gamesList = new com.badlogic.gdx.scenes.scene2d.ui.List<>(skin);
+                String gameIds = (String)GameClient.sendAndWaitForResponse("getSavedGames","","savedGames").value;
+                System.out.println(gameIds);
+                GameClient.getCurrentUser().setGameIds(gameIds);
+                System.out.println(GameClient.getCurrentUser().getGameIds());
+                gamesList.setItems(GameClient.getCurrentUser().getGameIds().toArray(new Integer[0]));
+                TextButton startButton = new TextButton("Start", skin);
+                startButton.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        GameClient.send("startSavedGame",gamesList.getSelected());
+                        Gdx.app.postRunnable(new Runnable() {
+                            public void run() {
+                                Screen screen = GameClient.getInstance().getScreen();
+                                GameClient.getInstance().setScreen(new MessageMenuView("Wait for other players to join..."));
+                                screen.dispose();
+                            }
+                        });
+                    }
+                });
+                dialog.getContentTable().add(new ScrollPane(gamesList)).height(400).row();
+                dialog.getButtonTable().add(startButton).width(500);
+                dialog.button("Cancel", false);
+                dialog.show(stage);
             }
         });
         searchIDButton.addListener(new ClickListener() {

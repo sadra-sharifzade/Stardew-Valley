@@ -26,6 +26,7 @@ import static com.stardewValley.client.views.GameView.batch;
 
 public class Player {
     private String username;
+    private int userID;
     private String nickname;
     private boolean isMale;
     private final HashMap<Animal, Integer> animalFriendships = new HashMap<>();
@@ -116,9 +117,12 @@ public class Player {
 
     public HashMap<String, String> getChats() {return chats;}
 
+    public int getUserID() {return userID;}
+
     public Player(User user, int connectionId) {
         this.username = user.getUsername();
         this.nickname = user.getNickName();
+        this.userID = user.getId();
         this.isMale = user.isMale();
         this.connectionId = connectionId;
         for (NPC npc : NPC.values()) {
@@ -318,8 +322,8 @@ public class Player {
             this.energy = 200;
         }
 
-        if(energy <= 5) {
-            energy = 5;
+        if(energy <= 2) {
+            energy = 2;
             setIsPassedOut(true);
             return true;
         }
