@@ -363,6 +363,8 @@ public class MainServer {
                 ServerGameController.tileGroundCChanged(connection, objs);
             } else if (simpleList.requestType.equals("watered")) {
                 ServerGameController.watered(connection.getID(), (int) objs.get(0), (int) objs.get(1));
+            } else if (simpleList.requestType.equals("questDone")) {
+                ServerGameController.questDone(connection.getID(),(String) objs.get(0),(String) objs.get(1));
             }
         } else if (object instanceof RegisterUser) {
             send(connection, "userIdAfterRegister",

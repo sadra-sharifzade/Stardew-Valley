@@ -43,6 +43,7 @@ public class Player {
     private final HashMap<String, Integer> npcFriendshipCoefficient = new HashMap<>();
     private final HashMap<String, Boolean> npcGiveGift = new HashMap<>();
     private final ArrayList<String> activeQuests = new ArrayList<>();
+    private final ArrayList<String> acceptedQuests = new ArrayList<>();
     private final HashSet<Recipe> gainedCraftingRecipes;
     private final HashSet<Recipe> gainedCookingRecipes;
     private GameObject currentItem;
@@ -112,7 +113,8 @@ public class Player {
     private boolean isRotatingToPassedOut = false; // آیا در حال چرخش به حالت غش است؟
 
     public boolean needToGoHome() {return needToGoHome;}
-
+    public void addAcceptedQuest(String quest) {acceptedQuests.add(quest);}
+    public boolean hasAcceptedQuests(String quest) {return acceptedQuests.contains(quest);}
     public void setNeedToGoHome(boolean needToGoHome) {this.needToGoHome = needToGoHome;}
 
     public HashMap<String, String> getChats() {return chats;}
@@ -140,6 +142,7 @@ public class Player {
         inventory.addToInventory("mixed seeds",5);
         inventory.addToInventory("speed-gro",5);
         inventory.addToInventory("wood",500);
+        inventory.addToInventory("iron bar",500);
         money = 2000;
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();

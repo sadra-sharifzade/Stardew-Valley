@@ -38,6 +38,7 @@ public final class NPC {
     public static final NPC ROBIN = new NPC("Robin", "Seller", 49, 86,
                                             List.of("wood", "iron bar", "spaghetti"), 60,76,69,57,12);
     private boolean hasMessage = false;
+    private static HashMap<String,String> allQuests;
 
     private NPC(String name, String job, int x, int y,
                 List<String> favorites, int daysToThirdQuest,int workX, int workY,int etcX, int etcY) {
@@ -81,6 +82,32 @@ public final class NPC {
             }
         }
         return null;
+    }
+
+    public static String getQuestStatus(String quest) {
+        return allQuests.get(quest);
+    }
+
+    public static Quest getQuest(String quest) {
+        for (NPC n : NPC.values()) {
+            if (n.quests.containsKey(quest)) {
+                return n.quests.get(quest);
+            }
+        }
+        return null;
+    }
+
+    public static void endQuest(String quest,String username) {
+        allQuests.put(quest,username);
+    }
+
+    public static String getQuestDescription(String quest) {
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append("Requirements: ");
+        stringBuilder.append(getQuest(quest).getRequirement());
+        stringBuilder.append("\nRewards: ");
+        stringBuilder.append(getQuest(quest).getReward());
+        return stringBuilder.toString();
     }
 
     public Sprite getSprite() {
@@ -156,7 +183,7 @@ public final class NPC {
             case "abigail":
                 quests.put("abigail first quest", new Quest(
                     new QuestThing("gold bar", 1),
-                    new QuestThing("friend", 1)));
+                    new QuestThing("gold bar", 10)));
                 quests.put("abigail second quest", new Quest(
                     new QuestThing("pumpkin", 1),
                     new QuestThing("money", 500)));
@@ -170,18 +197,18 @@ public final class NPC {
                     new QuestThing("money", 500)));
                 quests.put("leah second quest", new Quest(
                     new QuestThing("salmon", 1),
-                    new QuestThing("recipe", 1)));
+                    new QuestThing("iridium rod", 1)));
                 quests.put("leah third quest", new Quest(
                     new QuestThing("wood", 200),
                     new QuestThing("deluxe scarecrow", 3)));
                 break;
             case "harvey":
                 quests.put("harvey first quest", new Quest(
-                    new QuestThing("crop", 12),
+                    new QuestThing("blue jazz", 12),
                     new QuestThing("money", 750)));
                 quests.put("harvey second quest", new Quest(
                     new QuestThing("salmon", 1),
-                    new QuestThing("friend", 1)));
+                    new QuestThing("iron bar", 1000)));
                 quests.put("harvey third quest", new Quest(
                     new QuestThing("wine", 1),
                     new QuestThing("salad", 5)));
@@ -197,6 +224,12 @@ public final class NPC {
                     new QuestThing("wood", 1000),
                     new QuestThing("money", 25000)));
                 break;
+        }
+        if (allQuests == null) {
+            allQuests = new HashMap<>();
+        }
+        for (String questName : quests.keySet()) {
+            allQuests.put(questName,"");
         }
         return quests;
     }

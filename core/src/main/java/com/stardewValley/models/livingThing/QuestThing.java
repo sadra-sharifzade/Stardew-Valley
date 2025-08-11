@@ -9,7 +9,11 @@ public class QuestThing {
         this.quantity = quantity;
     }
 
-    // Getters
     public String getItem() { return item; }
     public int getQuantity() { return quantity; }
+
+    @Override
+    public String toString() {
+        return item + ":  x"  + quantity;
+    }
 }

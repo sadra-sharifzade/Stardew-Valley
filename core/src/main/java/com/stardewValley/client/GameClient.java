@@ -291,6 +291,9 @@ public class GameClient extends Game {
             } else if (requestType.equals("watered")){
                 controller.watered((int)objects.get(0),(int)objects.get(1));
                 return;
+            } else if (requestType.equals("questDone")){
+                NPC.endQuest((String)objects.get(0),(String)objects.get(1));
+                return;
             }
 
         } else if (object instanceof SimpleObject) {

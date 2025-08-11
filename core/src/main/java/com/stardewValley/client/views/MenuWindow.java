@@ -14,6 +14,7 @@ import com.stardewValley.client.GameClient;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
 import com.stardewValley.models.livingThing.NPC;
+import com.stardewValley.models.livingThing.Quest;
 
 import java.util.List;
 
@@ -230,9 +231,58 @@ public class MenuWindow extends Window {
     private void showQuestTab() {
         currentTab.clear();
         GameView.showMiniMap = false;
-        currentTab.add(new Label("Active Quests:", skin, "title")).left().padTop(20).row();
+        currentTab.add(new Label("Active Quests:", skin, "title")).colspan(3).center().padTop(20).row();
         for (String quest : player.getActiveQuests()) {
-            currentTab.add(new Label("- " + quest, skin)).left().row();
+            Label questLabel = new Label(quest, skin);
+            TextTooltip tooltip = new TextTooltip(NPC.getQuestDescription(quest), skin);
+            questLabel.addListener(tooltip);
+            currentTab.add(questLabel).center().pad(5);
+            String status = NPC.getQuestStatus(quest);
+            if (status.isEmpty()) {
+                if (player.hasAcceptedQuests(quest)) {
+                    currentTab.add(new Label("accepted", skin)).center().pad(5);
+                    TextButton finishButton = new TextButton("Finish", skin);
+                    finishButton.addListener(new ClickListener() {
+                        @Override
+                        public void clicked(InputEvent event, float x, float y) {
+                            Quest doneQuest = NPC.getQuest(quest);
+                            if(player.getInventory().hasItem(doneQuest.getRequirement().getItem(),doneQuest.getRequirement().getQuantity())){
+                                if (!doneQuest.getReward().getItem().equals("money")) {
+                                    player.getInventory().removeFromInventory(doneQuest.getRequirement().getItem(),doneQuest.getRequirement().getQuantity());
+                                    player.getInventory().addToInventory(doneQuest.getReward().getItem(),doneQuest.getReward().getQuantity());
+                                    GameClient.send("updateInventory", List.of(doneQuest.getReward().getItem(),doneQuest.getReward().getQuantity()));
+                                    NPC.endQuest(quest,player.getUsername());
+                                    GameView.showNotif("You got " + doneQuest.getReward().getQuantity() + " " + doneQuest.getReward().getItem() + "s");
+                                } else {
+                                    player.setMoney(player.getMoney()+doneQuest.getReward().getQuantity());
+                                    GameView.showNotif("You got " + doneQuest.getReward().getQuantity() + "$");
+                                    //TODO update scoreboard
+                                }
+                                GameClient.send("questDone",List.of(quest,player.getUsername()));
+                                showQuestTab();
+                            } else {
+                                GameView.showNotif("You don't have the requirements!");
+                            }
+                        }
+                    });
+                    currentTab.add(finishButton).right().pad(5).row();
+                } else{
+                    currentTab.add(new Label("undone", skin)).center().pad(5);
+                    TextButton acceptButton = new TextButton("Accept", skin);
+                    acceptButton.addListener(new ClickListener() {
+                        @Override
+                        public void clicked(InputEvent event, float x, float y) {
+                            player.addAcceptedQuest(quest);
+                            showQuestTab();
+                        }
+                    });
+                    currentTab.add(acceptButton).right().pad(5).row();
+                }
+            } else if (status.equals(player.getUsername())){
+                currentTab.add(new Label("done by You", skin)).center().pad(5).row();
+            } else {
+                currentTab.add(new Label("done by "+ status, skin)).center().pad(5).row();
+            }
         }
     }
 

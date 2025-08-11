@@ -724,4 +724,13 @@ public class ServerGameController {
             }
         }
     }
+
+    public static void questDone(int connectionID, String questName, String username) {
+        Game game = MainServer.getGameByConnectionId(connectionID);
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()!=connectionID){
+                MainServer.send(p.getConnectionId(), "questDone", List.of(questName,username));
+            }
+        }
+    }
 }

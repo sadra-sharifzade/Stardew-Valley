@@ -82,6 +82,7 @@ public class Pickaxe extends Tool {
                         return new Result(false, "the inventory is full!");
                     }
                     tile.setGameObject(ObjectsRegistry.create("empty"));
+                    GameClient.send("updateInventory", List.of(objectName, 1));
                     player.increaseMiningExperience(10);
                     return new Result(true, "Removed " + objectName + " from the ground. and added to the inventory!");
             }

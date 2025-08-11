@@ -13,6 +13,7 @@ import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Greenhouse;
+import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Plantable;
 import com.stardewValley.models.naturalResources.Seed;
@@ -357,4 +358,6 @@ public class ClientGameController {
         plant.setFertilizerName(fertilizerName);
         ((Crop)plant).getSprite().setColor(0.5f, 0.5f, 0.5f, 1f);
     }
+
+
 }
