@@ -55,6 +55,11 @@ public class BuildingController {
                 // اگر این ساختمان از نوع Shop است
                 if (building instanceof Shop) {
                     Shop shop = (Shop) building;
+
+                    if (shopWindow != null) {
+                        shopWindow.remove(); // قبلی رو از Stage حذف کن
+                        shopWindow = null;
+                    }
                     // 1. پنجره خرید را می‌سازیم
                     shopWindow = new ShopWindow(player, shop, GameAssetManager.getInstance().getSkin());
                     // 2. وسط صفحه نمایشش می‌دهیم
