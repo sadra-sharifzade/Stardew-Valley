@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
+import com.stardewValley.models.Artisan;
 import com.stardewValley.models.GameObject;
 import com.stardewValley.models.Player;
 import com.stardewValley.models.livingThing.NPC;
@@ -156,13 +157,14 @@ public class MenuWindow extends Window {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                     player.setCurrentItem(item);
+                    player.setShowNearbyFreeTiles(item instanceof Artisan);
             }
         });
         itemRow.add(eatButton).size(40);
 
         // Tooltip
         TextTooltip tooltip = new TextTooltip(
-            item.getName() + "\nValue: " + item.getAmount() + "g",
+            item.getName() + "\nValue: " + item.getSellPrice() + "$",
             skin
         );
         itemRow.addListener(tooltip);

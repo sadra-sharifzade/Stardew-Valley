@@ -236,8 +236,8 @@ public class ClientGameController {
         hudStage.addActor(container);
     }
 
-    public boolean touchedRight(float screenX, float screenY) {
-        return NPCController.touchedRight(screenX, screenY) || PlayerController.touchedRight(screenX, screenY);
+    public boolean touchedRight(float worldX, float worldY) {
+        return NPCController.touchedRight(worldX, worldY) || PlayerController.touchedRight(worldX, worldY) || mapController.touchedRight(worldX,worldY);
     }
 
     public String getFormattedGameTime() {
@@ -360,4 +360,17 @@ public class ClientGameController {
     }
 
 
+    public void place(String name, int dir) {
+        Tile tile = player.getTile(dir);
+        if (!tile.getGameObject().getName().equals("empty") || !tile.getGround().equals(Ground.SOIL)) {
+            GameView.showNotif("You can't place on this tile");
+            return;
+        }
+        tile.setGameObject(ObjectsRegistry.create(name));
+        GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(), tile.getGameObject()));
+        player.getInventory().removeFromInventory(name, 1);
+        GameClient.send("updateInventory", List.of(name,-1));
+        player.setShowNearbyFreeTiles(false);
+        player.setCurrentItem(null);
+    }
 }

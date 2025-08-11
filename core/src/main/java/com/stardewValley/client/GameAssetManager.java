@@ -38,6 +38,7 @@ public class GameAssetManager {
     private Texture eatTexture;
     private Texture fridgeTexture;
     private Texture giftTexture;
+    private Texture freeTileTexture;
     GameAssetManager(){
         textures.put("general",new Texture(Gdx.files.internal("assets/textures/general.png")));
         loadAnimations();
@@ -235,5 +236,12 @@ public class GameAssetManager {
             giftTexture = new Texture(Gdx.files.internal("assets/textures/gifts.png"));
         }
         return giftTexture;
+    }
+
+    public Texture getFreeTileTexture() {
+        if (freeTileTexture == null){
+            freeTileTexture = new Texture(Gdx.files.internal("assets/textures/free_tile.png"));
+        }
+        return freeTileTexture;
     }
 }

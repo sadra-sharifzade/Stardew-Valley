@@ -21,7 +21,7 @@ public class GameMap {
     }
 
     public Tile getTile(int x, int y) {
-        return (x > 99 || y > 99) ? null : tiles[y][x];
+        return (x > 99 || y > 99 || x < 0 || y < 0) ? null : tiles[y][x];
     }
 
     public void setTile(int x, int y, Tile tile) {

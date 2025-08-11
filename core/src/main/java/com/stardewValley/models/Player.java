@@ -95,6 +95,11 @@ public class Player {
     private final float EAT_DURATION = 1f;
     private boolean isWatering = false;
     private float wateringTime = 0;
+    private boolean showNearbyFreeTiles = false;
+
+    public boolean isShowNearbyFreeTiles() {return showNearbyFreeTiles;}
+
+    public void setShowNearbyFreeTiles(boolean showNearbyFreeTiles) {this.showNearbyFreeTiles = showNearbyFreeTiles;}
 
     public void startEating(GameObject food) {
         if (isEating) return;
@@ -140,9 +145,11 @@ public class Player {
         inventory.addToInventory("watering can", 1);
         inventory.addToInventory("scythe", 1);
         inventory.addToInventory("mixed seeds",5);
-        inventory.addToInventory("speed-gro",5);
-        inventory.addToInventory("wood",500);
-        inventory.addToInventory("iron bar",500);
+        inventory.addToInventory("copper ore",50);
+        inventory.addToInventory("keg",50);
+        inventory.addToInventory("honey",50);
+        inventory.addToInventory("furnace",50);
+        inventory.addToInventory("coal",50);
         money = 2000;
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();
@@ -757,6 +764,22 @@ public class Player {
     }
 
     public void draw() {
+        if (showNearbyFreeTiles){
+            int[] dx = {-1,0,1};
+            int[] dy = {0,-1,1};
+            for (int i = 0; i < dx.length; i++) {
+                for (int j = 0; j < dy.length; j++) {
+                    Tile tile = game.getGameMap().getTile(x+dx[i],y+dy[j]);
+                    if (tile!=null && tile.getGameObject().getName().equals("empty") && tile.getGround().equals(Ground.SOIL)) {
+                        Sprite sprite = new Sprite(GameAssetManager.getInstance().getFreeTileTexture());
+                        sprite.setSize(TILE_SIZE,TILE_SIZE);
+                        sprite.setPosition((x+dx[i])*TILE_SIZE,(y+dy[j])*TILE_SIZE);
+                        sprite.setAlpha(0.5f);
+                        sprite.draw(batch);
+                    }
+                }
+            }
+        }
         if (currentItem!=null && lastDirection!=8 && !isEating) {
             Sprite currentSprite = currentItem.getSprite();
             currentSprite.setSize(50,50);

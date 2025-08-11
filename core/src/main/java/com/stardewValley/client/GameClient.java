@@ -441,9 +441,6 @@ public class GameClient extends Game {
                     game.getDateAndTime().setDayOfWeek(game.getDateAndTime().getDayOfWeek().next());
                     GameView.showWeatherAndSeason();
                     player.setEnergy(player.getIsPassedOut() ? 150 : 200);
-                    if (player.getIsPassedOut()) {
-                        //
-                    }
                     player.setIsPassedOut(false);
                     player.setUpgradedToolToday(false);
                     for (String npc : player.getNpcGiveGift().keySet()) {
