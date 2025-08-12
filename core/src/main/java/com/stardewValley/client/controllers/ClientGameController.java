@@ -11,6 +11,7 @@ import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
+import com.stardewValley.client.views.ScoreboardWindow;
 import com.stardewValley.models.*;
 import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Greenhouse;
@@ -369,12 +370,20 @@ public class ClientGameController {
         }
     }
 
-    public void updateScore(String playerName, int score) {
+    public void updateMoney(String playerName, int score) {
         for (Player player : game.getPlayers()) {
             if(player.getUsername().equals(playerName)) {
                 player.setMoney1(score);
-                System.out.println(player.getUsername() + " " + score);
             }
+        }
+
+        if (GameView.scoreboardWindow != null && GameView.scoreboardWindow.isVisible()) {
+            GameView.scoreboardWindow.remove(); // بستن
+            GameView.scoreboardWindow = new ScoreboardWindow(GameAssetManager.getInstance().getSkin());
+            hudStage.addActor(GameView.scoreboardWindow);
+            GameView.scoreboardWindow.centerWindow();
+            hudStage.setKeyboardFocus(GameView.scoreboardWindow);
+            hudStage.setScrollFocus(GameView.scoreboardWindow);
         }
     }
 }

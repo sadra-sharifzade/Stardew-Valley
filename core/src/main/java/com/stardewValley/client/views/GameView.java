@@ -47,7 +47,7 @@ public class GameView implements Screen, InputProcessor {
     private MenuWindow menuWindow;
     private CraftingWindow craftingWindow;
     private CookingWindow cookingWindow;
-    private ScoreboardWindow scoreboardWindow;
+    public static ScoreboardWindow scoreboardWindow;
     private Label clockLabel;
     private Label clockLabel2;
     private Texture clockTexture;
@@ -509,9 +509,6 @@ public class GameView implements Screen, InputProcessor {
             scoreboardWindow.centerWindow();
             hudStage.setKeyboardFocus(scoreboardWindow);
             hudStage.setScrollFocus(scoreboardWindow);
-
-            // شروع آپدیت real-time
-            scoreboardWindow.startAutoUpdate();
 
             return true;
         }

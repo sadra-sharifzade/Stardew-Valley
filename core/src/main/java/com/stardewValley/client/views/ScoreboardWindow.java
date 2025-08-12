@@ -1,5 +1,6 @@
 package com.stardewValley.client.views;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.utils.Timer;
 import com.stardewValley.client.GameClient;
@@ -19,7 +20,6 @@ public class ScoreboardWindow extends Window {
 
         setupWindow();
         createContentArea();
-        startAutoUpdate();
     }
 
     private void setupWindow() {
@@ -35,19 +35,18 @@ public class ScoreboardWindow extends Window {
         scoreTable = new Table();
         ScrollPane scroll = new ScrollPane(scoreTable, skin);
         scroll.setFadeScrollBars(false);
-        scroll.setScrollingDisabled(true, false); // فقط عمودی
+        scroll.setScrollingDisabled(true, false); // فقط اسکرول عمودی
         add(scroll).expand().fill().row();
-        populateScores();
+        populateScores(); // اولین بار پر کردن
     }
 
     private void populateScores() {
         scoreTable.clear();
-        GameClient.send("updateScore", "");
-        for (Player p : ClientGameController.game.getPlayers()) {
-            System.out.println(p.getUsername() + " " + p.getMoney());
-        }
+
+        // درخواست آپدیت از سرور
+
         List<Player> players = ClientGameController.game.getPlayers();
-        // مرتب‌سازی بازیکنان بر اساس پول (نمونه)
+        // مرتب‌سازی بر اساس پول
         players.sort((a, b) -> Integer.compare(b.getMoney(), a.getMoney()));
 
         int rank = 1;
@@ -56,19 +55,6 @@ public class ScoreboardWindow extends Window {
             scoreTable.add(lbl).left().padBottom(5).row();
             rank++;
         }
-    }
-
-    public   void startAutoUpdate() {
-//        Timer.schedule(new Timer.Task() {
-//            @Override
-//            public void run() {
-//                if (hasParent()) {
-//                    populateScores();
-//                } else {
-//                    cancel();
-//                }
-//            }
-//        }, 0, 0.5f); // هر نیم ثانیه
     }
 
     public void centerWindow() {

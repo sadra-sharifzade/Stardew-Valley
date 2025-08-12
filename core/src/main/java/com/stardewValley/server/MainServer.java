@@ -270,8 +270,6 @@ public class MainServer {
                 RegisterLoginController.updateUser((User) simpleObject.value, connection);
             } else if (simpleObject.requestType.equals("dayEnded")) {
                 ServerGameController.dayEnded(connection.getID(), (int) simpleObject.value);
-            } else if (simpleObject.requestType.equals("updateScore")) {
-                ServerGameController.updateScore(connection.getID());
             } else if (simpleObject.requestType.equals("updateMoney")) {
                 ServerGameController.updateMoney(connection.getID(), (int) simpleObject.value);
             }
