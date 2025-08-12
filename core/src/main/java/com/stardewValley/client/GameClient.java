@@ -294,6 +294,8 @@ public class GameClient extends Game {
                 return;
             } else if (requestType.equals("updateShop")) {
                 controller.updateShop((String) objects.get(0), (String) objects.get(1), (int) objects.get(2));
+            } else if (requestType.equals("updateScore")) {
+                controller.updateScore((String) objects.get(0), (int) objects.get(1));
             }
 
         } else if (object instanceof SimpleObject) {

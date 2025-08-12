@@ -737,4 +737,26 @@ public class ServerGameController {
             }
         }
     }
+
+    public static void updateScore(int id) {
+        Game game = MainServer.getGameByConnectionId(id);
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()==id){
+                for (Player p1 : game.getPlayers()) {
+                    if (p1.getConnectionId()!=id){
+                        MainServer.send(p.getConnectionId(), "updateScore", List.of(p1.getUsername(),p1.getMoney()));
+                    }
+                }
+            }
+        }
+    }
+
+    public static void updateMoney(int id, int money) {
+        Game game = MainServer.getGameByConnectionId(id);
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()==id){
+                p.setMoney1(money);
+            }
+        }
+    }
 }

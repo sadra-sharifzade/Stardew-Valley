@@ -368,4 +368,13 @@ public class ClientGameController {
             }
         }
     }
+
+    public void updateScore(String playerName, int score) {
+        for (Player player : game.getPlayers()) {
+            if(player.getUsername().equals(playerName)) {
+                player.setMoney1(score);
+                System.out.println(player.getUsername() + " " + score);
+            }
+        }
+    }
 }

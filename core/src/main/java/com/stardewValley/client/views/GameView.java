@@ -47,6 +47,7 @@ public class GameView implements Screen, InputProcessor {
     private MenuWindow menuWindow;
     private CraftingWindow craftingWindow;
     private CookingWindow cookingWindow;
+    private ScoreboardWindow scoreboardWindow;
     private Label clockLabel;
     private Label clockLabel2;
     private Texture clockTexture;
@@ -494,6 +495,27 @@ public class GameView implements Screen, InputProcessor {
             return true;
         }
 
+        if (keycode == Input.Keys.H) { // کلید H برای باز/بستن Scoreboard
+            if (scoreboardWindow != null && scoreboardWindow.hasParent()) {
+                // باز هست → ببند
+                scoreboardWindow.remove();
+                scoreboardWindow = null;
+                return true;
+            }
+
+            // بسته یا null هست → دوباره بساز
+            scoreboardWindow = new ScoreboardWindow(skin);
+            hudStage.addActor(scoreboardWindow);
+            scoreboardWindow.centerWindow();
+            hudStage.setKeyboardFocus(scoreboardWindow);
+            hudStage.setScrollFocus(scoreboardWindow);
+
+            // شروع آپدیت real-time
+            scoreboardWindow.startAutoUpdate();
+
+            return true;
+        }
+
 
         if (keycode == Input.Keys.E) {
             if(player.getCurrentItem() == null) {
@@ -508,6 +530,8 @@ public class GameView implements Screen, InputProcessor {
             }
             return true;
         }
+
+
 
         if (keycode == Input.Keys.P) {
             if (energyWindow==null){

@@ -448,7 +448,14 @@ public class Player {
 
     public int getMoney() {return money;}
 
-    public void setMoney(int money) {this.money = money;}
+    public void setMoney(int money) {
+        this.money = money;
+        GameClient.send("updateMoney", money);
+    }
+
+    public void setMoney1(int money) {
+        this.money = money;
+    }
 
     public boolean isAskedForMarriage() {return isAskedForMarriage;}
 
