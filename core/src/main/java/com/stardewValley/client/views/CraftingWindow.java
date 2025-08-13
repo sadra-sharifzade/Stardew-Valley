@@ -57,10 +57,9 @@ public class CraftingWindow extends Window {
         currentTab.defaults().pad(8).size(80); // اندازه هر سلول
         currentTab.pad(10);
 
-        // فرض کنید یک آرایه از Texture آیتم‌ها دارید
         Texture[] itemTextures = new Texture[21];
         String[] itemNames = new String[21];
-        // آیتم 0: Cherry Bomb
+// آیتم 0: Cherry Bomb
         GameObject cherryBomb = ObjectsRegistry.create("cherry bomb");
         itemNames[0] = "cherry bomb";
         itemTextures[0] = cherryBomb.getSprite().getTexture();
@@ -165,10 +164,8 @@ public class CraftingWindow extends Window {
         itemNames[20] = "mystic tree seeds";
 
         for (int i = 0; i < 21; i++) {
-            // ساخت ImageButton با تصویر آیتم
             ImageButton itemButton = createItemButton(itemTextures[i], itemNames[i]);
 
-            // اضافه کردن کلیک‌لیسنر
             final int itemIndex = i;
             itemButton.addListener(new ClickListener() {
                 @Override
@@ -181,7 +178,6 @@ public class CraftingWindow extends Window {
 
             currentTab.add(itemButton);
 
-            // بعد از هر 3 آیتم، به خط جدید برو
             if ((i + 1) % 7 == 0) {
                 currentTab.row();
             }
@@ -204,10 +200,9 @@ public class CraftingWindow extends Window {
             }
         }
 
-        // ساخت tooltip با پس‌زمینه رنگی ساده
         Table tooltip = new Table();
         tooltip.setBackground(new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("textures/white.png")))));
-        tooltip.getColor().set(0, 0, 0, 0.7f); // رنگ مشکی با شفافیت 70%
+        tooltip.getColor().set(0, 0, 0, 0.7f);
         tooltip.add(new Label(infoText, skin)).pad(10);
         tooltip.pack();
         tooltip.setVisible(false);
@@ -215,11 +210,9 @@ public class CraftingWindow extends Window {
         button.addListener(new ClickListener() {
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                // مختصات ماوس رو بگیر
                 float mouseX = Gdx.input.getX();
-                float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY(); // تبدیل به مختصات صحیح
+                float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
 
-                // نمایش tooltip نزدیک ماوس (مثلاً 20 پیکسل پایین‌تر)
                 tooltip.setPosition(mouseX, mouseY - 20);
                 button.getStage().addActor(tooltip);
                 tooltip.setVisible(true);
@@ -282,7 +275,6 @@ public class CraftingWindow extends Window {
         Dialog dialog = new Dialog("Error", skin) {
             @Override
             protected void result(Object object) {
-                // وقتی کاربر OK را زد
                 this.hide();
             }
         };

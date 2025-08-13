@@ -85,7 +85,7 @@ public class RefrigeratorWindow extends Window {
             public void clicked(InputEvent event, float x, float y) {
                 for (Actor actor : getStage().getActors()) {
                     if (actor instanceof CookingWindow) {
-                        actor.setVisible(true); // نمایش پنجره موجود
+                        actor.setVisible(true);
                         break;
                     }
                 }
@@ -97,7 +97,6 @@ public class RefrigeratorWindow extends Window {
     }
 
     public void centerWindow() {
-        // مطمئن می‌شیم پنجره به استیج اضافه شده
         if (getStage() != null) {
             setPosition(
                 (getStage().getWidth() - getWidth()) / 2,

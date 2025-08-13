@@ -22,26 +22,19 @@ public class PurchaseWindow extends Window {
     private final TextButton buyBtn;
     private final TextButton cancelBtn;
 
-    /**
-     * @param itemName نام آیتمی که قرار است خریده شود
-     * @param skin     اسکین UI
-     */
     public PurchaseWindow(String itemName, Skin skin, int number, Shop shop, Player player) {
         super("Buy: " + itemName, skin);
 
-        // 1) تنظیمات پنجره
-        setModal(false);        // اجازه می‌ده سایر ورودی‌ها هم دریافت شوند
+        setModal(false);
         setMovable(true);
         setResizable(false);
         pad(10);
         defaults().pad(5);
 
-        // 2) Label نمایش تعداد
         qtyLabel = new Label(String.valueOf(quantity), skin);
         qtyLabel.setColor(Color.WHITE);
         qtyLabel.setFontScale(2);
 
-        // 3) دکمه منفی
         minusBtn = new TextButton("-", skin);
         minusBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
@@ -53,7 +46,6 @@ public class PurchaseWindow extends Window {
             }
         });
 
-        // 4) دکمه مثبت
         plusBtn = new TextButton("+", skin);
         plusBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
@@ -66,7 +58,6 @@ public class PurchaseWindow extends Window {
             }
         });
 
-        // 5) دکمه کنسل
         cancelBtn = new TextButton("Cancel", skin);
         cancelBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event, float x, float y) {
@@ -75,9 +66,8 @@ public class PurchaseWindow extends Window {
             }
         });
 
-        // 6) دکمه Buy
         buyBtn = new TextButton("Buy", skin);
-        buyBtn.setDisabled(true); // تا qty>0 نباشد غیرفعال
+        buyBtn.setDisabled(true);
         buyBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event, float x, float y) {
                 Result res = shop.purchase(player ,itemName, quantity);
@@ -86,21 +76,17 @@ public class PurchaseWindow extends Window {
             }
         });
 
-        // ===== چینش کامپوننت‌ها در جدول پنجره =====
 
-        // ردیف دکمه‌های - 0 +
         Table counterTable = new Table();
         counterTable.add(minusBtn).width(50).height(50);
         counterTable.add(qtyLabel).width(60).height(50).padLeft(10).padRight(10);
         counterTable.add(plusBtn).width(50).height(50);
 
-        // اضافه کردن به پنجره
         add(counterTable).colspan(2).row();
         add(cancelBtn).width(150).padTop(20);
         add(buyBtn).width(100).padTop(20);
     }
 
-    /** مرکز صفحه کردن پنجره */
     public void centerWindow() {
         setPosition(
             (getStage().getWidth() - getWidth()) / 2,

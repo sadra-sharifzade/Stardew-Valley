@@ -9,8 +9,8 @@ public class ClockController {
         this.dateAndTime = dateAndTime;
     }
 
-    private float elapsedTime = 0f; // زمان واقعی از آخرین تغییر
-    private int gameMinutes = 0; // دقیقه‌های بازی از 00:00
+    private float elapsedTime = 0f;
+    private int gameMinutes = 0;
 
     public void update(float delta) {
         elapsedTime += delta;

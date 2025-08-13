@@ -35,18 +35,15 @@ public class ScoreboardWindow extends Window {
         scoreTable = new Table();
         ScrollPane scroll = new ScrollPane(scoreTable, skin);
         scroll.setFadeScrollBars(false);
-        scroll.setScrollingDisabled(true, false); // فقط اسکرول عمودی
+        scroll.setScrollingDisabled(true, false);
         add(scroll).expand().fill().row();
-        populateScores(); // اولین بار پر کردن
+        populateScores();
     }
 
     private void populateScores() {
         scoreTable.clear();
 
-        // درخواست آپدیت از سرور
-
         List<Player> players = ClientGameController.game.getPlayers();
-        // مرتب‌سازی بر اساس پول
         players.sort((a, b) -> Integer.compare(b.getMoney(), a.getMoney()));
 
         int rank = 1;

@@ -38,7 +38,7 @@ public class ShopWindow extends Window {
     }
 
     private void setupWindow() {
-        setModal(false);             // غیر مودال چون می‌خوای B کلید پنجره رو ببنده
+        setModal(false);
         setMovable(true);
         setResizable(false);
         setSize(1000,800);
@@ -87,7 +87,6 @@ public class ShopWindow extends Window {
         add(close).colspan(2).padTop(10);
     }
 
-    /** Tab 1: همهٔ محصولات */
     private void showAllTab() {
         for (Map.Entry<String, Integer> entry : shop.getProducts().entrySet()) {
             String name  = entry.getKey();
@@ -114,41 +113,30 @@ public class ShopWindow extends Window {
         }
     }
 
-    /**
-     * یک ردیف نمایش محصول:
-     * - آیکون محصول
-     * - نام و موجودی
-     * - دکمه خرید
-     * - اگر stock == 0 باشد، کمرنگ می‌شود
-     */
     private void addProductItem(String productName, int stock) {
         Table row = new Table();
-        // 1) آیکون
         Texture t = ObjectsRegistry.create(productName).getSprite().getTexture();
         Image icon = new Image(new TextureRegionDrawable(new TextureRegion(t)));
         row.add(icon).size(40).padRight(10);
 
-        // 2) نام و موجودی
         Label lbl = new Label(productName+" x "+stock, skin);
         if(stock > 200000) {
             lbl = new Label(productName+" x UNLIMITED", skin);
         }
         if (stock == 0) {
-            lbl.setColor(1,1,1,0.4f); // کمرنگ اگر ناموجود
+            lbl.setColor(1,1,1,0.4f);
             icon.setColor(1,1,1,0.4f);
         }
         row.add(lbl).expandX().left();
 
-        // 3) دکمه خرید
         TextButton buyBtn = new TextButton("Buy", skin);
-        buyBtn.setDisabled(stock == 0);// غیرفعال اگر ناموجود
+        buyBtn.setDisabled(stock == 0);
         buyBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
                 PurchaseWindow pw = new PurchaseWindow(productName, skin, stock, shop, player);
                 hudStage.addActor(pw);
                 pw.setSize(400, 300);
                 pw.centerWindow();
-                // بروزرسانی محتوا
                 currentTab.clear();
                 showAllTab();
             }
@@ -158,7 +146,6 @@ public class ShopWindow extends Window {
         currentTab.add(row).fillX().row();
     }
 
-    /** برای مرکز کردن پنجره */
     public void centerWindow() {
         setPosition(
             (getStage().getWidth() - getWidth())/2,

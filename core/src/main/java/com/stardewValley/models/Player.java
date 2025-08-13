@@ -827,16 +827,12 @@ public class Player {
     private void drawEatingAnimation() {
         Sprite foodSprite = currentFood.getSprite();
 
-        // محاسبه مقدار fade (از ۱ به ۰ می‌رود)
         float alpha = eatTimer / EAT_DURATION;
 
-        // محاسبه اندازه (کمی کوچک می‌شود)
         float scale = 0.7f + 0.3f * alpha;
 
-        // محاسبه موقعیت (کمی بالا می‌رود)
         float yOffset = TILE_SIZE * (1 - alpha);
 
-        // تنظیم خصوصیات Sprite
         foodSprite.setPosition(
             getFloatX() + TILE_SIZE/2 - foodSprite.getWidth()/2 * scale,
             getFloatY() + yOffset
@@ -847,10 +843,8 @@ public class Player {
         );
         foodSprite.setAlpha(alpha);
 
-        // رسم Sprite
         foodSprite.draw(batch);
 
-        // بازگرداندن مقادیر به حالت اولیه
         foodSprite.setAlpha(1f);
     }
 

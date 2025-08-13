@@ -15,9 +15,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class DateAndTime {
     private Season currentSeason;
-    private int minute; // 00 to 60
-    private int hour; //9 to 22
-    private int day;//1 to 28
+    private int minute;
+    private int hour;
+    private int day;
     private DayOfWeek dayOfWeek;
 
     public DateAndTime() {
