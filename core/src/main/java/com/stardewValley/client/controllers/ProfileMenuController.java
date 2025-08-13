@@ -82,6 +82,6 @@ public class ProfileMenuController {
     }
 
     private static boolean isUsernameTaken(String username) {
-        return (boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",username,"isUsernameUnique").value;
+        return !(boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",username,"isUsernameUnique").value;
     }
 }

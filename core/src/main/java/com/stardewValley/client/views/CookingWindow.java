@@ -6,18 +6,14 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.client.GameClient;
-import com.stardewValley.client.controllers.GameMenuController;
 import com.stardewValley.models.*;
-import org.checkerframework.framework.qual.EnsuresQualifier;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static com.stardewValley.client.controllers.PlayerController.game;
 
 public class CookingWindow extends Window {
     private final Player player;

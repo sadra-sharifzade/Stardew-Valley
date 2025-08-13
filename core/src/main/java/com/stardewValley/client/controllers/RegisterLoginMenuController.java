@@ -123,10 +123,13 @@ public class RegisterLoginMenuController {
 
 
     private static boolean isUsernameTaken(String username) {
-        return (boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",username,"isUsernameUnique").value;
+        return !(boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",username,"isUsernameUnique").value;
     }
 
     public static Result login(String userName, String password, boolean stayLoggedIn) {
+        if ((boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",userName,"isUsernameUnique").value) {
+            return new Result(false, "that username does not exist.");
+        }
         LoginStatus x = (LoginStatus) GameClient.sendAndWaitForResponse("login", List.of(userName, password), "loginStatus").value;
         if (!x.result.isSuccess()) return x.result;
         RegisterUser reg = x.registerUser;

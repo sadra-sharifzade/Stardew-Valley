@@ -141,6 +141,7 @@ public class ObjectsRegistry {
         //empty
         registry.put("empty", new GameObject(0, 0, 0, "", "empty"));
         //shipping bin
+        registry.put("shipping bin",new GameObject(0, 0, 0, "", "shipping bin"));
 
 
     }

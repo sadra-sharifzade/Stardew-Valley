@@ -41,7 +41,7 @@ public class ShopWindow extends Window {
         setModal(false);             // غیر مودال چون می‌خوای B کلید پنجره رو ببنده
         setMovable(true);
         setResizable(false);
-        setSize(800, 600);
+        setSize(1000,800);
         pad(10);
         defaults().pad(5);
     }
@@ -94,7 +94,6 @@ public class ShopWindow extends Window {
             int    stock = entry.getValue();
             addProductItem(name, stock);
         }
-        //TODO
         for(Recipe recipe : shop.getRecipes()) {
             String name  = recipe.getResult();
             int    stock = 1;
@@ -108,6 +107,10 @@ public class ShopWindow extends Window {
             String name  = entry.getKey();
             int    stock = entry.getValue();
             if (stock > 0) addProductItem(name, stock);
+        }
+        for(Recipe recipe : shop.getRecipes()) {
+            String name  = recipe.getResult();
+            addProductItem(name, 1);
         }
     }
 

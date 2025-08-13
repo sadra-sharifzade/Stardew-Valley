@@ -70,6 +70,7 @@ public class Shop extends Building {
                                                      (int) (ObjectsRegistry.create(name).getShopPrice() * count *
                                                              coefficient));
                         currentuser.getInventory().addToInventory(name, count);
+                        GameClient.send("updateInventory",List.of(name,count));
                         products.put(product, products.get(product) - count);
                         GameClient.send("updateShop", List.of(this.name, name, products.get(product)));
                         return new Result(true, "successfully purchased");

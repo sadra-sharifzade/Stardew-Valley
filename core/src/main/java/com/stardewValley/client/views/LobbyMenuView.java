@@ -12,12 +12,16 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
 
 public class LobbyMenuView implements Screen {
     private Stage stage;
@@ -154,7 +158,7 @@ public class LobbyMenuView implements Screen {
     }
     @Override
     public void show() {
-        stage = new Stage(new FitViewport(1600, 900));
+        stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
         refreshLobbies();
         activeLobbiesScrollPane = new ScrollPane(activeLobbiesList, skin, "boxed");
@@ -227,7 +231,7 @@ public class LobbyMenuView implements Screen {
         container.add(joinLobbyButton);
         container.add(refreshLobbiesButton);
         Table menuTable = new Table();
-        menuTable.add(new Label("Lobby Menu", skin)).colspan(2).center().row();
+        menuTable.add(new Label("Lobby Menu", skin,"title")).colspan(2).center().row();
         menuTable.add(createNewLobbyButton).colspan(2).expandX().pad(10).row();
         menuTable.add(chooseFromSavedGamesButton).colspan(2).expandX().pad(10).row();
         SplitPane splitPane = new SplitPane(container, menuTable, false, skin);
@@ -241,6 +245,9 @@ public class LobbyMenuView implements Screen {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

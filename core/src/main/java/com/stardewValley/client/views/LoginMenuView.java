@@ -3,16 +3,21 @@ package com.stardewValley.client.views;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.controllers.RegisterLoginMenuController;
 import com.stardewValley.models.Result;
+
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
 
 
 public class LoginMenuView implements Screen {
@@ -99,6 +104,10 @@ public class LoginMenuView implements Screen {
                             showError(rs.getMessage());
                         }
                     } else {
+                        if ((boolean) GameClient.sendAndWaitForResponse("checkUsernameUnique",usernameField.getText(),"isUsernameUnique").value) {
+                            showError("there is no user with that username");
+                            return;
+                        }
                         int questionIndex = (int) GameClient.sendAndWaitForResponse("getUserSecurityQuestion",
                                                                                     usernameField.getText(),
                                                                                     "userSecurityQuestionIndex").value;
@@ -123,30 +132,33 @@ public class LoginMenuView implements Screen {
 
     @Override
     public void show() {
-        stage = new Stage(new FitViewport(1000, 1000));
+        stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
-        table.add(new Label("Login Menu", skin)).colspan(2).center().row();
-        table.add(new Label("Username", skin)).left().pad(10);
-        table.add(usernameField).expandX().fillX().pad(10).row();
+        table.add(new Label("Login Menu", skin,"title")).colspan(2).center().row();
+        table.add(new Label("Username", skin)).left().pad(5);
+        table.add(usernameField).expandX().fillX().pad(5).row();
 
-        table.add(new Label("Password", skin)).left().pad(10);
-        table.add(passwordField).expandX().fillX().pad(10).row();
-        table.add(stayLoggedInCheckBox).expandX().fillX().pad(10).row();
-        table.add(loginButton).colspan(2).expandX().pad(10).row();
-        table.add(forgetPasswordButton).colspan(2).expandX().pad(10).row();
-        table.add(backToSignupButton).colspan(2).expandX().pad(10).row();
-        table.add(errorLabel).colspan(2).pad(10).row();
-        table.add(questionLabel).fillX().pad(10);
-        table.add(securityQuestionField).expandX().fillX().pad(10).row();
-        table.add(confirmButton).colspan(2).expandX().pad(10).row();
+        table.add(new Label("Password", skin)).left().pad(5);
+        table.add(passwordField).expandX().fillX().pad(5).row();
+        table.add(stayLoggedInCheckBox).expandX().fillX().pad(5).row();
+        table.add(loginButton).colspan(2).expandX().pad(5).row();
+        table.add(forgetPasswordButton).colspan(2).expandX().pad(5).row();
+        table.add(backToSignupButton).colspan(2).expandX().pad(5).row();
+        table.add(errorLabel).colspan(2).pad(5).row();
+        table.add(questionLabel).fillX().pad(5);
+        table.add(securityQuestionField).expandX().fillX().pad(5).row();
+        table.add(confirmButton).colspan(2).expandX().pad(5).row();
     }
 
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

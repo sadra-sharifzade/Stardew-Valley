@@ -15,6 +15,9 @@ import com.stardewValley.models.commands.serverCommands.LobbyWrapper;
 
 import java.util.List;
 
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
+
 
 public class LobbyView implements Screen {
     private Stage stage;
@@ -100,6 +103,9 @@ public class LobbyView implements Screen {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

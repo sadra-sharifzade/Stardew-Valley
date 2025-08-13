@@ -41,7 +41,7 @@ public class Axe extends Tool {
             }
             GameClient.send("updateInventory", List.of("wood", woodAmount));
             GameClient.send("updateInventory", List.of(seed, woodAmount));
-
+            GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(),tile.getGameObject()));
             player.increaseForagingExperience(10);
             return new Result(true, "Chopped the tree and got " + woodAmount + " wood and 1 " + seed + ".");
         }
@@ -50,6 +50,7 @@ public class Axe extends Tool {
             if (!player.increaseEnergy(-getEnergy(player)))
                 return new Result(false, "you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
+            GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(),tile.getGameObject()));
             boolean woodAdded = player.getInventory().addToInventory("wood", 1);
             if (!woodAdded) {
                 return new Result(false, "Inventory is full!");

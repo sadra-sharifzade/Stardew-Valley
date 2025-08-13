@@ -14,6 +14,9 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
+
 public class ChooseMapView implements Screen {
     private Stage stage;
     private Skin skin =  GameAssetManager.getInstance().getSkin();;
@@ -55,6 +58,9 @@ public class ChooseMapView implements Screen {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

@@ -258,7 +258,6 @@ public class MenuWindow extends Window {
                                 } else {
                                     player.setMoney(player.getMoney()+doneQuest.getReward().getQuantity());
                                     GameView.showNotif("You got " + doneQuest.getReward().getQuantity() + "$");
-                                    //TODO update scoreboard
                                 }
                                 GameClient.send("questDone",List.of(quest,player.getUsername()));
                                 showQuestTab();

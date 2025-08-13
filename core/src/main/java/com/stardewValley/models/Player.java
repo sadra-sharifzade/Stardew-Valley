@@ -144,13 +144,6 @@ public class Player {
         inventory.addToInventory("axe", 1);
         inventory.addToInventory("watering can", 1);
         inventory.addToInventory("scythe", 1);
-        inventory.addToInventory("mixed seeds",5);
-        inventory.addToInventory("copper ore",50);
-        inventory.addToInventory("keg",50);
-        inventory.addToInventory("honey",50);
-        inventory.addToInventory("furnace",50);
-        inventory.addToInventory("coal",50);
-        money = 2000;
         this.gainedCookingRecipes = new HashSet<>();
         this.gainedCraftingRecipes = new HashSet<>();
         gainedCraftingRecipes.add(Recipe.MAYONNAISE_MACHINE);

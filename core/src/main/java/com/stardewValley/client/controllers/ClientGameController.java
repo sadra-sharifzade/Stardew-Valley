@@ -77,6 +77,8 @@ public class ClientGameController {
         System.out.println(x + " " + y);
         if (groundType.equals("plowed_soil")) {
             game.getGameMap().getTile(x, y).setGround(Ground.PLOWED_SOIL);
+        } else if (groundType.equals("soil")){
+            game.getGameMap().getTile(x, y).setGround(Ground.SOIL);
         }
     }
 
@@ -85,7 +87,49 @@ public class ClientGameController {
             startPlayerBanVote();
         } else if (keycode == Input.Keys.Q) {
             startForceTerminate();
+        } else if (keycode == Input.Keys.ENTER) {
+            cheatAddItem();
         }
+    }
+
+    private void cheatAddItem() {
+        Skin skin = GameAssetManager.getInstance().getSkin();
+        Window cheatWindow = new Window("Cheat Item",skin);
+        cheatWindow.setSize(800,600);
+        cheatWindow.add(new Label("item name",skin)).pad(10);
+        cheatWindow.add(new Label("amount",skin)).pad(10).row();
+        TextField itemName = new TextField("", skin);
+        cheatWindow.add(itemName).width(200).pad(10);
+        TextField itemAmount = new TextField("", skin);
+        cheatWindow.add(itemAmount).width(200).pad(10).row();
+        TextButton cancel = new TextButton("Cancel", skin);
+        cancel.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                cheatWindow.remove();
+            }
+        });
+        cheatWindow.add(cancel).pad(10);
+        TextButton addItem = new TextButton("Add Item", skin);
+        addItem.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (!itemName.getText().isEmpty() && !itemAmount.getText().isEmpty()) {
+                    try {
+                        player.getInventory().addToInventory(itemName.getText(), Integer.parseInt(itemAmount.getText()));
+                        GameClient.send("updateInventory",List.of(itemName.getText(), Integer.parseInt(itemAmount.getText())));
+                        cheatWindow.remove();
+                    } catch (NumberFormatException e) {
+
+                    }
+                }
+            }
+        });
+        cheatWindow.add(addItem).pad(10);
+        Table container = new Table();
+        container.setFillParent(true);
+        container.add(cheatWindow).size(800,600);
+        hudStage.addActor(container);
     }
 
     private void startForceTerminate() {

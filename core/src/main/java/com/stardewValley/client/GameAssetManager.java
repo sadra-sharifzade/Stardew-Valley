@@ -24,6 +24,7 @@ public class GameAssetManager {
     public static GameAssetManager getInstance() {return instance;}
     public Skin getSkin() {return skin;}
     public HashMap<String,Texture> textures = new HashMap<>();
+    public static Texture backgroundTexture = new Texture(Gdx.files.internal("assets/textures/background.png"));
     private HashMap<String,Animation<TextureRegion>> characterAnimations = new HashMap<>();
     private HashMap<String,HashMap<String,Animation<TextureRegion>>> NPCAnimations = new HashMap<>();
     private HashMap<String,Texture> buildingTextures = new HashMap<>();

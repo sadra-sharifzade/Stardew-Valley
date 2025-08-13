@@ -12,6 +12,9 @@ import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.models.Game;
 
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
+
 public class MessageMenuView implements Screen {
     private Stage stage;
     private Skin skin = GameAssetManager.getInstance().getSkin();
@@ -29,6 +32,7 @@ public class MessageMenuView implements Screen {
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
         Label title = new Label(message, skin);
+        title.setColor(Color.BLACK);
         title.setFillParent(true);
         title.setAlignment(Align.center);
         stage.addActor(title);
@@ -37,6 +41,9 @@ public class MessageMenuView implements Screen {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

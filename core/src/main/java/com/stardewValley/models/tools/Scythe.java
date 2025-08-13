@@ -40,6 +40,7 @@ public class Scythe extends Tool {
 
         if (gameObject.getName().equals("grass")) {
             tile.setGameObject(ObjectsRegistry.create("empty"));
+            GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(),tile.getGameObject()));
             return new Result(true, "you cut the grass.");
         }
 

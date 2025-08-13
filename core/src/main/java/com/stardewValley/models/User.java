@@ -35,6 +35,7 @@ public class User {
         this.securityQuestionId = securityQuestionIndex;
         this.securityQuestionAnswer = securityQuestionAnswer;
         avatarPath = path;
+        this.gameIds = new  ArrayList<>();
         setGameIds(gameIds);
         this.maxMoney = maxMoney;
         this.gamesPlayed = gamesPlayed;

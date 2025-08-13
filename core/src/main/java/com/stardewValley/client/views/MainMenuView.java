@@ -12,11 +12,15 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 
 import java.io.File;
 import java.util.List;
+
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
 
 
 public class MainMenuView implements Screen {
@@ -83,7 +87,7 @@ public class MainMenuView implements Screen {
 
     @Override
     public void show() {
-        stage = new Stage(new FitViewport(1600,900));
+        stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
         onlinePlayersTable.top().left();
         onlinePlayersScrollPane = new ScrollPane(onlinePlayersTable, skin,"boxed");
@@ -125,6 +129,9 @@ public class MainMenuView implements Screen {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

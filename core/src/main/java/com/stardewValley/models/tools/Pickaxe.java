@@ -28,6 +28,7 @@ public class Pickaxe extends Tool {
             if (!player.increaseEnergy(-getEnergy(player)))
                 return new Result(false, "you don't have enough energy! use next turn");
             tile.setGround(Ground.SOIL);
+            GameClient.send("tileGroundChanged", List.of("soil",tile.getX(),tile.getY()));
             return new Result(true, "Removed plowed ground marks.");
         }
 
@@ -82,6 +83,7 @@ public class Pickaxe extends Tool {
                         return new Result(false, "the inventory is full!");
                     }
                     tile.setGameObject(ObjectsRegistry.create("empty"));
+                    GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(),tile.getGameObject()));
                     GameClient.send("updateInventory", List.of(objectName, 1));
                     player.increaseMiningExperience(10);
                     return new Result(true, "Removed " + objectName + " from the ground. and added to the inventory!");
@@ -110,6 +112,7 @@ public class Pickaxe extends Tool {
         if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
         tile.setGameObject(ObjectsRegistry.create("empty"));
+        GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(),tile.getGameObject()));
         int randomAmount = (int) (Math.random() * 4) + 1;
         boolean isSuccessful = player.getInventory().addToInventory(itemName, randomAmount);
 
@@ -137,6 +140,7 @@ public class Pickaxe extends Tool {
             if (!player.increaseEnergy(-getEnergy(player)))
                 return new Result(false, "you don't have enough energy! use next turn");
             tile.setGameObject(ObjectsRegistry.create("empty"));
+            GameClient.send("setGameObject", List.of(tile.getX(), tile.getY(),tile.getGameObject()));
             int randomAmount = (int) (Math.random() * 4) + 1;
             boolean isSuccessful = player.getInventory().addToInventory(itemName, randomAmount);
 

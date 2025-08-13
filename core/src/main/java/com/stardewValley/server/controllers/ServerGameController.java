@@ -18,8 +18,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
-import static com.stardewValley.client.controllers.GameMenuController.getLevelByXp;
-
 public class ServerGameController {
     public static void startGame(int connectionId) {
         HashMap<Integer, Player> playersByConnectionId = new HashMap<>();
@@ -288,6 +286,8 @@ public class ServerGameController {
         int y = (int)objs.get(2);
         if (groundType.equals("plowed_soil")) {
             game.getGameMap().getTile(x,y).setGround(Ground.PLOWED_SOIL);
+        } else if (groundType.equals("soil")){
+            game.getGameMap().getTile(x,y).setGround(Ground.SOIL);
         }
         for (int connId : game.getPlayersByConnectionId().keySet()) {
             if (connId != connection.getID()) {
@@ -759,5 +759,12 @@ public class ServerGameController {
                 }
             }
         }
+    }
+    public static int getLevelByXp(int xp) {
+        if (xp >= 0 && xp < 100) return 0;
+        else if (xp >= 100 && xp < 300) return 1;
+        else if (xp >= 300 && xp < 600) return 2;
+        else if (xp >= 600 && xp < 1000) return 3;
+        else return 4;
     }
 }

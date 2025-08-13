@@ -1,5 +1,7 @@
 package com.stardewValley.client.views;
 
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.badlogic.gdx.Gdx;
@@ -16,12 +18,16 @@ import com.stardewValley.client.controllers.RegisterLoginMenuController;
 import com.stardewValley.models.Result;
 import com.stardewValley.models.User;
 import com.stardewValley.models.commands.clientCommands.RegisterUser;
+import org.checkerframework.checker.units.qual.C;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Map;
+
+import static com.stardewValley.client.GameAssetManager.backgroundTexture;
+import static com.stardewValley.client.views.GameView.batch;
 
 public class RegisterMenuView implements Screen {
     public static final String[] SECURITY_QUESTIONS = {
@@ -70,7 +76,7 @@ public class RegisterMenuView implements Screen {
 
         errorLabel = new Label("", skin);
         errorLabel.setColor(Color.RED);
-        stage = new Stage(new FitViewport(1500,1500));
+        stage = new Stage(new ScreenViewport());
 
 
         signupButton.addListener(new ClickListener() {
@@ -150,34 +156,41 @@ public class RegisterMenuView implements Screen {
     public void show() {
         Gdx.input.setInputProcessor(stage);
         Table table = new Table();
-        table.setFillParent(true);
+        table.pad(10);
+        table.setPosition(600,300);
+        table.setSize(600,400);
         stage.addActor(table);
-        table.add(new Label("Register Menu", skin)).colspan(3).center().row();
-        table.add(new Label("Username", skin)).left().pad(10);
-        table.add(usernameField).expandX().fillX().pad(10).row();
-        table.add(new Label("Password", skin)).left().pad(10);
-        table.add(passwordField).expandX().fillX().pad(10);
-        table.add(randomPasswordButton).pad(10).row();
-        table.add(new Label("Confirm Password", skin)).left().pad(10);
-        table.add(passwordConfirmField).expandX().fillX().pad(10).row();
-        table.add(new Label("Email", skin)).left().pad(10);
-        table.add(emailField).expandX().fillX().pad(10).row();
+        table.add(new Label("Register Menu", skin,"title")).colspan(3).center().row();
+        table.add(new Label("Username", skin)).left().pad(5);
+        table.add(usernameField).expandX().fillX().pad(5).row();
+        table.add(new Label("Password", skin)).left().pad(5);
+        table.add(passwordField).expandX().pad(5).fillX();
+        table.add(randomPasswordButton).height(60).row();
+        table.add(new Label("Confirm Password", skin)).left().pad(5);
+        table.add(passwordConfirmField).expandX().fillX().pad(5).row();
+        table.add(new Label("Email", skin)).left().pad(5);
+        table.add(emailField).expandX().fillX().pad(5).row();
 
-        table.add(new Label("Nickname", skin)).left().pad(10);
-        table.add(nicknameField).expandX().fillX().pad(10).row();
+        table.add(new Label("Nickname", skin)).left().pad(5);
+        table.add(nicknameField).expandX().fillX().pad(5).row();
+        table.add(new Label("Gender", skin)).left().pad(5);
+        table.add(new CheckBox("Male", skin)).expandX().fillX().row();
 
 
-        table.add(signupButton).colspan(3).expandX().pad(10).row();
-        table.add(loginButton).colspan(3).expandX().pad(10).row();
-        table.add(errorLabel).colspan(3).pad(10).row();
-        table.add(securityQuestionBox).colspan(3).left().pad(10).row();
-        table.add(securityQuestionField).colspan(3).pad(10).row();
-        table.add(questionButton).colspan(3).pad(10).row();
+        table.add(signupButton).expandX();
+        table.add(loginButton).expandX().row();
+        table.add(errorLabel).colspan(3).row();
+        table.add(securityQuestionBox).colspan(3).left().row();
+        table.add(securityQuestionField).colspan(2).width(400).expandX();
+        table.add(questionButton).row();
     }
 
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Color.DARK_GRAY);
+        batch.begin();
+        batch.draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
         stage.act(delta);
         stage.draw();
     }

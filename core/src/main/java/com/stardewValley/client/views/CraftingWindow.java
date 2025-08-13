@@ -9,14 +9,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.stardewValley.client.GameClient;
-import com.stardewValley.client.controllers.GameMenuController;
 import com.stardewValley.models.*;
-import org.checkerframework.framework.qual.EnsuresQualifier;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static com.stardewValley.client.controllers.PlayerController.game;
 
 public class CraftingWindow extends Window {
     private final Player player;

@@ -20,7 +20,7 @@ public class RegisterLoginController {
             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE username = ?");
             stmt.setString(1, username);
             ResultSet rs = stmt.executeQuery();
-            return false;
+            return !rs.next();
         } catch (SQLException e) {
             return true;
         }
