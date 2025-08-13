@@ -15,7 +15,7 @@ import static com.stardewValley.client.views.GameView.hudStage;
 import static com.stardewValley.client.views.GameView.pauseGame;
 
 public class PurchaseWindow extends Window {
-    private int quantity = 0;
+    private int quantity = 1;
     private final Label qtyLabel;
     private final TextButton minusBtn;
     private final TextButton plusBtn;
@@ -45,10 +45,10 @@ public class PurchaseWindow extends Window {
         minusBtn = new TextButton("-", skin);
         minusBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
-                if (quantity > 0) {
+                if (quantity > 1) {
                     quantity--;
                     qtyLabel.setText(String.valueOf(quantity));
-                    buyBtn.setDisabled(quantity == 0);
+                    buyBtn.setDisabled(quantity == 1);
                 }
             }
         });
@@ -62,7 +62,7 @@ public class PurchaseWindow extends Window {
                     quantity = number;
                 }
                 qtyLabel.setText(String.valueOf(quantity));
-                buyBtn.setDisabled(quantity == 0);
+                buyBtn.setDisabled(quantity == 1);
             }
         });
 

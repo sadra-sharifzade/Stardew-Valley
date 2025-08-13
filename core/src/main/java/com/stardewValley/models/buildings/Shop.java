@@ -1,14 +1,12 @@
 package com.stardewValley.models.buildings;
 
-import com.stardewValley.models.ObjectsRegistry;
-import com.stardewValley.models.Player;
-import com.stardewValley.models.Recipe;
-import com.stardewValley.models.Result;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.models.*;
 import com.stardewValley.models.enums.InventoryType;
+import com.stardewValley.server.MainServer;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class Shop extends Building {
     final Set<Recipe> recipes;
@@ -59,6 +57,7 @@ public class Shop extends Building {
             return new Result(false, "already have deluxe pack");
         }
         double coefficient = this.getName().equals("joja mart") ? 1.25 : 1;
+
         if (currentuser.getInventory().getDaraiy().size() < currentuser.getInventory().getType().getSize()) {
             for (String product : products.keySet()) {
                 if (product.equals(name)) {
@@ -72,6 +71,7 @@ public class Shop extends Building {
                                                              coefficient));
                         currentuser.getInventory().addToInventory(name, count);
                         products.put(product, products.get(product) - count);
+                        GameClient.send("updateShop", List.of(this.name, name, products.get(product)));
                         return new Result(true, "successfully purchased");
                     }
                     return new Result(false, "Not enough money!");
@@ -81,11 +81,12 @@ public class Shop extends Building {
                 if (recipe.getResult().equals(name)) {
                     if (currentuser.getMoney() >= recipe.getShopPrice()) {
                         currentuser.setMoney(currentuser.getMoney() - ObjectsRegistry.create(name).getShopPrice());
-                        //if (currentuser.getCurrentBuilding() instanceof StarDropSaloon) {
+                        if (this instanceof StarDropSaloon) {
                             currentuser.getGainedCookingRecipes().add(recipe);
-                        //} else {
-                        //    currentuser.getGainedCraftingRecipes().add(recipe);
-                        //}
+                        } else {
+                           currentuser.getGainedCraftingRecipes().add(recipe);
+                        }
+                        recipes.remove(recipe);
                         return new Result(true, "successfully purchased");
                     }
                     return new Result(false, "Not enough money!");
@@ -95,4 +96,5 @@ public class Shop extends Building {
         }
         return new Result(false, "not enough space in inventory!");
     }
+
 }

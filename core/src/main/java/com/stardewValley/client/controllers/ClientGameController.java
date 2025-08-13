@@ -11,8 +11,11 @@ import com.stardewValley.client.GameAssetManager;
 import com.stardewValley.client.GameClient;
 import com.stardewValley.client.views.GameView;
 import com.stardewValley.client.views.MainMenuView;
+import com.stardewValley.client.views.ScoreboardWindow;
 import com.stardewValley.models.*;
+import com.stardewValley.models.buildings.Building;
 import com.stardewValley.models.buildings.Greenhouse;
+import com.stardewValley.models.buildings.Shop;
 import com.stardewValley.models.livingThing.NPC;
 import com.stardewValley.models.naturalResources.Crop;
 import com.stardewValley.models.naturalResources.Plantable;
@@ -372,5 +375,31 @@ public class ClientGameController {
         GameClient.send("updateInventory", List.of(name,-1));
         player.setShowNearbyFreeTiles(false);
         player.setCurrentItem(null);
+    }
+
+    public void updateShop(String shopName, String productName, int quantity) {
+        for (Building building : game.getGameMap().getBuildings()) {
+            if(building.getName().equals(shopName)) {
+                Shop shop = (Shop) building;
+                shop.getProducts().put(productName,quantity);
+            }
+        }
+    }
+
+    public void updateMoney(String playerName, int score) {
+        for (Player player : game.getPlayers()) {
+            if(player.getUsername().equals(playerName)) {
+                player.setMoney1(score);
+            }
+        }
+
+        if (GameView.scoreboardWindow != null && GameView.scoreboardWindow.isVisible()) {
+            GameView.scoreboardWindow.remove(); // بستن
+            GameView.scoreboardWindow = new ScoreboardWindow(GameAssetManager.getInstance().getSkin());
+            hudStage.addActor(GameView.scoreboardWindow);
+            GameView.scoreboardWindow.centerWindow();
+            hudStage.setKeyboardFocus(GameView.scoreboardWindow);
+            hudStage.setScrollFocus(GameView.scoreboardWindow);
+        }
     }
 }

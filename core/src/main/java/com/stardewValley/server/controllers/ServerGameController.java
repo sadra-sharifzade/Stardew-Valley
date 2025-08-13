@@ -733,4 +733,31 @@ public class ServerGameController {
             }
         }
     }
+
+    public static void updateShop(int id, String shopName, String productName, int quantity) {
+        Game game = MainServer.getGameByConnectionId(id);
+        for(Building building : game.getGameMap().getBuildings()) {
+            if(building.getName().equals(shopName)){
+                Shop shop = (Shop) building;
+                shop.getProducts().put(productName,quantity);
+            }
+        }
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()!=id){
+                MainServer.send(p.getConnectionId(), "updateShop", List.of(shopName,productName,quantity));
+            }
+        }
+    }
+
+    public static void updateMoney(int id, int money) {
+        Game game = MainServer.getGameByConnectionId(id);
+        for (Player p : game.getPlayers()) {
+            if (p.getConnectionId()==id){
+                p.setMoney1(money);
+                for (Player p1 : game.getPlayers()) {
+                    MainServer.send(p1.getConnectionId(), "updateMoney", List.of(p.getUsername(),p.getMoney()));
+                }
+            }
+        }
+    }
 }

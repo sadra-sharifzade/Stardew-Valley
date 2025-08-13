@@ -47,6 +47,7 @@ public class GameView implements Screen, InputProcessor {
     private MenuWindow menuWindow;
     private CraftingWindow craftingWindow;
     private CookingWindow cookingWindow;
+    public static ScoreboardWindow scoreboardWindow;
     private Label clockLabel;
     private Label clockLabel2;
     private Texture clockTexture;
@@ -458,29 +459,60 @@ public class GameView implements Screen, InputProcessor {
 
 
         if (keycode == Input.Keys.B) {
-            boolean willShow = !craftingWindow.isVisible();
-            craftingWindow.setVisible(!craftingWindow.isVisible());
-            if (willShow) {
-                craftingWindow.centerWindow();
-                hudStage.setKeyboardFocus(craftingWindow);
-                hudStage.setScrollFocus(craftingWindow);
-
+            if (craftingWindow != null && craftingWindow.hasParent()) {
+                craftingWindow.remove();
+                craftingWindow = null;
+                return true;
             }
+
+            craftingWindow = new CraftingWindow(player, skin);
+            hudStage.addActor(craftingWindow);
+            craftingWindow.centerWindow();
+            hudStage.setKeyboardFocus(craftingWindow);
+            hudStage.setScrollFocus(craftingWindow);
+
             return true;
         }
+
+
         if (keycode==Input.Keys.M) showMiniMap = !showMiniMap;
 
         if (keycode == Input.Keys.C) {
-            boolean willShow = !cookingWindow.isVisible();
-            cookingWindow.setVisible(!cookingWindow.isVisible());
-            if (willShow) {
-                cookingWindow.centerWindow();
-                hudStage.setKeyboardFocus(cookingWindow);
-                hudStage.setScrollFocus(cookingWindow);
-
+            if (cookingWindow != null && cookingWindow.hasParent()) {
+                // یعنی باز هست → ببند
+                cookingWindow.remove();
+                cookingWindow = null;
+                return true;
             }
+
+            // اگه وجود نداره یا بسته شده → دوباره بساز
+            cookingWindow = new CookingWindow(player, skin);
+            hudStage.addActor(cookingWindow);
+            cookingWindow.centerWindow();
+            hudStage.setKeyboardFocus(cookingWindow);
+            hudStage.setScrollFocus(cookingWindow);
+
             return true;
         }
+
+        if (keycode == Input.Keys.H) { // کلید H برای باز/بستن Scoreboard
+            if (scoreboardWindow != null && scoreboardWindow.hasParent()) {
+                // باز هست → ببند
+                scoreboardWindow.remove();
+                scoreboardWindow = null;
+                return true;
+            }
+
+            // بسته یا null هست → دوباره بساز
+            scoreboardWindow = new ScoreboardWindow(skin);
+            hudStage.addActor(scoreboardWindow);
+            scoreboardWindow.centerWindow();
+            hudStage.setKeyboardFocus(scoreboardWindow);
+            hudStage.setScrollFocus(scoreboardWindow);
+
+            return true;
+        }
+
 
         if (keycode == Input.Keys.E) {
             if(player.getCurrentItem() == null) {
@@ -495,6 +527,8 @@ public class GameView implements Screen, InputProcessor {
             }
             return true;
         }
+
+
 
         if (keycode == Input.Keys.P) {
             if (energyWindow==null){
