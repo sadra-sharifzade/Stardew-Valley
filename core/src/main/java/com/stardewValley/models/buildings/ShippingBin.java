@@ -1,36 +1,44 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.GameObject;
-import models.Updatable;
-import models.User;
+import com.stardewValley.models.Game;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.Player;
+import com.stardewValley.models.Updatable;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 
 public class ShippingBin extends GameObject implements Updatable {
-    HashMap<User, ArrayList<Map.Entry<GameObject, Integer>>> sales = new HashMap<>();
+    HashMap<GameObject, Integer> sales = new HashMap<>();
+    Player owner;
 
-    public ShippingBin() {
-        super(250, 0, 0, "SB", "shipping bin");
+    public ShippingBin(Player player) {
+        super(250, 0, 0, "shipping bin", "shipping bin");
+        owner = player;
     }
 
-    public void addToSales(User user, GameObject gameObject, int quantity) {
-        if (!sales.containsKey(user)) {
-            sales.put(user, new ArrayList<>());
-            sales.get(user).add(Map.entry(gameObject, quantity));
-        } else {
-            sales.get(user).add(Map.entry(gameObject, quantity));
+    public void addToSales(GameObject gameObject, int quantity) {
+        for (GameObject gameObject2 : sales.keySet()) {
+            if (gameObject2.getName().equals(gameObject.getName())) {
+                sales.put(gameObject2, quantity + sales.get(gameObject2));
+                if (sales.get(gameObject2) == 0) sales.remove(gameObject2);
+                return;
+            }
+        }
+        sales.put(gameObject, quantity);
+    }
+
+    public HashMap<GameObject, Integer> getSales() {return sales;}
+
+    @Override
+    public void update() {
+        for (GameObject gameObject : sales.keySet()) {
+            owner.setMoney(owner.getMoney() + (sales.get(gameObject) * gameObject.getSellPrice()));
+            sales.remove(gameObject);
         }
     }
 
     @Override
-    public void update() {
-        for (User user : sales.keySet()) {
-            for (Map.Entry<GameObject, Integer> entry : sales.get(user)) {
-                user.setMoney(user.getMoney() + (entry.getValue() * entry.getKey().getSellPrice()));
-                sales.get(user).remove(entry);
-            }
-        }
+    public void update(Game game) {
+
     }
 }

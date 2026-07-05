@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -44,7 +44,7 @@ public enum Recipe {
     CHARCOAL_KILN(
             Map.of("wood", 20, "copper bar", 2),
             10, 10, 1, 10,
-            "charcoal klin",
+            "charcoal kiln",
             false, 0),
 
     FURNACE(
@@ -311,4 +311,21 @@ public enum Recipe {
     public boolean isCooking() {return isCooking;}
 
     public int getShopPrice() {return shopPrice;}
+
+    public String getInfo() {
+        StringBuilder info = new StringBuilder();
+
+        // نام آیتم نتیجه
+        info.append("Item: ").append(result).append("\n\n");
+
+        // مواد مورد نیاز
+        info.append("Ingredients:\n");
+        for (Map.Entry<String, Integer> entry : ingredients.entrySet()) {
+            info.append("- ").append(entry.getKey())
+                .append(" x").append(entry.getValue())
+                .append("\n");
+        }
+
+        return info.toString();
+    }
 }

@@ -6,7 +6,21 @@ dependencies {
   api "com.github.crykn:kryonet:$kryoNetVersion"
   api "com.github.tommyettinger:sjInGameConsole:$inGameConsoleVersion"
   api "org.apache.fury:fury-core:$furyVersion"
+  implementation 'com.google.code.gson:gson:2.12.1'
+  implementation 'com.opencsv:opencsv:3.7'
+  testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+  testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+  // https://mvnrepository.com/artifact/com.esotericsoftware/kryonet
+  implementation("com.esotericsoftware:kryonet:2.22.0-RC1")
+  // https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc
+  implementation("org.xerial:sqlite-jdbc:3.50.1.0")
 
+  // https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-script-runtime
+  implementation("org.jetbrains.kotlin:kotlin-script-runtime:2.2.0")
+  implementation("com.squareup.okhttp3:okhttp:5.1.0")
+  implementation "com.badlogicgames.gdx:gdx:1.12.0"
+  implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:1.12.0"
+  implementation "com.badlogicgames.gdx:gdx-platform:1.12.0:natives-desktop"
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }

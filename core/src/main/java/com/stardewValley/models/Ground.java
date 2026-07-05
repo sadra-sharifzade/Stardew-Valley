@@ -1,21 +1,34 @@
-package models;
+package com.stardewValley.models;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.GameAssetManager;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public enum Ground {
-    SOIL("\u001B[42m", "SO"),
-    PLOWED_SOIL("\u001B[43m", "PS"),
-    MOSAIC("\u001B[47m", "MO"),
-    ROCK("\u001B[40m", "RO"),
-    WATER("\u001B[44m", "WA");
-    private final String representation;
-    private final String color;
+    SOIL,
+    PLOWED_SOIL,
+    MOSAIC,
+    ROCK,
+    WATER;
+    private transient Sprite sprite;
 
-    Ground(String color, String representation) {
-        this.color = color;
-        this.representation = representation;
+    Ground() {}
+
+
+    public void loadSprite() {
+        sprite = new Sprite(GameAssetManager.getInstance().getGroundTexture(name(),"fall"));
+        sprite.setSize(TILE_SIZE,TILE_SIZE);
     }
 
-    public String getRepresentation() {return representation;}
-
-    public String getColor() {return color;}
+    public Sprite getSprite() {
+        if (sprite == null) loadSprite();
+        return sprite;
+    }
+    public void changeSeason(String season) {
+        sprite.setTexture(GameAssetManager.getInstance().getGroundTexture(name(),season));
+    }
 }
 

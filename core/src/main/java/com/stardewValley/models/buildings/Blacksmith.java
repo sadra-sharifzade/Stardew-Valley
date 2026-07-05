@@ -1,4 +1,4 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
 public class Blacksmith extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;

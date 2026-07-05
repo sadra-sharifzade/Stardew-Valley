@@ -1,17 +1,17 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.User;
+import com.stardewValley.models.Player;
 
 public class TrainingRod extends FishingPole {
     public TrainingRod() {
-        super(25, 12, 0, "T", "training rod");
+        super(25, 12, 0, "training rod", "training rod");
         poleCoefficient = 0.1;
     }
 
 
     @Override
-    public int getEnergy(User user) {
-        if (user.getFishingExperience() == 4) {
+    public int getEnergy(Player player) {
+        if (player.getFishingExperience() == 4) {
             return 7;
         }
         return 8;

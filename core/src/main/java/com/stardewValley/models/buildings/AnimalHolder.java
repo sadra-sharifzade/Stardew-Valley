@@ -1,6 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.livingThing.Animal;
+import com.stardewValley.models.livingThing.Animal;
 
 import java.util.ArrayList;
 

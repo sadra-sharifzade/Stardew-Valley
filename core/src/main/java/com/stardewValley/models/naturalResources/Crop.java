@@ -1,14 +1,22 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.App;
-import models.GameObject;
-import models.Ground;
-import models.buildings.Greenhouse;
-import models.enums.Season;
-import models.enums.Weather;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.stardewValley.client.GameAssetManager;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.models.App;
+import com.stardewValley.models.Game;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.Ground;
+import com.stardewValley.models.buildings.Greenhouse;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class Crop extends GameObject implements Plantable {
     CropData cropData;
@@ -18,27 +26,48 @@ public class Crop extends GameObject implements Plantable {
     short notWateredCount;
     int remainingRegrowthTime = 0;
     ArrayList<Integer> stages;
+    String texturePath;
+    transient ArrayList<TextureRegion> stagesTextures = new ArrayList<>();
 
     public Crop(int shopPrice, int sellPrice, int energy, String representation, String name, CropData cropData) {
         super(shopPrice, sellPrice, energy, representation, name);
         this.cropData = cropData;
         this.stages = cropData.getStages();
+        texturePath = representation;
     }
 
     @Override
     public GameObject clone() {
         Crop cloned =
-                new Crop(this.shopPrice, this.sellPrice, this.energy, this.representation, this.name, this.cropData);
+                new Crop(this.shopPrice, this.sellPrice, this.energy, this.texturePath, this.name, this.cropData);
         cloned.isWatered = this.isWatered;
         cloned.isFertilized = this.isFertilized;
         cloned.fertilizerName = this.fertilizerName;
         cloned.notWateredCount = this.notWateredCount;
         cloned.remainingRegrowthTime = this.remainingRegrowthTime;
-        cloned.stages = new ArrayList<>(this.stages); // <-- deep copy of the list
+        cloned.stages = new ArrayList<>(this.stages);
+        cloned.stagesTextures = new ArrayList<>(this.stagesTextures);
         return cloned;
     }
 
-    public CropData getCropData() {return cropData;}    @Override
+    @Override
+    public Sprite getSprite() {
+        if (stagesTextures==null||stagesTextures.isEmpty()) {
+            stagesTextures = GameAssetManager.getInstance().getCropStages(name);
+            sprite = new Sprite(stagesTextures.get(0));
+            sprite.setSize(TILE_SIZE,TILE_SIZE);
+        }
+        if (getCurrentStage()!=0)sprite.setRegion(stagesTextures.get(getCurrentStage() - 1));
+        else {
+            if (!isOneTime() && remainingRegrowthTime>0)sprite.setRegion(stagesTextures.get(stages.size()));
+            else sprite.setRegion(stagesTextures.get(stages.size()-1));
+
+        }
+        return sprite;
+    }
+
+    public CropData getCropData() {return cropData;}
+    @Override
     public void increaseRemainingRegrowthTime() {
         remainingRegrowthTime++;
     }
@@ -71,19 +100,26 @@ public class Crop extends GameObject implements Plantable {
         int t;
         if ((t = getCurrentStage()) != 0) stages.set(t - 1, stages.get(t - 1) - 1);
 
-    }    public int getRegrowthTime() {return cropData.getRegrowthTime();}
+    }
+    public int getRegrowthTime() {return cropData.getRegrowthTime();}
 
     @Override
     public void update() {
-        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) ||
-                App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) &&
-                !(App.getCurrentGame().getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
+
+
+    }
+
+    @Override
+    public void update(Game game) {
+        if (isWatered() || ((game.getCurrentWeather().equals(Weather.RAINY) ||
+            game.getCurrentWeather().equals(Weather.STORMY)) &&
+            !(game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;
             if (notWateredCount == 2) {
-                App.getCurrentGame().getGameMap().setGameObject(x, y, "empty");
-                App.getCurrentGame().getGameMap().setGround(x, y, Ground.SOIL);
+                game.getGameMap().setGameObject(x, y, "empty");
+                game.getGameMap().setGround(x, y, Ground.SOIL);
             }
         }
         isWatered = false;
@@ -97,16 +133,9 @@ public class Crop extends GameObject implements Plantable {
             };
         }
         if (remainingRegrowthTime != 0) remainingRegrowthTime--;
+    }
 
-    }    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
-
-
-
-
-
-
-
-
+    public ArrayList<Season> getSeasons() {return cropData.getSeasons();}
 
     public void setRegrowthTime(int regrowthTime) {this.cropData.regrowthTime = regrowthTime;}
 

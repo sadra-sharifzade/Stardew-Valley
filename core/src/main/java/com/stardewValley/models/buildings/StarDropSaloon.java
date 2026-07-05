@@ -1,6 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.Recipe;
+import com.stardewValley.models.Recipe;
 
 import java.util.Set;
 
@@ -11,7 +11,7 @@ public class StarDropSaloon extends Shop {
     private static StarDropSaloon instance;
 
     private StarDropSaloon() {
-        super(22, 36, 16, 12, 12, 24, "stardrop saloon");
+        super(22, 36, 12, 12, 12, 24, "stardrop saloon");
         reset();
         //this.recipes = new ArrayList<>();
         this.recipes.add(Recipe.OMELET);
@@ -49,7 +49,7 @@ public class StarDropSaloon extends Shop {
         products.put("bread", UNLIMITED);
         products.put("spaghetti", UNLIMITED);
         products.put("pizza", UNLIMITED);
-        products.put("coffe", UNLIMITED);
+        products.put("coffee", UNLIMITED);
     }
 
 }

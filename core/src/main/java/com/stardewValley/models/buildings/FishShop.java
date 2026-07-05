@@ -1,6 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
 
-import models.Recipe;
+import com.stardewValley.models.Recipe;
 
 public class FishShop extends Shop {
     private static final int UNLIMITED = Integer.MAX_VALUE;

@@ -1,8 +1,8 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.GameObject;
-import models.Result;
-import models.User;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.Player;
+import com.stardewValley.models.Result;
 
 public abstract class Tool extends GameObject {
     protected ToolLevel toolLevel;
@@ -18,9 +18,9 @@ public abstract class Tool extends GameObject {
 
     public abstract Result use(int direction);
 
-    public abstract int getEnergy(User user);
+    public abstract int getEnergy(Player player);
 
-    public Result upgrade(User user) {
+    public Result upgrade(Player player) {
         if (toolLevel == ToolLevel.IRIDIUM) {
             return new Result(false, "This tool is already at max level!");
         }
@@ -28,15 +28,15 @@ public abstract class Tool extends GameObject {
         int cost = getUpgradeCost();
         String barName = getRequiredBar();
 
-        if (user.getMoney() < cost || !user.getInventory().hasItem(barName, 5)) {
+        if (player.getMoney() < cost || !player.getInventory().hasItem(barName, 5)) {
             return new Result(false, "You don't have enough money or materials to upgrade this tool!");
         }
 
-        user.setMoney(user.getMoney() - cost);
-        user.getInventory().removeFromInventory(barName, 5);
+        player.setMoney(player.getMoney() - cost);
+        player.getInventory().removeFromInventory(barName, 5);
 
         toolLevel = toolLevel.next();
-        user.setUpgradedToolToday(true);
+        player.setUpgradedToolToday(true);
 
         return new Result(true, "Tool upgraded to " + toolLevel + " level.");
     }

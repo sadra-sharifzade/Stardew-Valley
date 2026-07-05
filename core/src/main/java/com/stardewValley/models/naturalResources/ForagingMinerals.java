@@ -1,6 +1,6 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.GameObject;
+import com.stardewValley.models.GameObject;
 
 public class ForagingMinerals extends GameObject {
     public ForagingMinerals(int shopPrice, int sellPrice, int energy, String representation, String name) {

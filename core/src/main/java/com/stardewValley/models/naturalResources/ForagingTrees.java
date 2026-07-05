@@ -1,7 +1,7 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.GameObject;
-import models.enums.Season;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.enums.Season;
 
 
 public class ForagingTrees extends GameObject implements Seed {

@@ -1,8 +1,8 @@
-package models;
+package com.stardewValley.models;
 
-import models.buildings.Area;
-import models.buildings.Building;
-import models.buildings.Farm;
+import com.stardewValley.models.buildings.Area;
+import com.stardewValley.models.buildings.Building;
+import com.stardewValley.models.buildings.Farm;
 
 import java.util.ArrayList;
 
@@ -21,7 +21,7 @@ public class GameMap {
     }
 
     public Tile getTile(int x, int y) {
-        return (x > 99 || y > 99) ? null : tiles[y][x];
+        return (x > 99 || y > 99 || x < 0 || y < 0) ? null : tiles[y][x];
     }
 
     public void setTile(int x, int y, Tile tile) {

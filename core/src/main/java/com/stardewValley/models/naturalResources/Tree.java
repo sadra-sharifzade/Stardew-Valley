@@ -1,14 +1,19 @@
-package models.naturalResources;
+package com.stardewValley.models.naturalResources;
 
-import models.App;
-import models.GameObject;
-import models.Ground;
-import models.buildings.Greenhouse;
-import models.enums.Season;
-import models.enums.Weather;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.models.App;
+import com.stardewValley.models.Game;
+import com.stardewValley.models.GameObject;
+import com.stardewValley.models.Ground;
+import com.stardewValley.models.buildings.Greenhouse;
+import com.stardewValley.models.enums.Season;
+import com.stardewValley.models.enums.Weather;
 
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class Tree extends GameObject implements Plantable {
     private final Season season;
@@ -21,6 +26,7 @@ public class Tree extends GameObject implements Plantable {
     boolean isFertilized = false;
     String fertilizerName;
     private int remainingRegrowthTime;
+    String texturePath;
 
 
     public Tree(String representation, String name, Season season,
@@ -36,6 +42,7 @@ public class Tree extends GameObject implements Plantable {
         stages.add(7);
         stages.add(7);
         this.source = source;
+        texturePath = representation;
     }
 
     public int getRemainingRegrowthTime() {return remainingRegrowthTime;}
@@ -46,7 +53,7 @@ public class Tree extends GameObject implements Plantable {
 
     @Override
     public GameObject clone() {
-        Tree cloned = new Tree(this.representation, this.name, this.season, this.fruit, this.regrowthTime, this.source);
+        Tree cloned = new Tree(this.texturePath, this.name, this.season, this.fruit, this.regrowthTime, this.source);
         cloned.isWatered = this.isWatered;
         cloned.isFertilized = this.isFertilized;
         cloned.fertilizerName = this.fertilizerName;
@@ -54,7 +61,8 @@ public class Tree extends GameObject implements Plantable {
         cloned.remainingRegrowthTime = this.remainingRegrowthTime;
         cloned.stages = new ArrayList<>(this.stages);
         return cloned;
-    }    @Override
+    }
+    @Override
     public ArrayList<Season> getSeasons() {
         ArrayList<Season> seasons = new ArrayList<>();
         seasons.add(season);
@@ -73,16 +81,28 @@ public class Tree extends GameObject implements Plantable {
     public String getSource() {return source;}    public String getFertilizerName() {return fertilizerName;}
 
     @Override
+    public Sprite getSprite() {
+        Sprite sprite1 = super.getSprite();
+        sprite1.setSize(TILE_SIZE*1.5f,3*TILE_SIZE);
+        return sprite1;
+    }
+
+    @Override
     public void update() {
-        if (isWatered() || ((App.getCurrentGame().getCurrentWeather().equals(Weather.RAINY) ||
-                App.getCurrentGame().getCurrentWeather().equals(Weather.STORMY)) &&
-                !(App.getCurrentGame().getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
+
+    }
+
+    @Override
+    public void update(Game game) {
+        if (isWatered() || ((game.getCurrentWeather().equals(Weather.RAINY) ||
+            game.getCurrentWeather().equals(Weather.STORMY)) &&
+            !(game.getGameMap().getTile(x, y).getArea() instanceof Greenhouse))) {
             growStage();
         } else {
             notWateredCount++;
             if (notWateredCount == 2) {
-                App.getCurrentGame().getGameMap().setGameObject(x, y, "empty");
-                App.getCurrentGame().getGameMap().setGround(x, y, Ground.SOIL);
+                game.getGameMap().setGameObject(x, y, "empty");
+                game.getGameMap().setGround(x, y, Ground.SOIL);
             }
         }
         isWatered = false;
@@ -96,16 +116,12 @@ public class Tree extends GameObject implements Plantable {
             };
         }
         if (remainingRegrowthTime != 0) remainingRegrowthTime--;
-    }    @Override
+    }
+
+    @Override
     public void increaseRemainingRegrowthTime() {
         remainingRegrowthTime++;
     }
-
-
-
-
-
-
 
     public int getRegrowthTime() {return regrowthTime;}
 

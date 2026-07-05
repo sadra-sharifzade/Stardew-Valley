@@ -1,6 +1,12 @@
-package models;
+package com.stardewValley.models;
 
-import models.buildings.Farm;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.stardewValley.client.GameAssetManager;
+import com.stardewValley.models.buildings.Farm;
+
+import static com.stardewValley.client.controllers.MapController.TILE_SIZE;
 
 public class GameObject implements Cloneable {
     protected boolean walkable = false;
@@ -10,28 +16,29 @@ public class GameObject implements Cloneable {
     protected int sellPrice;
     protected int amount;
     protected int energy;
-    protected String representation = "";
+    protected transient Sprite sprite;
     protected String name;
-
+    protected String texturePath;
+    public GameObject() {}
     public GameObject(int shopPrice, int sellPrice, int energy, String representation, String name) {
         this.shopPrice = shopPrice;
         this.sellPrice = sellPrice;
         this.energy = energy;
-        this.representation = representation;
+        texturePath = representation;
         this.name = name;
     }
 
-    public boolean isWalkable(User user) {
+    public boolean isWalkable(Player player) {
         if (name.equalsIgnoreCase("fence")) {
-            Farm farm = user.getFarm();
-            User user2 = null;
+            Farm farm = player.getFarm();
+            Player player2 = null;
             return (farm.getX() + farm.getWidth() > x && farm.getY() + farm.getHeight() > y) ||
-                    ((user2 = user.getSpouse()) != null && user2.getFarm().getX() + user2.getFarm().getWidth() > x &&
-                            user2.getFarm().getY() + user2.getFarm().getHeight() > y);
+                    ((player2 = player.getSpouse()) != null && player2.getFarm().getX() + player2.getFarm().getWidth() > x &&
+                            player2.getFarm().getY() + player2.getFarm().getHeight() > y);
         } else return name.equalsIgnoreCase("empty");
     }
 
-    protected boolean isEatable() {
+    public boolean isEatable() {
         return energy != 0;
     }
 
@@ -60,12 +67,9 @@ public class GameObject implements Cloneable {
     }
 
     public String getRepresentation() {
-        return representation;
+        return "";
     }
 
-    public void setRepresentation(String representation) {
-        this.representation = representation;
-    }
 
     public int getAmount() {
         return amount;
@@ -97,4 +101,22 @@ public class GameObject implements Cloneable {
 
     public void setY(int y) {this.y = y;}
 
+    public Sprite getSprite() {
+        if (sprite == null) {
+            if(!texturePath.equals("")){
+                Texture tex =GameAssetManager.getInstance().getTexture(texturePath);
+                if (tex!=null)sprite = new Sprite(tex);
+                else {
+                    try {
+                        GameAssetManager.getInstance().addTexture(texturePath);
+                        sprite = new Sprite(GameAssetManager.getInstance().getTexture(texturePath));
+                    } catch (Exception e) {
+                        sprite = new Sprite(GameAssetManager.getInstance().getTexture("general"));
+                    }
+                }
+                sprite.setSize(TILE_SIZE,TILE_SIZE);
+            }
+        }
+        return sprite;
+    }
 }

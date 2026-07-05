@@ -1,4 +1,6 @@
-package models.buildings;
+package com.stardewValley.models.buildings;
+
+import com.stardewValley.models.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +11,7 @@ public class Farm {
     private final List<Quarry> quarries;
     private final List<Lake> lakes;
     private final List<Building> buildings = new ArrayList<>();
+    private ShippingBin shippingBin;
     int x, y, width, height;
     private Farm(Home home, Greenhouse greenhouse, List<Quarry> quarries,
                  List<Lake> lakes) {
@@ -21,6 +24,10 @@ public class Farm {
         this.quarries = quarries;
         this.lakes = lakes;
     }
+
+    public ShippingBin getShippingBin() {return shippingBin;}
+
+    public void setShippingBin(ShippingBin shippingBin) {this.shippingBin = shippingBin;}
 
     public static Farm getInstance1() {
         return new Farm(new Home(20, 1), new Greenhouse(11, 2), List.of(new Quarry(1, 1, 5, 6)),

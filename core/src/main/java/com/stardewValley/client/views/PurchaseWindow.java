@@ -1,0 +1,115 @@
+package com.stardewValley.client.views;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.stardewValley.models.Player;
+import com.stardewValley.models.Result;
+import com.stardewValley.models.buildings.Shop;
+
+import static com.stardewValley.client.views.GameView.hudStage;
+import static com.stardewValley.client.views.GameView.pauseGame;
+
+public class PurchaseWindow extends Window {
+    private int quantity = 1;
+    private final Label qtyLabel;
+    private final TextButton minusBtn;
+    private final TextButton plusBtn;
+    private final TextButton buyBtn;
+    private final TextButton cancelBtn;
+
+    public PurchaseWindow(String itemName, Skin skin, int number, Shop shop, Player player) {
+        super("Buy: " + itemName, skin);
+
+        setModal(false);
+        setMovable(true);
+        setResizable(false);
+        pad(10);
+        defaults().pad(5);
+
+        qtyLabel = new Label(String.valueOf(quantity), skin);
+        qtyLabel.setColor(Color.WHITE);
+        qtyLabel.setFontScale(2);
+
+        minusBtn = new TextButton("-", skin);
+        minusBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
+                if (quantity > 1) {
+                    quantity--;
+                    qtyLabel.setText(String.valueOf(quantity));
+                    buyBtn.setDisabled(quantity == 1);
+                }
+            }
+        });
+
+        plusBtn = new TextButton("+", skin);
+        plusBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
+                quantity++;
+                if (quantity > number) {
+                    quantity = number;
+                }
+                qtyLabel.setText(String.valueOf(quantity));
+                buyBtn.setDisabled(quantity == 1);
+            }
+        });
+
+        cancelBtn = new TextButton("Cancel", skin);
+        cancelBtn.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                PurchaseWindow.this.remove();
+
+            }
+        });
+
+        buyBtn = new TextButton("Buy", skin);
+        buyBtn.setDisabled(true);
+        buyBtn.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                Result res = shop.purchase(player ,itemName, quantity);
+                showErrorDialog(res.getMessage(), skin);
+                PurchaseWindow.this.remove();
+            }
+        });
+
+
+        Table counterTable = new Table();
+        counterTable.add(minusBtn).width(50).height(50);
+        counterTable.add(qtyLabel).width(60).height(50).padLeft(10).padRight(10);
+        counterTable.add(plusBtn).width(50).height(50);
+
+        add(counterTable).colspan(2).row();
+        add(cancelBtn).width(150).padTop(20);
+        add(buyBtn).width(100).padTop(20);
+    }
+
+    public void centerWindow() {
+        setPosition(
+            (getStage().getWidth() - getWidth()) / 2,
+            (getStage().getHeight() - getHeight()) / 2
+        );
+    }
+
+    private void showErrorDialog(String message, Skin skin) {
+        Dialog dialog = new Dialog("Error", skin) {
+            @Override
+            protected void result(Object object) {
+                // وقتی کاربر OK را زد
+                this.hide();
+            }
+        };
+
+        dialog.text(message);
+        dialog.button("OK", true);
+        dialog.show(getStage());
+        dialog.setSize(650, 200);
+        dialog.setPosition(
+            (getStage().getWidth() - dialog.getWidth()) / 2,
+            (getStage().getHeight() - dialog.getHeight()) / 2
+        );
+    }
+}

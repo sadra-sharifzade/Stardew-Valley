@@ -1,11 +1,11 @@
-package models;
+package com.stardewValley.models;
 
 public class Gift {
     private final String name;
     private final int amount;
     private double rate;
-    private int id;
-    private int idCounter = 1;
+    private final int id;
+    private static int idCounter = 1;
 
     public Gift(String name, int amount) {
         this.name = name;
@@ -34,8 +34,4 @@ public class Gift {
         return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-    // Other methods as necessary
 }

@@ -1,6 +1,6 @@
-package models;
+package com.stardewValley.models;
 
-import models.buildings.Area;
+import com.stardewValley.models.buildings.Area;
 
 public class Tile {
     private final int x;

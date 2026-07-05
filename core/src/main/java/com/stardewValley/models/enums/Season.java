@@ -1,10 +1,10 @@
-package models.enums;
+package com.stardewValley.models.enums;
 
 public enum Season {
     SPRING,
     SUMMER,
-    WINTER,
     FALL,
+    WINTER,
     SPECIAL;
 
     public Season next() {

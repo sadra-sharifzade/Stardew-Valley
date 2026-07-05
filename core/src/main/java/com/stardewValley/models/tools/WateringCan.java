@@ -1,28 +1,27 @@
-package models.tools;
+package com.stardewValley.models.tools;
 
-import models.*;
-import models.naturalResources.Crop;
-import models.naturalResources.Tree;
+import com.stardewValley.client.GameClient;
+import com.stardewValley.client.controllers.ClientGameController;
+import com.stardewValley.models.*;
+import com.stardewValley.models.naturalResources.Crop;
+import com.stardewValley.models.naturalResources.Tree;
+
+import java.util.List;
 
 public class WateringCan extends Tool {
     int amountOfUsed;
 
     public WateringCan() {
-        super(0, 0, 0, "W", "watering can");
+        super(0, 0, 0, "watering can", "watering can");
         this.amountOfUsed = 0;
     }
 
     @Override
     public Result use(int direction) {
-        if (direction < 1 || direction > 9 || direction == 5) {
-            return new Result(false, "Invalid direction!");
-        }
+        Player player = ClientGameController.player;
+        Tile tile = player.getTile(direction);
 
-        Game game = App.getCurrentGame();
-        User user = game.getCurrentPlayer();
-        Tile tile = user.getTile(direction);
-
-        if (user.getEnergy() < getEnergy(user)) {
+        if (player.getEnergy() < getEnergy(player)) {
             return new Result(false, "You don't have enough energy!");
         }
 
@@ -48,14 +47,16 @@ public class WateringCan extends Tool {
         }
 
         GameObject object = tile.getGameObject();
-        if (!user.increaseEnergy(-getEnergy(user)))
+        if (!player.increaseEnergy(-getEnergy(player)))
             return new Result(false, "you don't have enough energy! use next turn");
 
         if (object instanceof Tree tree) {
             tree.setWatered(true);
+            GameClient.send("watered", List.of(tile.getX(), tile.getY()));
             this.amountOfUsed++;
         } else if (object instanceof Crop crop) {
             crop.setWatered(true);
+            GameClient.send("watered", List.of(tile.getX(), tile.getY()));
             this.amountOfUsed++;
         }
 
@@ -63,13 +64,14 @@ public class WateringCan extends Tool {
             this.amountOfUsed = 0;
             return new Result(true, "watering can got full again!");
         }
+        player.setIsWatering(true);
 
         return new Result(true, "the " + object.getName() + " watered. ");
 
     }
 
     @Override
-    public int getEnergy(User user) {
+    public int getEnergy(Player player) {
         int energyCost = 0;
         if (toolLevel == ToolLevel.BASIC) {
             energyCost = 5;
@@ -83,10 +85,10 @@ public class WateringCan extends Tool {
             energyCost = 1;
         }
 
-        if (user.getFarmLevel() == 4) {
+        if (player.getFarmLevel() == 4) {
             energyCost -= 1;
         }
-        return (int) (App.getCurrentGame().getCurrentWeather().getToolUseCoefficient() * energyCost);
+        return (int) (ClientGameController.game.getCurrentWeather().getToolUseCoefficient() * energyCost);
     }
 
     public int getHowMuchWater() {

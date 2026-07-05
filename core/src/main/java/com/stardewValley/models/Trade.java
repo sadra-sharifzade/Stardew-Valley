@@ -1,4 +1,4 @@
-package models;
+package com.stardewValley.models;
 
 public class Trade {
     private static int nextId = 1;
@@ -12,12 +12,12 @@ public class Trade {
     private final GameObject targetItem; // If item-to-item
     private final Integer targetAmount;
 
-    private final User sender;
-    private final User receiver;
+    private final Player sender;
+    private final Player receiver;
     private boolean isSeen = false;
     private String status = "pending"; // accepted / rejected / pending
 
-    public Trade(boolean isOffer, User sender, User receiver,
+    public Trade(boolean isOffer, Player sender, Player receiver,
                  GameObject item, int amount,
                  Integer price, GameObject targetItem, Integer targetAmount) {
         this.id = nextId++;
@@ -47,11 +47,11 @@ public class Trade {
         this.isSeen = true;
     }
 
-    public User getSender() {
+    public Player getSender() {
         return sender;
     }
 
-    public User getReceiver() {
+    public Player getReceiver() {
         return receiver;
     }
 
